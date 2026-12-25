@@ -2,6 +2,7 @@
   "name": "algo-trainer",
   "private": true,
   "version": "1.0.0",
+  "license": "MIT",
   "description": "Algorithm Trainer",
   "author": "Breon",
   "main": "dist-electron/main.js",
