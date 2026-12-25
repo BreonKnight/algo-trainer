@@ -4,6 +4,7 @@ import { loadPyodide, PyodideInterface } from "pyodide";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { toast } from "sonner";
 
+import { useRunOnRequest } from "@/components/features/algorithm-trainer/hooks/useRunOnRequest";
 import { useTheme } from "@/components/theme/use-theme";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,6 +14,7 @@ import { PythonCodeHandler } from "@/lib/python/codeHandler";
 
 interface ReplCardProps {
   userCode: string;
+  runRequest?: number;
 }
 
 // Custom hook for media query
@@ -34,7 +36,7 @@ function useMediaQuery(query: string) {
   return matches;
 }
 
-export function ReplCard({ userCode }: ReplCardProps) {
+export function ReplCard({ userCode, runRequest = 0 }: ReplCardProps) {
   const [output, setOutput] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
   const [pyodide, setPyodide] = useState<PyodideInterface | null>(null);
@@ -244,6 +246,8 @@ export function ReplCard({ userCode }: ReplCardProps) {
       setIsLoading(false);
     }
   };
+
+  useRunOnRequest(runRequest, () => void runCode());
 
   // Function to trigger confetti animation
   const triggerConfetti = () => {

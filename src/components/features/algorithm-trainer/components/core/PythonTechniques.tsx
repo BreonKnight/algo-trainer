@@ -1,12 +1,12 @@
 import { motion } from "framer-motion";
 import { Check, Copy } from "lucide-react";
 import { useState, useEffect, useCallback, memo } from "react";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 
 import { useTheme } from "@/components/theme/use-theme";
 import { Background } from "@/components/ui/background";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
+import { SyntaxHighlighter } from "@/lib/syntax-highlighter";
 import { cn } from "@/lib/utils";
 import {
   getCardClass,

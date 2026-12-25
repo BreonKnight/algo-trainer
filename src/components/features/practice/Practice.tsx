@@ -1,6 +1,6 @@
 import Editor, { Monaco } from "@monaco-editor/react";
 import { Copy, Check, Type, Maximize2, Minimize2 } from "lucide-react";
-import * as monacoAPI from "monaco-editor";
+import type * as monacoAPI from "monaco-editor";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import { create } from "zustand";

@@ -1,6 +1,6 @@
 import Editor, { Monaco } from "@monaco-editor/react";
 import { Code, TestTube, Sword, Book, Copy, Check } from "lucide-react";
-import * as monaco from "monaco-editor";
+import type * as monaco from "monaco-editor";
 import { useState, useRef, useEffect, useMemo } from "react";
 
 import { monsterHunterPatterns } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterPatterns";
