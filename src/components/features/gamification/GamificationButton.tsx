@@ -166,7 +166,9 @@ export function GamificationButton() {
   const { theme } = useTheme();
 
   // Default to dracula theme if current theme is not in themeStyles
-  const styles = themeStyles[theme as keyof typeof themeStyles] || themeStyles.dracula;
+  const styles =
+    themeStyles[theme as keyof typeof themeStyles] ||
+    (theme === "gen-x-soft-club" ? themeStyles.light : themeStyles.dracula);
 
   // Add scroll lock effect
   useEffect(() => {
@@ -217,7 +219,7 @@ export function GamificationButton() {
             `w-8 h-8 drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] transition-colors duration-200 ` +
             (theme === "dracula" || theme === "ps2" || theme === "re2" || theme === "mh"
               ? "text-accent2 group-hover:text-accent"
-              : theme === "light" || theme === "solarized"
+              : theme === "light" || theme === "solarized" || theme === "gen-x-soft-club"
                 ? "text-accent group-hover:text-accent/80"
                 : "text-yellow-200 group-hover:text-yellow-300")
           }

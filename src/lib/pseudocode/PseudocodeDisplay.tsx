@@ -2,18 +2,7 @@ import "./pseudocode.css";
 import { useTheme } from "@/components/theme/use-theme";
 import { SyntaxHighlighter } from "@/lib/syntax-highlighter";
 
-import {
-  prismDracula,
-  prismNord,
-  prismLight,
-  prismSolarized,
-  prismSnes,
-  prismPs2,
-  prismRe2,
-  prismMh,
-  prismKingdomHearts,
-  prismFortnite,
-} from "./prismThemes";
+import { prismDracula, prismThemes } from "./prismThemes";
 
 interface PseudocodeDisplayProps {
   code: string;
@@ -24,19 +13,7 @@ export const PseudocodeDisplay = ({ code }: PseudocodeDisplayProps) => {
   const isDark = ["dracula", "nord", "fortnite"].includes(theme);
   const backgroundColor = isDark ? "var(--bg-secondary)" : "var(--bg-main)";
   const textColor = isDark ? "var(--text-secondary)" : "var(--text-main)";
-  const themeMap: Record<string, object> = {
-    dracula: prismDracula,
-    nord: prismNord,
-    light: prismLight,
-    solarized: prismSolarized,
-    snes: prismSnes,
-    ps2: prismPs2,
-    re2: prismRe2,
-    mh: prismMh,
-    "kingdom-hearts": prismKingdomHearts,
-    fortnite: prismFortnite,
-  };
-  const syntaxStyle = themeMap[theme] || prismDracula;
+  const syntaxStyle = prismThemes[theme as keyof typeof prismThemes] ?? prismDracula;
 
   return (
     <div

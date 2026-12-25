@@ -5,18 +5,7 @@ import { useRef, useEffect, useState, useMemo, useCallback } from "react";
 
 import { useTheme } from "@/components/theme/use-theme";
 import { Button } from "@/components/ui/button";
-import {
-  draculaTheme,
-  solarizedTheme,
-  lightTheme,
-  snesTheme,
-  nordTheme,
-  ps2Theme,
-  re2Theme,
-  mhTheme,
-  kingdomHeartsTheme,
-  fortniteTheme,
-} from "@/lib/theme";
+import { monacoThemes } from "@/lib/theme";
 
 // Lazy load Monaco editor
 const Editor = lazy(() => import("@monaco-editor/react"));
@@ -176,21 +165,7 @@ export function CodeEditor({
     return () => window.removeEventListener("keydown", handler);
   }, [userCode, onRunCode, onShowAnswer, onNextPattern, onPrevPattern]);
 
-  const getMonacoTheme = useMemo(() => {
-    const themeMap: Record<string, string> = {
-      dracula: "dracula",
-      solarized: "solarized",
-      light: "light",
-      snes: "snes",
-      nord: "nord",
-      ps2: "ps2",
-      re2: "re2",
-      mh: "mh",
-      "kingdom-hearts": "kingdom-hearts",
-      fortnite: "fortnite",
-    };
-    return () => themeMap[theme] || "dracula";
-  }, [theme]);
+  const getMonacoTheme = useMemo(() => () => (theme in monacoThemes ? theme : "dracula"), [theme]);
 
   // Update theme when it changes
   useEffect(() => {
@@ -221,21 +196,7 @@ export function CodeEditor({
         editorRef.current = editor;
         setEditorReady(true);
 
-        // Define themes
-        const themes = {
-          dracula: draculaTheme,
-          solarized: solarizedTheme,
-          light: lightTheme,
-          snes: snesTheme,
-          nord: nordTheme,
-          ps2: ps2Theme,
-          re2: re2Theme,
-          mh: mhTheme,
-          "kingdom-hearts": kingdomHeartsTheme,
-          fortnite: fortniteTheme,
-        };
-
-        Object.entries(themes).forEach(([name, theme]) => {
+        Object.entries(monacoThemes).forEach(([name, theme]) => {
           try {
             monaco.editor.defineTheme(name, theme);
           } catch (e) {

@@ -9,18 +9,7 @@ import { patterns as algorithmPatterns } from "@/components/features/algorithm-t
 import { AlgorithmPattern, PatternKey } from "@/components/features/algorithm-trainer/types/types";
 import { useTheme } from "@/components/theme/use-theme";
 import { Button } from "@/components/ui/button";
-import {
-  draculaTheme,
-  fortniteTheme,
-  kingdomHeartsTheme,
-  lightTheme,
-  mhTheme,
-  nordTheme,
-  ps2Theme,
-  re2Theme,
-  snesTheme,
-  solarizedTheme,
-} from "@/lib/theme";
+import { monacoThemes } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 interface AnswerCardProps {
@@ -38,19 +27,7 @@ const field = (value: unknown, key: "implementation" | "example") => {
 };
 
 const defineThemes = (monaco: Monaco) => {
-  const themes = {
-    dracula: draculaTheme,
-    solarized: solarizedTheme,
-    light: lightTheme,
-    snes: snesTheme,
-    nord: nordTheme,
-    ps2: ps2Theme,
-    re2: re2Theme,
-    mh: mhTheme,
-    "kingdom-hearts": kingdomHeartsTheme,
-    fortnite: fortniteTheme,
-  };
-  for (const [name, definition] of Object.entries(themes)) {
+  for (const [name, definition] of Object.entries(monacoThemes)) {
     monaco.editor.defineTheme(name, definition);
   }
 };

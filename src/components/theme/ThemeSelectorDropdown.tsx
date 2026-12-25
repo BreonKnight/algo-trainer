@@ -10,6 +10,7 @@ import {
   Star,
   Droplet,
   Check,
+  Disc3,
   LucideProps,
 } from "lucide-react";
 
@@ -49,6 +50,7 @@ const themeTriggerIcons: Record<string, IconConfig> = {
     IconComponent: Star,
     props: { className: "h-4 w-4 text-[#ffa500] group-hover:animate-bounce" },
   },
+  "gen-x-soft-club": { IconComponent: Disc3, props: { className: "h-4 w-4 text-sky-600" } },
   default: { IconComponent: Sun, props: { className: "h-4 w-4 group-hover:animate-pulse" } },
 };
 
@@ -62,6 +64,7 @@ const themeItemIcons: Record<string, IconConfig> = {
   dracula: { IconComponent: Droplet, props: { className: "h-4 w-4 text-purple-500" } },
   solarized: { IconComponent: Sun, props: { className: "h-4 w-4" } },
   fortnite: { IconComponent: Star, props: { className: "h-4 w-4 text-yellow-400" } },
+  "gen-x-soft-club": { IconComponent: Disc3, props: { className: "h-4 w-4 text-sky-600" } },
   default: { IconComponent: Moon, props: { className: "h-4 w-4" } }, // Default for items, e.g., for 'light' theme
 };
 

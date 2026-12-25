@@ -1,5 +1,7 @@
 import type { editor } from "monaco-editor";
 
+import type { Theme } from "@/components/theme/theme-constants";
+
 export const draculaTheme: editor.IStandaloneThemeData = {
   base: "vs-dark",
   inherit: true,
@@ -554,4 +556,52 @@ export const fortniteTheme: editor.IStandaloneThemeData = {
     "editorInfo.foreground": "#349a3a",
     "editorHint.foreground": "#9652b8",
   },
+};
+
+export const genXSoftClubTheme: editor.IStandaloneThemeData = {
+  base: "vs",
+  inherit: true,
+  rules: [
+    { token: "", foreground: "1b2838" },
+    { token: "comment", foreground: "6b7f92", fontStyle: "italic" },
+    { token: "keyword", foreground: "216f91" },
+    { token: "string", foreground: "277470" },
+    { token: "number", foreground: "8a5fa8" },
+    { token: "operator", foreground: "6a5fb0" },
+    { token: "function", foreground: "216f91" },
+    { token: "variable", foreground: "1b2838" },
+    { token: "type", foreground: "6a5fb0" },
+    { token: "class", foreground: "6a5fb0" },
+    { token: "constant", foreground: "8a5fa8" },
+    { token: "delimiter", foreground: "4a5d70" },
+  ],
+  colors: {
+    "editor.background": "#f7fafc",
+    "editor.foreground": "#1b2838",
+    "editor.lineHighlightBackground": "#e6eef5",
+    "editor.selectionBackground": "#9fd3e866",
+    "editor.inactiveSelectionBackground": "#9fd3e833",
+    "editorCursor.foreground": "#216f91",
+    "editorLineNumber.foreground": "#9aabbb",
+    "editorLineNumber.activeForeground": "#216f91",
+    "editorIndentGuide.background": "#d5dfe8",
+    "editorIndentGuide.activeBackground": "#9aabbb",
+    "editor.wordHighlightBackground": "#b7a9e533",
+    "editorBracketMatch.background": "#9fd3e844",
+    "editorBracketMatch.border": "#5bb8d9",
+  },
+};
+
+export const monacoThemes: Record<Theme, editor.IStandaloneThemeData> = {
+  dracula: draculaTheme,
+  solarized: solarizedTheme,
+  light: lightTheme,
+  nord: nordTheme,
+  snes: snesTheme,
+  ps2: ps2Theme,
+  re2: re2Theme,
+  mh: mhTheme,
+  "kingdom-hearts": kingdomHeartsTheme,
+  fortnite: fortniteTheme,
+  "gen-x-soft-club": genXSoftClubTheme,
 };

@@ -1,7 +1,7 @@
 import Editor, { Monaco } from "@monaco-editor/react";
 import { Copy, Check, Type, Maximize2, Minimize2 } from "lucide-react";
 import type * as monacoAPI from "monaco-editor";
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect } from "react";
 import { toast } from "sonner";
 import { create } from "zustand";
 
@@ -10,18 +10,7 @@ import { useTheme } from "@/components/theme/use-theme";
 import { Background } from "@/components/ui/background";
 import { Card } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import {
-  draculaTheme,
-  solarizedTheme,
-  lightTheme,
-  snesTheme,
-  nordTheme,
-  ps2Theme,
-  re2Theme,
-  mhTheme,
-  kingdomHeartsTheme,
-  fortniteTheme,
-} from "@/lib/theme";
+import { monacoThemes } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 // Zustand store for practice code
@@ -43,23 +32,7 @@ const Practice = () => {
   const monacoInstanceRef = useRef<Monaco | null>(null);
   const [isMonacoReady, setIsMonacoReady] = useState(false);
 
-  const themeMap: Record<string, string> = useMemo(
-    () => ({
-      dracula: "dracula",
-      solarized: "solarized",
-      light: "light",
-      snes: "snes",
-      nord: "nord",
-      ps2: "ps2",
-      re2: "re2",
-      mh: "mh",
-      "kingdom-hearts": "kingdom-hearts",
-      fortnite: "fortnite",
-    }),
-    []
-  );
-
-  const monacoTheme = useMemo(() => themeMap[theme] || "dracula", [theme, themeMap]);
+  const monacoTheme = theme in monacoThemes ? theme : "dracula";
 
   // Define and register Monaco themes once the monaco instance is available
   useEffect(() => {
@@ -67,19 +40,7 @@ const Practice = () => {
       // @ts-ignore
       if (window.__monacoThemesRegisteredPractice) return;
 
-      const themesToDefine = {
-        dracula: draculaTheme,
-        solarized: solarizedTheme,
-        light: lightTheme,
-        snes: snesTheme,
-        nord: nordTheme,
-        ps2: ps2Theme,
-        re2: re2Theme,
-        mh: mhTheme,
-        "kingdom-hearts": kingdomHeartsTheme,
-        fortnite: fortniteTheme,
-      };
-      Object.entries(themesToDefine).forEach(([name, themeData]) => {
+      Object.entries(monacoThemes).forEach(([name, themeData]) => {
         try {
           monacoInstanceRef.current!.editor.defineTheme(name, themeData);
         } catch (e) {

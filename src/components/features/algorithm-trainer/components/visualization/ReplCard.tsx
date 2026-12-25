@@ -39,6 +39,13 @@ export function ReplCard({ userCode, runRequest = 0 }: ReplCardProps) {
       container: "border border-[#2aa198]/30 shadow-[0_0_10px_rgba(42,161,152,0.3)]",
       glow: "after:content-[''] after:absolute after:inset-0 after:bg-[#2aa198]/5 after:pointer-events-none",
     },
+    "gen-x-soft-club": {
+      bg: "bg-[#f7fafc]",
+      text: "text-[#1b2838] font-mono",
+      error: "text-[#b4405a] font-mono",
+      container: "",
+      glow: "",
+    },
     light: {
       bg: "bg-[#1a1a1a]",
       text: "text-[#e0e0e0] font-mono",
