@@ -1,184 +1,84 @@
-# 🎯 Algorithm Trainer
+# Algo Trainer
 
-A modern, interactive web application for practicing and learning algorithms with a built-in timer and background music player featuring Madlib and J Dilla instrumentals.
+Timed coding interview practice that runs entirely in your browser. Pick a problem, solve it in TypeScript or Python, and your answer is graded against hidden tests while the clock runs.
 
-![Algorithm Trainer Screenshot](public/favicon.png)
+**Live demo:** https://breonknight.github.io/algo-trainer/
 
-## ✨ Features
+![A problem with its prompt, timer, editor and passing tests](docs/screenshots/problem.jpg)
 
-### 🧮 Algorithm Practice
+## What it does
 
-- 💻 Interactive code editor with Dracula theme
-- 📚 Built-in pseudocode patterns for common algorithms:
+**Interview practice.** 25 timed problems covering the patterns interviews lean on: hashing, two pointers, sliding window, binary search, stacks, intervals, grids, BFS, topological sort, union find, Dijkstra, dynamic programming, backtracking and tries.
 
-  | Category           | Patterns                                                                                                                                                                                                                                                                                                                                                                                                                 |
-  | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-  | 🔄 Sorting         | `Quick Sort` `Merge Sort` `Heap Sort` `Bubble Sort` `Selection Sort` `Insertion Sort` `Radix Sort` `Counting Sort` `Bucket Sort` `Shell Sort` `Stack Sort`                                                                                                                                                                                                                                                               |
-  | 🔍 Searching       | `Binary Search` `Linear Search` `Binary Search on Answer` `Exponential Search` `Interpolation Search` `Fibonacci Search` `Ternary Search` `Jump Search`                                                                                                                                                                                                                                                                  |
-  | 📊 Data Structures | `Trees` `Linked Lists` `Graphs` `Hash Tables` `Stack` `Queue` `Heap` `Trie` `AVL Tree` `B Tree` `Red-Black Tree` `Fenwick Tree` `Segment Tree` `Binary Indexed Tree` `Suffix Tree` `Circular Linked List` `Doubly Linked List` `Monotonic Stack` `Monotonic Queue` `Sparse Table`                                                                                                                                        |
-  | 🧩 Techniques      | `Dynamic Programming` `Greedy` `Backtracking` `Two Pointers` `Sliding Window` `Bit Manipulation` `State Compression DP` `Digit DP` `Tree (Dynamic Programming)` `Probability DP` `Bitwise DP`                                                                                                                                                                                                                            |
-  | 🌳 Tree Operations | `DFS` `BFS` `Binary Search Tree` `Zigzag Traversal` `Heavy Light Decomposition` `Lowest Common Ancestor` `Inorder Traversal`                                                                                                                                                                                                                                                                                             |
-  | 📝 Advanced        | `Monotonic Stack` `Monotonic Queue` `Bit Manipulation` `Topological Sort` `A* Search` `Dijkstra` `Kosaraju's Algorithm` `Articulation Points` `Bridges` `Strongly Connected Components` `Network Flow` `Maximum Bipartite Matching` `Grid Traversal` `Kruskal's Algorithm` `Prim's Algorithm` `Bellman-Ford` `Floyd-Warshall Algorithm` `Ford-Fulkerson Algorithm` `Hopcroft-Karp's Algorithm` `Kahn's Topological Sort` |
-  | 🔤 String          | `String Operations` `Z Algorithm` `Manacher's Algorithm` `Knuth-Morris-Pratt` `Rabin-Karp` `Suffix Array` `String Hashing` `Palindrome Partitioning` `Edit Distance`                                                                                                                                                                                                                                                     |
-  | 🔢 Number Theory   | `Extended Euclidean` `Chinese Remainder Theorem` `Sieve of Eratosthenes` `Sieve of Atkin` `Sieve of Sundaram` `Miller-Rabin Primality Test`                                                                                                                                                                                                                                                                              |
-  | 📐 Matrix          | `Matrix Operations` `Matrix Traversal` `Matrix Spiral Traversal` `Matrix Chain Multiplication` `Matrix Exponentiation`                                                                                                                                                                                                                                                                                                   |
-  | 🎯 Other           | `Fast Fourier Transform` `Divide and Conquer` `Karatsuba Multiplication` `Fast and Slow Pointers` `Recursion` `Fibonacci`                                                                                                                                                                                                                                                                                                |
+- Each problem has a prompt, examples, constraints and starter code in both languages.
+- A countdown starts when you open a problem and turns red when you run over.
+- Run the examples while you work, then submit against the hidden tests. A failed case shows its input, the expected answer and what your code returned.
+- The hint names the problem's pattern and explains it. A reference solution unlocks after you submit or run out of time.
+- Every submit is saved in your browser, so the list shows what you have solved, your best time, and what needs review: problems you failed, needed the hint for, or finished over time.
 
-- 🔄 Side-by-side comparison of your solution with the reference implementation
-- 🎯 Interactive Python REPL for testing solutions
-- 📊 Progress tracking and gamification system
-- 🏆 Achievement badges and experience points
-- 🔥 Daily practice streaks with bonus rewards
+![The problem list with solved and untried problems](docs/screenshots/problems.jpg)
 
-### 🎮 Monster Hunter Themed Learning
+**Pattern library.** More than 130 algorithm write ups with complexity, pseudocode and a reference Python implementation. Monster Hunter themed explanations are available behind a toggle for anyone who likes their graph algorithms with a side of monster tracking.
 
-- 🐉 **Monster Hunter Algorithm Explanations**
+**Everything else.** A Python REPL, video tutorials, CS math and systems design notes, a timebox timer, and a background music player with J Dilla and Madlib instrumentals.
 
-  - Each algorithm explained through Monster Hunter themed analogies
-  - Real-world examples using monster materials, territories, and behaviors
-  - Practical tips for implementation using monster hunting scenarios
+## How grading works
 
-- 🗺️ **Monster Territory Mapping**
+Your code never leaves the browser. It runs in a web worker, so a slow answer cannot freeze the page.
 
-  - Graph algorithms explained through monster territory navigation
-  - Tree structures visualized as monster family hierarchies
-  - Hash tables demonstrated through monster material registries
-  - Trie operations for efficient monster name organization
+- **TypeScript** is stripped of its types with [Sucrase](https://github.com/alangpierce/sucrase) and run as plain JavaScript.
+- **Python** runs in [Pyodide](https://pyodide.org), CPython compiled to WebAssembly. A small harness loads your code, calls your function once per test case and captures anything you print.
 
-- 🎯 **Monster Hunting Challenges**
+Each case gets a fresh copy of its arguments, so changing an input in place cannot leak into the next case. Results pass through JSON in both languages, so a Python tuple and a TypeScript array compare the same way. Problems whose answers can come back in any order, such as grouping anagrams, compare without regard to order.
 
-  - Algorithm problems presented as monster hunting scenarios
-  - Test cases based on monster materials and crafting
-  - Performance optimization through monster behavior patterns
-  - Monster-themed tips and hints for each challenge
+If a run takes longer than five seconds, the worker is stopped and replaced, and you get a note to check for an infinite loop. That limit only starts once your code begins running, so the first Python run, which downloads Pyodide, is not cut short.
 
-- 🏃 **Monster Movement Patterns**
-  - Sorting algorithms explained through monster migration patterns
-  - Search algorithms demonstrated through monster tracking
-  - Dynamic programming illustrated through hunting route optimization
-  - Zigzag traversal for territory exploration
-
-### ⚡ Productivity Tools
-
-- ⏱️ **Timebox Timer**
-
-  - Preset intervals (15m, 30m, 45m, 1h)
-  - Play/Pause functionality
-  - Reset option
-  - Visual countdown
-  - Focus alerts
-
-- 🎵 **Background Music Player**
-  - Curated playlist of Madlib and J Dilla instrumentals
-  - Volume control
-  - Auto-shuffling playlist
-  - Minimal interface
-
-### 📚 Learning Resources
-
-- 🎥 Video tutorials for each algorithm pattern
-- 📖 Detailed explanations with time and space complexity
-- 🎯 Practice problems with Monster Hunter themes
-- 💡 Tips and tricks for implementation
-- 🔍 Common pitfalls and best practices
-- 📊 Real-world applications and use cases
-
-## 🛠️ Tech Stack
-
-<div align="center">
-
-[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Electron](https://img.shields.io/badge/Electron-47848F?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org/)
-
-</div>
-
-## 🚀 Getting Started
-
-1. Clone the repository:
-
-```bash
-git clone https://github.com/yourusername/algo-trainer.git
-cd algo-trainer
-```
-
-2. Install dependencies:
+## Running it locally
 
 ```bash
 npm install
-```
-
-3. Start the development server:
-
-```bash
 npm run dev
 ```
 
-4. Open your browser and navigate to `http://localhost:5173`
+Then open http://localhost:5174.
 
-## 📦 Building for Production
-
-### 🌐 Web Build
+If you do not need the desktop app, set `ELECTRON_SKIP_BINARY_DOWNLOAD=1` before `npm install` to skip downloading Electron.
 
 ```bash
-npm run build
+npm test        # Jest for the Electron code, then Vitest for the app
+npm run lint
 ```
 
-### 🖥️ Desktop Build
+The problem tests run every reference solution against all of its cases in both languages. The Python half needs `python3` on your path and is skipped without it.
+
+### Desktop app
 
 ```bash
-npm run electron:build
+npm run electron:dev     # run it
+npm run electron:build   # package it
 ```
 
-## 📁 Project Structure
+## Adding a problem
+
+Problems live in `src/components/features/interview/problems/`, grouped by topic. A problem lists its prompt, starter code and a reference solution for each language, and its test cases, marking the ones to keep hidden. Add it to a file there and run `npm test`: the problem tests check that it links to a real pattern, has both visible and hidden cases, and that both reference solutions pass every case.
+
+## Project layout
 
 ```
-algo-trainer/
-├── src/
-│   ├── components/     # React components
-│   ├── lib/           # Algorithm patterns and utilities
-│   ├── styles/        # CSS modules and global styles
-│   └── assets/        # Static assets
-├── public/            # Public assets
-├── electron/          # Electron app configuration
-└── build/            # Build outputs and icons
+src/
+  components/features/
+    interview/          timed practice: problems, grader, history and pages
+    algorithm-trainer/  pattern library, editor and REPL
+    ...                 tutorials, CS math, systems design, progress
+  lib/                  themes, Python helpers, shared utilities
+electron/               desktop app
+.github/workflows/      lint, typecheck, tests, and the GitHub Pages deploy
 ```
 
-## 🤝 Contributing
+## Deployment
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+Every push to `main` runs lint, the typecheck and the tests, then builds the site and publishes it to GitHub Pages. Pull requests run the same checks without deploying.
 
-## 📄 License
+## Built with
 
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🙏 Acknowledgments
-
-- 🎵 Background music featuring the works of J Dilla and Madlib
-- 🎨 Dracula theme for the code editor
-- 💫 All the amazing open-source libraries that made this project possible
-
-## 📄 Usage
-
-1. Select an algorithm pattern to practice
-2. Write your implementation in the code editor
-3. Use the Python REPL to test your code
-4. Compare your solution with the provided implementation
-5. Use the timer to track your practice sessions
-6. Navigate between patterns using the navigation buttons
-
-## 📄 Technologies Used
-
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-- Monaco Editor
-- Pyodide (Python in the browser)
-- Shadcn UI
+React, TypeScript, Vite, Tailwind CSS, Monaco Editor, Pyodide, Sucrase, Vitest and Electron.
