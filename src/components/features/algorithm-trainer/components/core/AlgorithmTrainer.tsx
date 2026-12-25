@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { PatternControls } from "@/components/features/algorithm-trainer/components/controls/PatternControls";
 import { AlgorithmSelector } from "@/components/features/algorithm-trainer/components/core/AlgorithmSelector";
@@ -13,6 +14,7 @@ import { Background } from "@/components/ui/background";
 import { MonsterHunterToggle } from "@/components/ui/MonsterHunterToggle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { problemsForPattern } from "@/lib/study-links";
 
 const categoryOf = (pattern: PatternKey) =>
   Object.entries(monsterHunterPatternsByCategory).find(([, patterns]) =>
@@ -26,6 +28,7 @@ export default function AlgorithmTrainer() {
   const [runRequest, setRunRequest] = useState(0);
   const requestRun = useCallback(() => setRunRequest((count) => count + 1), []);
 
+  const [searchParams, setSearchParams] = useSearchParams();
   const {
     selectedPattern,
     handlePatternChange,
@@ -33,7 +36,15 @@ export default function AlgorithmTrainer() {
     previousPattern,
     randomPattern,
     currentPatternIndex,
-  } = usePatternManager();
+  } = usePatternManager(searchParams.get("pattern"));
+  const practice = problemsForPattern(selectedPattern);
+
+  useEffect(() => {
+    const requested = searchParams.get("pattern");
+    if (requested && requested !== selectedPattern) {
+      setSearchParams({ pattern: selectedPattern }, { replace: true });
+    }
+  }, [searchParams, selectedPattern, setSearchParams]);
 
   const toggleAnswer = useCallback(() => {
     setShowAnswer((shown) => !shown);
@@ -66,6 +77,23 @@ export default function AlgorithmTrainer() {
               onNextPattern={nextPattern}
               onRandomPattern={randomPattern}
             />
+            {practice.length > 0 && (
+              <nav
+                aria-label="Practice problems"
+                className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-3 text-sm"
+              >
+                <span className="text-muted-foreground">Practice it:</span>
+                {practice.map((problem) => (
+                  <Link
+                    key={problem.id}
+                    to={`/interview/${problem.id}`}
+                    className="text-primary underline-offset-2 hover:underline"
+                  >
+                    {problem.title}
+                  </Link>
+                ))}
+              </nav>
+            )}
           </header>
 
           <div className="grid gap-4 lg:grid-cols-2">

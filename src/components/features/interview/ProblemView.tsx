@@ -26,6 +26,7 @@ import {
 } from "@/components/features/interview/storage";
 import { useTheme } from "@/components/theme/use-theme";
 import { Button } from "@/components/ui/button";
+import { studyLinks } from "@/lib/study-links";
 import { cn } from "@/lib/utils";
 
 const LANGUAGES: { value: Language; label: string }[] = [
@@ -232,6 +233,20 @@ const Workspace = ({ problem }: { problem: Problem }) => {
             <div className="rounded-md border border-[var(--border)] p-3 text-sm">
               <p className="mb-1 font-semibold">Pattern: {problem.pattern}</p>
               {pattern && <p className="text-[var(--text-secondary)]">{pattern.description}</p>}
+              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                {studyLinks(problem.pattern).map((link) => (
+                  <li key={link.to}>
+                    <Link
+                      to={link.to}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[var(--accent)] underline-offset-2 hover:underline"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           ) : (
             <Button variant="outline" size="sm" onClick={() => setShowHint(true)}>

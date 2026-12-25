@@ -21,10 +21,10 @@ vi.mock("@/components/features/algorithm-trainer/components/visualization/ReplCa
   ReplCard: () => <section aria-label="Output">Output</section>,
 }));
 
-const renderPage = () =>
+const renderPage = (path = "/algorithm-trainer") =>
   render(
     <ThemeProvider>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <AlgorithmTrainer />
       </MemoryRouter>
     </ThemeProvider>
@@ -88,5 +88,27 @@ describe("AlgorithmTrainer", () => {
     const { container } = renderPage();
 
     expect(container.querySelector(".max-w-7xl")).toBeNull();
+  });
+
+  it("opens the pattern named in the address", () => {
+    renderPage("/algorithm-trainer?pattern=Sliding%20Window");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Sliding Window");
+  });
+
+  it("links to the interview problems that use the pattern", () => {
+    renderPage("/algorithm-trainer?pattern=Sliding%20Window");
+    const practice = screen.getByRole("navigation", { name: "Practice problems" });
+    const hrefs = within(practice)
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"));
+    expect(hrefs).toEqual([
+      "/interview/longest-unique-substring",
+      "/interview/character-replacement",
+    ]);
+  });
+
+  it("shows no practice list for a pattern without problems", () => {
+    renderPage("/algorithm-trainer?pattern=Bubble%20Sort");
+    expect(screen.queryByRole("navigation", { name: "Practice problems" })).toBeNull();
   });
 });
