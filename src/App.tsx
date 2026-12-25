@@ -3,6 +3,7 @@ import { Suspense, lazy, memo, useMemo } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
 
+import { NotFoundPage } from "@/app/NotFoundPage";
 import ErrorBoundary from "@/components/common/ErrorBoundary";
 import { ThemeProvider } from "@/components/common/ThemeProvider";
 import { TopBar } from "@/components/features/algorithm-trainer/components/layout/TopBar";
@@ -230,6 +231,7 @@ const AppContent = memo(function AppContent() {
             </Suspense>
           }
         />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     ),
     []
