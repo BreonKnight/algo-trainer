@@ -879,6 +879,25 @@ textarea,
   background-color: var(--accent4);
 }
 
+.theme-nord nav[aria-label="Main"] div.flex.items-center button {
+  background-color: transparent;
+  color: var(--accent2) !important;
+}
+
+.theme-nord nav[aria-label="Main"] div.flex.items-center button svg {
+  color: currentColor;
+  stroke: currentColor;
+  fill: none;
+}
+
+.theme-nord nav[aria-label="Main"] div.flex.items-center button[data-current="true"] {
+  background-color: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.theme-nord div[role="toolbar"].flex.items-center > button[aria-expanded] {
+  background-color: transparent;
+}
+
 .theme-nord button svg {
   color: white;
   fill: white;

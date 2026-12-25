@@ -1,4 +1,3 @@
-import confetti from "canvas-confetti";
 import { Code } from "lucide-react";
 import { loadPyodide, PyodideInterface } from "pyodide";
 import { useState, useEffect, useCallback } from "react";
@@ -8,7 +7,6 @@ import { useRunOnRequest } from "@/components/features/algorithm-trainer/hooks/u
 import { useTheme } from "@/components/theme/use-theme";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import GamificationService from "@/lib/gamification";
 import { PythonCodeHandler } from "@/lib/python/codeHandler";
 
 interface ReplCardProps {
@@ -178,8 +176,6 @@ export function ReplCard({ userCode, runRequest = 0 }: ReplCardProps) {
     setError(null);
     setOutput("");
 
-    const startTime = performance.now();
-
     try {
       // Validate code before execution
       const validation = PythonCodeHandler.validateCode(userCode);
@@ -194,34 +190,12 @@ export function ReplCard({ userCode, runRequest = 0 }: ReplCardProps) {
       // Wrap and execute code
       const wrappedCode = PythonCodeHandler.wrapCodeForExecution(userCode);
       await pyodide.runPythonAsync(wrappedCode);
-
-      // Calculate execution time
-      const endTime = performance.now();
-      const executionTime = endTime - startTime;
-
-      // Record code execution
-      const gamificationService = GamificationService.getInstance();
-      gamificationService.recordCodeExecution(userCode.split("\n").length, executionTime, false);
-
-      toast.success("Code ran successfully!", {
-        duration: 3000,
-      });
-
-      triggerConfetti();
     } catch (error) {
       const errorMessage = PythonCodeHandler.handlePythonError(
         error instanceof Error ? error : String(error)
       );
       setError(errorMessage);
       setOutput("");
-
-      // Record error in gamification service
-      const gamificationService = GamificationService.getInstance();
-      gamificationService.recordCodeExecution(
-        userCode.split("\n").length,
-        performance.now() - startTime,
-        true
-      );
 
       toast.error(errorMessage, {
         duration: 5000,
@@ -232,64 +206,6 @@ export function ReplCard({ userCode, runRequest = 0 }: ReplCardProps) {
   };
 
   useRunOnRequest(runRequest, () => void runCode());
-
-  // Function to trigger confetti animation
-  const triggerConfetti = () => {
-    // Create a more dynamic confetti animation with multiple bursts
-
-    // First burst - from the left
-    confetti({
-      particleCount: 80,
-      spread: 60,
-      origin: { x: 0, y: 0.6 },
-      colors: ["#ff0000", "#00ff00", "#0000ff", "#ffff00", "#ff00ff"],
-      ticks: 200,
-    });
-
-    // Second burst - from the right
-    setTimeout(() => {
-      confetti({
-        particleCount: 80,
-        spread: 60,
-        origin: { x: 1, y: 0.6 },
-        colors: ["#ff0000", "#00ff00", "#0000ff", "#ffff00", "#ff00ff"],
-        ticks: 200,
-      });
-    }, 100);
-
-    // Third burst - from the bottom center
-    setTimeout(() => {
-      confetti({
-        particleCount: 100,
-        spread: 80,
-        origin: { x: 0.5, y: 1 },
-        colors: ["#ff0000", "#00ff00", "#0000ff", "#ffff00", "#ff00ff"],
-        ticks: 250,
-      });
-    }, 200);
-
-    // Fourth burst - a small burst from the top center
-    setTimeout(() => {
-      confetti({
-        particleCount: 50,
-        spread: 40,
-        origin: { x: 0.5, y: 0.3 },
-        colors: ["#ff0000", "#00ff00", "#0000ff", "#ffff00", "#ff00ff"],
-        ticks: 150,
-      });
-    }, 300);
-
-    // Final burst - a large burst from the center
-    setTimeout(() => {
-      confetti({
-        particleCount: 120,
-        spread: 100,
-        origin: { x: 0.5, y: 0.5 },
-        colors: ["#ff0000", "#00ff00", "#0000ff", "#ffff00", "#ff00ff"],
-        ticks: 300,
-      });
-    }, 400);
-  };
 
   const clearOutput = () => {
     setOutput("");

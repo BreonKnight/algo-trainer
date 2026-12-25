@@ -82,3 +82,7 @@ Every push to `main` runs lint, the typecheck and the tests, then builds the sit
 ## Built with
 
 React, TypeScript, Vite, Tailwind CSS, Monaco Editor, Pyodide, Sucrase, Vitest and Electron.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

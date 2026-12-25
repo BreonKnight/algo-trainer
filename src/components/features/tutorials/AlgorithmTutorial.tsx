@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 import tutorialsData from "@/data/tutorials.json";
 import { PseudocodeDisplay } from "@/lib/pseudocode/PseudocodeDisplay";
+import { problemsForTutorial } from "@/lib/study-links";
 import { cn } from "@/lib/utils";
 
 type Language = "python" | "javascript";
@@ -190,6 +191,24 @@ export function AlgorithmTutorial({ algorithm, tutorials }: AlgorithmTutorialPro
               </div>
             </div>
           </div>
+
+          {currentTutorial && problemsForTutorial(currentTutorial.id).length > 0 && (
+            <nav
+              aria-label="Practice problems"
+              className="-mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
+            >
+              <span className="text-muted-foreground">Practice it:</span>
+              {problemsForTutorial(currentTutorial.id).map((problem) => (
+                <Link
+                  key={problem.id}
+                  to={`/interview/${problem.id}`}
+                  className="text-accent2 underline-offset-2 hover:underline"
+                >
+                  {problem.title}
+                </Link>
+              ))}
+            </nav>
+          )}
 
           {currentTutorial && currentTutorial.prerequisites.length > 0 && (
             <p className="mb-6 text-muted-foreground">

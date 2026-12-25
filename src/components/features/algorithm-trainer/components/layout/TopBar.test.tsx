@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
 import { ThemeProvider } from "@/components/common/ThemeProvider";
 import { TopBar } from "@/components/features/algorithm-trainer/components/layout/TopBar";
 
-const tree = (compact: boolean) => (
+const tree = (compact: boolean, showTimer = true) => (
   <MemoryRouter>
     <ThemeProvider>
-      <TopBar compact={compact} />
+      <TopBar compact={compact} showTimer={showTimer} />
     </ThemeProvider>
   </MemoryRouter>
 );
@@ -23,7 +23,7 @@ describe("TopBar", () => {
     const toolbar = screen.getByRole("toolbar", { name: "Study tools" });
     for (const id of ["informatics", "timer", "audio", "controls"]) {
       expect(toolbar.contains(widget(id))).toBe(true);
-      expect(widget(id).className).not.toMatch(/\bhidden\b/);
+      expect(widget(id).className).not.toMatch(/(^|\s)hidden(\s|$)/);
     }
     expect(screen.getByRole("button", { name: "Start timer" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /play background music/i })).toBeTruthy();
@@ -51,9 +51,9 @@ describe("TopBar", () => {
   it("keeps only a floating music player on interview pages", () => {
     render(tree(true));
 
-    expect(widget("audio").className).not.toMatch(/\bhidden\b/);
+    expect(widget("audio").className).not.toMatch(/(^|\s)hidden(\s|$)/);
     for (const id of ["informatics", "timer", "controls"]) {
-      expect(widget(id).className).toMatch(/\bhidden\b/);
+      expect(widget(id).className).toMatch(/(^|\s)hidden(\s|$)/);
     }
     expect(screen.getByRole("toolbar", { name: "Study tools" }).className).toMatch(/\bfixed\b/);
   });
@@ -65,5 +65,27 @@ describe("TopBar", () => {
     rerender(tree(true));
 
     expect(screen.getByTitle("YouTube music player")).toBe(playerFrame);
+  });
+
+  it("leaves the timer out where it is not asked for", () => {
+    render(tree(false, false));
+    expect(screen.queryByTestId("topbar-item-timer")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Start timer" })).toBeNull();
+  });
+
+  it("folds the tools behind one button on phones", () => {
+    render(tree(false));
+    const toggle = screen.getByRole("button", { name: "Study tools" });
+    expect(toggle.className).toMatch(/\blg:hidden\b/);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    for (const id of ["informatics", "timer", "audio", "controls"]) {
+      expect(widget(id).className).toMatch(/\bmax-lg:hidden\b/);
+    }
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    for (const id of ["informatics", "timer", "audio", "controls"]) {
+      expect(widget(id).className).not.toMatch(/max-lg:hidden/);
+    }
   });
 });

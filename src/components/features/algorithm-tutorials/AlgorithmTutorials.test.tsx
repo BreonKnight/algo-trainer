@@ -93,4 +93,17 @@ describe("tutorials pages", () => {
     renderAt("/tutorials/binary-search");
     expect(log).not.toHaveBeenCalled();
   });
+
+  it("links to the interview problems that practice the tutorial", async () => {
+    renderAt("/tutorials/binary-search");
+    const practice = await screen.findByRole("navigation", { name: "Practice problems" });
+    const links = Array.from(practice.querySelectorAll("a")).map((a) => a.getAttribute("href"));
+    expect(links).toEqual(["/interview/search-rotated", "/interview/eating-speed"]);
+  });
+
+  it("shows no practice list when no problem uses the tutorial", async () => {
+    renderAt("/tutorials/bubble-sort");
+    await screen.findByText(/Bubble Sort Tutorial/);
+    expect(screen.queryByRole("navigation", { name: "Practice problems" })).toBeNull();
+  });
 });

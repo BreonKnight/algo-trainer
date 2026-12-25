@@ -46,6 +46,7 @@ const TutorialList = lazy(() =>
 const AppContent = memo(function AppContent() {
   const { pathname } = useLocation();
   const isInterview = pathname === "/" || pathname.startsWith("/interview");
+  const showTimer = pathname.startsWith("/algorithm-trainer") || pathname.startsWith("/practice");
   const routeElements = useMemo(
     () => (
       <Routes>
@@ -241,7 +242,7 @@ const AppContent = memo(function AppContent() {
     <div className="min-h-screen w-full bg-main">
       <Navigation />
       <div className="pt-16">
-        <TopBar compact={isInterview} />
+        <TopBar compact={isInterview} showTimer={showTimer} />
         <main className={isInterview ? "pt-4 pb-24" : "pt-4"}>{routeElements}</main>
       </div>
       <Toaster position="bottom-left" richColors theme="dark" />
