@@ -1,6 +1,7 @@
 import { Play, Pause, SkipBack, SkipForward, RotateCcw } from "lucide-react";
 import { useState, useEffect, useRef, useMemo, useCallback, memo } from "react";
 
+import { syncCanvasSize } from "@/components/features/algorithm-trainer/components/visualization/canvasSize";
 import { PatternKey } from "@/components/features/algorithm-trainer/types/types";
 import { useTheme } from "@/components/theme/use-theme";
 import { Button } from "@/components/ui/button";
@@ -143,7 +144,7 @@ const Bar = memo(
 
 const MetricsDisplay = memo(({ metrics }: { metrics: PerformanceMetrics }) => {
   return (
-    <div className="flex justify-between text-sm text-muted-foreground mt-2">
+    <div className="flex flex-wrap justify-between gap-x-4 text-sm text-muted-foreground mt-2">
       <span>Comparisons: {metrics.comparisons}</span>
       <span>Swaps: {metrics.swaps}</span>
       <span>Time: {metrics.time.toFixed(1)}ms</span>
@@ -275,21 +276,25 @@ export function AlgorithmVisualizer({
     });
   }, [currentStep, steps, visualizationType, theme]);
 
-  // Use ResizeObserver for canvas resizing
+  const renderCanvasRef = useRef(renderCanvas);
+
+  useEffect(() => {
+    renderCanvasRef.current = renderCanvas;
+    renderCanvas();
+  }, [renderCanvas]);
+
   useEffect(() => {
     if (!containerRef.current) return;
 
-    const resizeObserver = new ResizeObserver(() => {
-      if (canvasRef.current && containerRef.current) {
-        canvasRef.current.width = containerRef.current.clientWidth;
-        canvasRef.current.height = containerRef.current.clientHeight;
-        renderCanvas();
-      }
+    const resizeObserver = new ResizeObserver(([entry]) => {
+      if (!canvasRef.current || !entry) return;
+      const { width, height } = entry.contentRect;
+      if (syncCanvasSize(canvasRef.current, width, height)) renderCanvasRef.current();
     });
 
     resizeObserver.observe(containerRef.current);
     return () => resizeObserver.disconnect();
-  }, [renderCanvas]);
+  }, []);
 
   // Handle race mode
   useEffect(() => {
@@ -432,7 +437,7 @@ export function AlgorithmVisualizer({
   return (
     <Card className={containerClasses}>
       <div className="flex flex-col gap-4">
-        <div className="flex justify-between items-center">
+        <div className="flex flex-wrap justify-between items-center gap-2">
           <h3
             className={cn(
               "text-lg font-semibold transition-colors duration-200",
@@ -460,11 +465,11 @@ export function AlgorithmVisualizer({
           </div>
         </div>
 
-        <div className="flex-1 h-[500px]" ref={containerRef}>
+        <div className="relative h-[500px]" ref={containerRef}>
           <canvas
             ref={canvasRef}
             className={cn(
-              "w-full h-full border rounded-lg transition-colors duration-200",
+              "absolute inset-0 block w-full h-full border rounded-lg transition-colors duration-200",
               theme === "nord" ? "border-nord-3" : "border-slate-200"
             )}
           />

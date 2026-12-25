@@ -645,7 +645,7 @@ const PatternManagement: React.FC = () => {
         "text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400",
       navButton: "px-4 py-2 rounded-xl transition-all duration-300",
       stepNav:
-        "flex justify-between mb-6 p-3 rounded-2xl bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900",
+        "flex flex-wrap justify-between gap-2 mb-6 p-3 rounded-2xl bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900",
       stepButton: "px-4 py-2 rounded-xl transition-all duration-300",
       activeStep: "bg-gradient-to-r from-blue-600 to-purple-600 text-white",
       inactiveStep:
@@ -1106,9 +1106,9 @@ const PatternManagement: React.FC = () => {
 
   return (
     <div className={themeClasses.container}>
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
         <h1 className={themeClasses.heading}>Pattern Management</h1>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-4">
           <button
             onClick={() => setDebugMode(!debugMode)}
             className={`${themeClasses.button.secondary} ${debugMode ? "bg-yellow-500" : ""}`}
