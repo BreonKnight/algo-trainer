@@ -1,3 +1,6 @@
+import { ChevronDown } from "lucide-react";
+import { useState } from "react";
+
 import { RightControls } from "@/components/features/algorithm-trainer/components/controls/RightControls";
 import { CenterInformaticsWidget } from "@/components/features/algorithm-trainer/components/layout/CenterInformaticsWidget";
 import { AudioPlayer } from "@/components/features/audio/AudioPlayer";
@@ -7,6 +10,7 @@ import { cn } from "@/lib/utils";
 interface TopBarProps {
   className?: string;
   compact?: boolean;
+  showTimer?: boolean;
 }
 
 const ITEMS = [
@@ -16,7 +20,11 @@ const ITEMS = [
   { id: "controls", className: "ml-auto" },
 ];
 
-export function TopBar({ className, compact = false }: TopBarProps) {
+export function TopBar({ className, compact = false, showTimer = true }: TopBarProps) {
+  const [open, setOpen] = useState(false);
+  const items = ITEMS.filter((item) => showTimer || item.id !== "timer");
+  const foldedOnPhones = !compact && !open;
+
   return (
     <div
       role="toolbar"
@@ -29,11 +37,29 @@ export function TopBar({ className, compact = false }: TopBarProps) {
         className
       )}
     >
-      {ITEMS.map((item) => (
+      {!compact && (
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          className="flex w-full items-center justify-between text-sm font-medium text-foreground lg:hidden"
+        >
+          Study tools
+          <ChevronDown
+            className={cn("h-4 w-4 transition-transform", open && "rotate-180")}
+            aria-hidden="true"
+          />
+        </button>
+      )}
+      {items.map((item) => (
         <div
           key={item.id}
           data-testid={`topbar-item-${item.id}`}
-          className={cn(item.className, compact && item.id !== "audio" && "hidden")}
+          className={cn(
+            item.className,
+            compact && item.id !== "audio" && "hidden",
+            foldedOnPhones && "max-lg:hidden"
+          )}
         >
           {item.id === "informatics" && <CenterInformaticsWidget />}
           {item.id === "timer" && <Timer />}

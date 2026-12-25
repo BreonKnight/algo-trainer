@@ -894,6 +894,10 @@ textarea,
   background-color: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
+.theme-nord div[role="toolbar"].flex.items-center > button[aria-expanded] {
+  background-color: transparent;
+}
+
 .theme-nord button svg {
   color: white;
   fill: white;
