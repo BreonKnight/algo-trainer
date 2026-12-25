@@ -1,12 +1,12 @@
-import { Switch } from "@headlessui/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen, Clock, GraduationCap, ChevronRight, X } from "lucide-react";
-import { PawPrint } from "lucide-react";
 import React, { useState, useMemo, useCallback } from "react";
 
+import { useMonsterHunterMode } from "@/components/features/algorithm-trainer/hooks/useMonsterHunterMode";
 import { useTheme } from "@/components/theme/use-theme";
 import { AnimatedHeader } from "@/components/ui/AnimatedHeader";
 import { Background } from "@/components/ui/background";
+import { MonsterHunterToggle } from "@/components/ui/MonsterHunterToggle";
 import { cn } from "@/lib/utils";
 
 import { chapters, mhChapters } from "./chapters";
@@ -39,14 +39,8 @@ const SystemsDesign: React.FC<SystemsDesignProps> = ({
 }) => {
   const [selectedChapter, setSelectedChapter] = useState<Chapter | null>(null);
   const [showDetailedView, setShowDetailedView] = useState(false);
-  const [monsterHunterMode, setMonsterHunterMode] = useState(false);
+  const { enabled: monsterHunterMode } = useMonsterHunterMode();
   const { theme } = useTheme();
-
-  // Memoize theme check
-  const isDarkTheme = useMemo(
-    () => ["dracula", "nord", "snes", "ps2", "re2", "kingdom-hearts", "fortnite"].includes(theme),
-    [theme]
-  );
 
   // Memoize current chapters
   const currentChapters = useMemo(
@@ -210,57 +204,7 @@ const SystemsDesign: React.FC<SystemsDesignProps> = ({
             </div>
           )}
           <div className="flex justify-end max-w-7xl mx-auto mb-8">
-            <Switch.Group>
-              <div className="flex items-center gap-5">
-                <Switch.Label
-                  className={cn(
-                    "font-semibold text-base select-none transition-colors duration-200 cursor-pointer",
-                    isDarkTheme ? "text-foreground" : "text-foreground",
-                    "hover:text-primary/80"
-                  )}
-                >
-                  Hunter Mode
-                </Switch.Label>
-                <span className="text-xs text-muted-foreground italic ml-2">
-                  Unofficial fan content. Not affiliated with Capcom.
-                </span>
-                <Switch
-                  checked={monsterHunterMode}
-                  onChange={setMonsterHunterMode}
-                  aria-label="Toggle Monster Hunter Mode"
-                  className={cn(
-                    "relative inline-flex h-7 w-14 items-center rounded-full transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background overflow-hidden",
-                    "hover:shadow-md active:scale-95",
-                    monsterHunterMode
-                      ? "bg-primary shadow-lg shadow-primary/20"
-                      : "bg-muted shadow-sm",
-                    "border border-border/50"
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "inline-block h-5 w-5 transform rounded-full transition-all duration-300 ease-in-out flex items-center justify-center",
-                      monsterHunterMode
-                        ? "translate-x-[1.75rem] scale-110 bg-white"
-                        : "translate-x-1 bg-white",
-                      "absolute left-0 top-1/2 -translate-y-1/2",
-                      "shadow-md"
-                    )}
-                  >
-                    {monsterHunterMode && (
-                      <motion.div
-                        initial={{ scale: 0, rotate: -180 }}
-                        animate={{ scale: 1, rotate: 0 }}
-                        transition={{ type: "spring", stiffness: 200, damping: 20 }}
-                        className="flex items-center justify-center"
-                      >
-                        <PawPrint className="w-3 h-3 text-primary" aria-hidden="true" />
-                      </motion.div>
-                    )}
-                  </span>
-                </Switch>
-              </div>
-            </Switch.Group>
+            <MonsterHunterToggle />
           </div>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
