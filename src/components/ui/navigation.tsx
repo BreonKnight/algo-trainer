@@ -1,4 +1,5 @@
 import {
+  ArrowDownUp,
   Info,
   Book,
   BarChart,
@@ -32,6 +33,8 @@ const routeModules: Record<string, () => Promise<unknown>> = {
   "/python-techniques": () =>
     import("@/components/features/algorithm-trainer/components/core/PythonTechniques"),
   "/progress": () => import("@/components/features/progress/ProgressView"),
+  "/algorithm-comparison": () =>
+    import("@/components/features/algorithm-trainer/components/core/AlgorithmComparison"),
   "/systems-design": () => import("@/components/features/systemsDesign/SystemsDesign"),
   "/about": () => import("@/app/AboutPage"),
 };
@@ -262,6 +265,14 @@ export function Navigation() {
             onMouseEnter: () => preloadRoute("/python-techniques"),
             isLoading: loadingStates["/python-techniques"],
           },
+          {
+            path: "/algorithm-comparison",
+            label: "Sort Race",
+            icon: ArrowDownUp,
+            onClick: (e: React.MouseEvent) => handleNavClick("/algorithm-comparison", e),
+            onMouseEnter: () => preloadRoute("/algorithm-comparison"),
+            isLoading: loadingStates["/algorithm-comparison"],
+          },
         ],
       },
       {
@@ -408,7 +419,7 @@ export function Navigation() {
             </div>
 
             {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center space-x-2">
+            <div className="hidden xl:flex items-center space-x-2">
               <div className="flex items-center">
                 {navGroups.map((group, groupIdx) => (
                   <div key={group.label} className="flex items-center space-x-1">
@@ -425,7 +436,7 @@ export function Navigation() {
             </div>
 
             {/* Mobile menu button */}
-            <div className="md:hidden flex items-center space-x-2">
+            <div className="xl:hidden flex items-center space-x-2">
               <GamificationButton />
               <Button
                 variant="ghost"
@@ -445,7 +456,7 @@ export function Navigation() {
 
         {/* Mobile menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden">
+          <div className="xl:hidden">
             <div className="px-3 pt-3 pb-4 space-y-3">
               {navGroups.map((group) => (
                 <div key={group.label} className="space-y-1.5">

@@ -502,7 +502,7 @@ export default function AlgorithmComparison({
                         </p>
                       </div>
                       <div className={metricCardClasses}>
-                        <p className={cn("text-sm", mutedTextClasses)}>Swaps</p>
+                        <p className={cn("text-sm", mutedTextClasses)}>Moves</p>
                         <p className={cn("text-xl font-semibold mt-1", textClasses)}>
                           {metrics[0].swaps}
                         </p>
@@ -530,7 +530,7 @@ export default function AlgorithmComparison({
                         </p>
                       </div>
                       <div className={metricCardClasses}>
-                        <p className={cn("text-sm", mutedTextClasses)}>Swaps</p>
+                        <p className={cn("text-sm", mutedTextClasses)}>Moves</p>
                         <p className={cn("text-xl font-semibold mt-1", textClasses)}>
                           {metrics[1].swaps}
                         </p>
