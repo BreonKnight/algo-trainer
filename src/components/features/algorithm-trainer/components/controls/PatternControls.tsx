@@ -6,6 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
+const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable ||
+    target.getAttribute("contenteditable") === "true" ||
+    target.getAttribute("contenteditable") === "" ||
+    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
+    target.closest(".monaco-editor") !== null);
+
 interface PatternControlsProps {
   onPreviousPattern: () => void;
   onNextPattern: () => void;
@@ -27,9 +35,11 @@ export function PatternControls({
 
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") {
+      const arrowsFree =
+        !isTyping(e.target) && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+      if (e.key === "ArrowLeft" && arrowsFree) {
         onPreviousPattern();
-      } else if (e.key === "ArrowRight") {
+      } else if (e.key === "ArrowRight" && arrowsFree) {
         onNextPattern();
       } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "r") {
         e.preventDefault(); // Prevent browser refresh
@@ -44,12 +54,9 @@ export function PatternControls({
   return (
     <div
       className={cn(
-        "fixed bottom-8 left-1/2 -translate-x-1/2 z-50",
-        "flex flex-col items-center gap-4",
-        "px-6 py-4 rounded-full",
-        "backdrop-blur-md bg-background/80 shadow-lg border",
-        "transition-all duration-300 ease-in-out",
-        "hover:shadow-xl hover:bg-background/90",
+        "mx-auto mt-6 w-fit",
+        "flex flex-col items-center gap-3",
+        "px-6 py-3 rounded-full bg-card shadow-sm border",
         className
       )}
     >
@@ -61,6 +68,7 @@ export function PatternControls({
                 variant="outline"
                 size="icon"
                 onClick={onPreviousPattern}
+                aria-label="Previous problem"
                 className={cn(
                   "h-12 w-12 transition-all duration-200 hover:scale-110",
                   theme === "snes"
@@ -72,7 +80,7 @@ export function PatternControls({
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top">
-              <p className="text-sm font-medium">Previous pattern (←)</p>
+              <p className="text-sm font-medium">Previous problem (←)</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -84,6 +92,7 @@ export function PatternControls({
                 variant="outline"
                 size="icon"
                 onClick={onRandomPattern}
+                aria-label="Random problem"
                 className={cn(
                   "h-12 w-12 transition-all duration-200 hover:scale-110",
                   theme === "snes"
@@ -95,7 +104,7 @@ export function PatternControls({
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top">
-              <p className="text-sm font-medium">Random pattern (⌘⇧R / Ctrl+Shift+R)</p>
+              <p className="text-sm font-medium">Random problem (⌘⇧R / Ctrl+Shift+R)</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -107,6 +116,7 @@ export function PatternControls({
                 variant="outline"
                 size="icon"
                 onClick={onNextPattern}
+                aria-label="Next problem"
                 className={cn(
                   "h-12 w-12 transition-all duration-200 hover:scale-110",
                   theme === "snes"
@@ -118,7 +128,7 @@ export function PatternControls({
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top">
-              <p className="text-sm font-medium">Next pattern (→)</p>
+              <p className="text-sm font-medium">Next problem (→)</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

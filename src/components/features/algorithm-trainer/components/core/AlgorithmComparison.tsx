@@ -8,9 +8,12 @@ import {
   Info,
   ChevronRight,
 } from "lucide-react";
-import { useState, useMemo, useCallback, memo } from "react";
+import { useState, useMemo, useCallback, useRef, memo } from "react";
 
-import { AlgorithmVisualizer } from "@/components/features/algorithm-trainer/components/visualization/AlgorithmVisualizer";
+import {
+  AlgorithmVisualizer,
+  type PerformanceMetrics,
+} from "@/components/features/algorithm-trainer/components/visualization/AlgorithmVisualizer";
 import { sortingPatterns } from "@/components/features/algorithm-trainer/patterns/sorting";
 import { PatternKey } from "@/components/features/algorithm-trainer/types/types";
 import { useTheme } from "@/components/theme/use-theme";
@@ -34,12 +37,6 @@ import { cn } from "@/lib/utils";
 
 interface AlgorithmComparisonProps {
   algorithms?: PatternKey[];
-}
-
-interface PerformanceMetrics {
-  comparisons: number;
-  swaps: number;
-  time: number;
 }
 
 const sortingCategories = {
@@ -71,8 +68,8 @@ export default function AlgorithmComparison({
   const [maxValue, setMaxValue] = useState(100);
   const [isRacing, setIsRacing] = useState(false);
   const [metrics, setMetrics] = useState<[PerformanceMetrics, PerformanceMetrics]>([
-    { comparisons: 0, swaps: 0, time: 0 },
-    { comparisons: 0, swaps: 0, time: 0 },
+    { comparisons: 0, swaps: 0, steps: 0 },
+    { comparisons: 0, swaps: 0, steps: 0 },
   ]);
 
   const generateRandomArray = useCallback(() => {
@@ -122,12 +119,15 @@ export default function AlgorithmComparison({
     }
   }, []);
 
+  const finishedRef = useRef(new Set<number>());
+
   const startRace = useCallback(() => {
+    finishedRef.current = new Set();
     setIsRacing(true);
     // Reset metrics
     setMetrics([
-      { comparisons: 0, swaps: 0, time: 0 },
-      { comparisons: 0, swaps: 0, time: 0 },
+      { comparisons: 0, swaps: 0, steps: 0 },
+      { comparisons: 0, swaps: 0, steps: 0 },
     ]);
   }, []);
 
@@ -141,6 +141,8 @@ export default function AlgorithmComparison({
       newMetrics[index] = finalMetrics;
       return newMetrics as [PerformanceMetrics, PerformanceMetrics];
     });
+    finishedRef.current.add(index);
+    if (finishedRef.current.size === 2) setIsRacing(false);
   }, []);
 
   const isDarkTheme = useMemo(
@@ -431,7 +433,7 @@ export default function AlgorithmComparison({
               </Card>
             </div>
 
-            <div className="grid grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               <AlgorithmVisualizerMemo
                 algorithm={selectedAlgorithms[0]}
                 data={data}
@@ -508,9 +510,9 @@ export default function AlgorithmComparison({
                         </p>
                       </div>
                       <div className={metricCardClasses}>
-                        <p className={cn("text-sm", mutedTextClasses)}>Time</p>
+                        <p className={cn("text-sm", mutedTextClasses)}>Steps</p>
                         <p className={cn("text-xl font-semibold mt-1", textClasses)}>
-                          {metrics[0].time.toFixed(1)}ms
+                          {metrics[0].steps}
                         </p>
                       </div>
                     </div>
@@ -536,9 +538,9 @@ export default function AlgorithmComparison({
                         </p>
                       </div>
                       <div className={metricCardClasses}>
-                        <p className={cn("text-sm", mutedTextClasses)}>Time</p>
+                        <p className={cn("text-sm", mutedTextClasses)}>Steps</p>
                         <p className={cn("text-xl font-semibold mt-1", textClasses)}>
-                          {metrics[1].time.toFixed(1)}ms
+                          {metrics[1].steps}
                         </p>
                       </div>
                     </div>
@@ -547,11 +549,9 @@ export default function AlgorithmComparison({
                   <div className="pt-4">
                     <Button
                       onClick={isRacing ? stopRace : startRace}
-                      disabled={isRacing}
                       className={cn(
                         "w-full h-12 text-base",
                         buttonClasses,
-                        isRacing ? "opacity-50" : "",
                         theme === "light" ? "hover:text-green-600" : ""
                       )}
                       variant={isRacing ? "outline" : "default"}

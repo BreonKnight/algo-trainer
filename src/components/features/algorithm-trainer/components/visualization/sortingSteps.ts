@@ -3,7 +3,7 @@ export interface SortingStep {
   highlightedIndices: number[];
   sortedIndices?: number[];
   comparingIndices?: number[];
-  metrics: { comparisons: number; swaps: number; time: number };
+  metrics: { comparisons: number; swaps: number; steps: number };
   description: string;
 }
 
@@ -13,7 +13,6 @@ class Recorder {
   private comparisons = 0;
   private moves = 0;
   private readonly sorted = new Set<number>();
-  private readonly startedAt = performance.now();
 
   constructor(data: number[]) {
     this.arr = [...data];
@@ -29,7 +28,7 @@ class Recorder {
       metrics: {
         comparisons: this.comparisons,
         swaps: this.moves,
-        time: performance.now() - this.startedAt,
+        steps: this.steps.length,
       },
       description,
     });
