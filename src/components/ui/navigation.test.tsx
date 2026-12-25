@@ -19,4 +19,18 @@ describe("Navigation", () => {
     const links = screen.getAllByRole("link", { name: /Sort Race/ });
     expect(links[0].getAttribute("href")).toBe("/algorithm-comparison");
   });
+
+  it("keeps every desktop label on one line and drops icons until there is room", () => {
+    render(
+      <ThemeProvider>
+        <MemoryRouter>
+          <Navigation />
+        </MemoryRouter>
+      </ThemeProvider>
+    );
+
+    const link = screen.getAllByRole("link", { name: /Systems Design/ })[0];
+    expect(link.className).toMatch(/\bwhitespace-nowrap\b/);
+    expect(link.querySelector("svg")?.getAttribute("class")).toMatch(/\bhidden\b.*\b2xl:block\b/);
+  });
 });
