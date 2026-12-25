@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 
 interface TopBarProps {
   className?: string;
+  compact?: boolean;
 }
 
 interface SortableItemProps {
@@ -81,7 +82,7 @@ function SortableItem({ id, children }: SortableItemProps) {
   );
 }
 
-export function TopBar({ className }: TopBarProps) {
+export function TopBar({ className, compact = false }: TopBarProps) {
   const [items, setItems] = useState([
     { id: "informatics", component: <CenterInformaticsWidget /> },
     { id: "timer", component: <Timer /> },
@@ -118,7 +119,7 @@ export function TopBar({ className }: TopBarProps) {
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center gap-2 px-2">
+      <div className={cn("flex items-center gap-2 px-2", compact && "hidden")}>
         <div className="flex items-center gap-1.5">
           <span className="text-sm font-medium text-muted-foreground/80">Informatics Bar</span>
           <div className="h-3 w-px bg-border/20" />
@@ -129,9 +130,11 @@ export function TopBar({ className }: TopBarProps) {
       <div
         className={cn(
           "w-full mb-2 sm:mb-3 rounded-xl p-3 sm:p-4 relative",
-          theme === "snes"
-            ? "bg-[#fffbe6] border-2 border-[#3498db] shadow-[0_4px_24px_rgba(52,152,219,0.08)]"
-            : "bg-background/95 shadow-md border border-border/50 backdrop-blur-sm",
+          compact
+            ? "mb-0 p-0 sm:mb-0 sm:p-0 border-0 bg-transparent shadow-none"
+            : theme === "snes"
+              ? "bg-[#fffbe6] border-2 border-[#3498db] shadow-[0_4px_24px_rgba(52,152,219,0.08)]"
+              : "bg-background/95 shadow-md border border-border/50 backdrop-blur-sm",
           "z-10 pointer-events-auto",
           className
         )}
@@ -139,16 +142,34 @@ export function TopBar({ className }: TopBarProps) {
         <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-accent via-accent2 to-accent opacity-50 z-10" />
 
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+          <div
+            className={cn(
+              "w-full",
+              compact
+                ? "fixed bottom-4 left-4 z-40 w-64"
+                : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+            )}
+          >
             <SortableContext items={items} strategy={verticalListSortingStrategy}>
               {items.map((item) => (
-                <SortableItem key={item.id} id={item.id}>
-                  <div className="w-full flex justify-center">
-                    <MediaCard className="w-full min-h-[180px] hover:shadow-lg transition-shadow duration-200">
-                      {item.component}
-                    </MediaCard>
-                  </div>
-                </SortableItem>
+                <div
+                  key={item.id}
+                  data-testid={`topbar-item-${item.id}`}
+                  className={cn(compact && item.id !== "audio" && "hidden")}
+                >
+                  <SortableItem id={item.id}>
+                    <div className="w-full flex justify-center">
+                      <MediaCard
+                        className={cn(
+                          "w-full hover:shadow-lg transition-shadow duration-200",
+                          !compact && "min-h-[180px]"
+                        )}
+                      >
+                        {item.component}
+                      </MediaCard>
+                    </div>
+                  </SortableItem>
+                </div>
               ))}
             </SortableContext>
           </div>
@@ -156,7 +177,7 @@ export function TopBar({ className }: TopBarProps) {
 
         {/* Mathematical Notation Legend */}
         <TooltipProvider>
-          <div className="mt-4 space-y-2 relative">
+          <div className={cn("mt-4 space-y-2 relative", compact && "hidden")}>
             <div
               className={cn(
                 "flex items-center gap-2 px-2 py-1.5 rounded-md border border-border/20 shadow-sm hover:bg-background/40 transition-colors w-fit relative z-[9999] pointer-events-auto",

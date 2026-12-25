@@ -1,6 +1,6 @@
 import "./App.css";
 import { Suspense, lazy, memo, useMemo } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
 
 import ErrorBoundary from "@/components/common/ErrorBoundary";
@@ -43,6 +43,8 @@ const TutorialList = lazy(() =>
 //console.log("Imported tutorials data:", tutorialsData);
 //console.log("Categories:", Object.keys(tutorialsData));
 const AppContent = memo(function AppContent() {
+  const { pathname } = useLocation();
+  const isInterview = pathname === "/" || pathname.startsWith("/interview");
   const routeElements = useMemo(
     () => (
       <Routes>
@@ -237,7 +239,7 @@ const AppContent = memo(function AppContent() {
     <div className="min-h-screen w-full bg-main">
       <Navigation />
       <div className="pt-16">
-        <TopBar />
+        <TopBar compact={isInterview} />
         <main className="pt-4">{routeElements}</main>
       </div>
       <Toaster position="bottom-left" richColors theme="dark" />
