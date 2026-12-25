@@ -2,6 +2,11 @@ import { Play, Pause, SkipBack, SkipForward, RotateCcw } from "lucide-react";
 import { useState, useEffect, useRef, useMemo, useCallback, memo } from "react";
 
 import { syncCanvasSize } from "@/components/features/algorithm-trainer/components/visualization/canvasSize";
+import {
+  barLayout,
+  chartPalette,
+} from "@/components/features/algorithm-trainer/components/visualization/chartLayout";
+import { sortingSteps } from "@/components/features/algorithm-trainer/components/visualization/sortingSteps";
 import { PatternKey } from "@/components/features/algorithm-trainer/types/types";
 import { useTheme } from "@/components/theme/use-theme";
 import { Button } from "@/components/ui/button";
@@ -36,61 +41,31 @@ interface VisualizationStep {
 function renderStep(
   ctx: CanvasRenderingContext2D,
   step: VisualizationStep,
-  visualizationType: "sorting" | "graph" | "tree" | "array",
-  theme: string
+  visualizationType: "sorting" | "graph" | "tree" | "array"
 ) {
   const { width, height } = ctx.canvas;
+  const style = getComputedStyle(ctx.canvas);
+  const palette = chartPalette((name) => style.getPropertyValue(name));
   ctx.clearRect(0, 0, width, height);
-
-  // Set background color based on theme
-  ctx.fillStyle = theme === "nord" ? "#2E3440" : "#f8fafc";
+  ctx.fillStyle = palette.background;
   ctx.fillRect(0, 0, width, height);
 
-  switch (visualizationType) {
-    case "sorting":
-    case "array":
-      const maxValue = Math.max(...step.array);
-      const barWidth = width / step.array.length;
+  if (visualizationType !== "sorting" && visualizationType !== "array") return;
 
-      step.array.forEach((value, index) => {
-        const isActive = step.highlightedIndices.includes(index);
-        const isSorted = step.sortedIndices?.includes(index) ?? false;
-        const isComparing = step.comparingIndices?.includes(index) ?? false;
-
-        // Use Bar component's color logic
-        let barColor;
-        if (isSorted) {
-          barColor = "#10B981"; // green
-        } else if (isComparing) {
-          barColor = "#F59E0B"; // yellow
-        } else if (isActive) {
-          barColor = theme === "nord" ? "#88C0D0" : "#3B82F6"; // nord blue or regular blue
-        } else {
-          barColor = theme === "nord" ? "#4C566A" : "#94A3B8"; // nord gray or regular gray
-        }
-
-        const barHeight = (value / maxValue) * height;
-        const x = index * barWidth;
-        const y = height - barHeight;
-
-        // Draw bar
-        ctx.fillStyle = barColor;
-        ctx.fillRect(x, y, barWidth - 1, barHeight);
-
-        // Draw value text
-        ctx.fillStyle = theme === "nord" ? "#ECEFF4" : "#1E293B";
-        ctx.font = "12px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(value.toString(), x + barWidth / 2, height + 15);
-      });
-      break;
-    case "graph":
-      // TODO: Implement graph visualization
-      break;
-    case "tree":
-      // TODO: Implement tree visualization
-      break;
-  }
+  barLayout(step.array, width, height).forEach((bar, index) => {
+    ctx.fillStyle = step.sortedIndices?.includes(index)
+      ? palette.sorted
+      : step.comparingIndices?.includes(index)
+        ? palette.comparing
+        : step.highlightedIndices.includes(index)
+          ? palette.active
+          : palette.bar;
+    ctx.fillRect(bar.x, bar.y, bar.width, bar.height);
+    ctx.fillStyle = palette.label;
+    ctx.font = "12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(String(step.array[index]), bar.labelX, bar.labelY);
+  });
 }
 
 const Bar = memo(
@@ -146,70 +121,11 @@ const MetricsDisplay = memo(({ metrics }: { metrics: PerformanceMetrics }) => {
   return (
     <div className="flex flex-wrap justify-between gap-x-4 text-sm text-muted-foreground mt-2">
       <span>Comparisons: {metrics.comparisons}</span>
-      <span>Swaps: {metrics.swaps}</span>
+      <span>Moves: {metrics.swaps}</span>
       <span>Time: {metrics.time.toFixed(1)}ms</span>
     </div>
   );
 });
-
-function generateVisualizationSteps(data: number[]): VisualizationStep[] {
-  const steps: VisualizationStep[] = [];
-  const n = data.length;
-  const arr = [...data];
-  let comparisons = 0;
-  let swaps = 0;
-  const startTime = performance.now();
-
-  // Initial state
-  steps.push({
-    array: [...arr],
-    highlightedIndices: [],
-    sortedIndices: [],
-    comparingIndices: [],
-    metrics: { comparisons, swaps, time: 0 },
-    description: "Initial array",
-  });
-
-  // Bubble sort implementation for demonstration
-  for (let i = 0; i < n - 1; i++) {
-    for (let j = 0; j < n - i - 1; j++) {
-      comparisons++;
-      steps.push({
-        array: [...arr],
-        highlightedIndices: [j, j + 1],
-        sortedIndices: Array.from({ length: n - i }, (_, k) => n - k - 1),
-        comparingIndices: [j, j + 1],
-        metrics: { comparisons, swaps, time: performance.now() - startTime },
-        description: `Comparing ${arr[j]} and ${arr[j + 1]}`,
-      });
-
-      if (arr[j] > arr[j + 1]) {
-        swaps++;
-        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
-        steps.push({
-          array: [...arr],
-          highlightedIndices: [j, j + 1],
-          sortedIndices: Array.from({ length: n - i }, (_, k) => n - k - 1),
-          comparingIndices: [],
-          metrics: { comparisons, swaps, time: performance.now() - startTime },
-          description: `Swapped ${arr[j]} and ${arr[j + 1]}`,
-        });
-      }
-    }
-  }
-
-  // Final state
-  steps.push({
-    array: [...arr],
-    highlightedIndices: [],
-    sortedIndices: Array.from({ length: n }, (_, i) => i),
-    comparingIndices: [],
-    metrics: { comparisons, swaps, time: performance.now() - startTime },
-    description: "Array sorted",
-  });
-
-  return steps;
-}
 
 export function AlgorithmVisualizer({
   algorithm,
@@ -239,7 +155,7 @@ export function AlgorithmVisualizer({
   const maxValue = useMemo(() => Math.max(...currentState), [currentState]);
 
   // Memoize steps generation
-  const generatedSteps = useMemo(() => generateVisualizationSteps(data), [data]);
+  const generatedSteps = useMemo(() => sortingSteps(algorithm, data), [algorithm, data]);
 
   // Update steps when data changes
   useEffect(() => {
@@ -272,16 +188,16 @@ export function AlgorithmVisualizer({
     if (!ctx) return;
 
     requestAnimationFrame(() => {
-      renderStep(ctx, steps[currentStep], visualizationType, theme);
+      renderStep(ctx, steps[currentStep], visualizationType);
     });
-  }, [currentStep, steps, visualizationType, theme]);
+  }, [currentStep, steps, visualizationType]);
 
   const renderCanvasRef = useRef(renderCanvas);
 
   useEffect(() => {
     renderCanvasRef.current = renderCanvas;
     renderCanvas();
-  }, [renderCanvas]);
+  }, [renderCanvas, theme]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -385,7 +301,7 @@ export function AlgorithmVisualizer({
         onMetricsUpdate(currentStepData.metrics);
       }
 
-      setCurrentStep(step + 1);
+      setCurrentStep(step);
     },
     [steps, metrics, onComplete, onMetricsUpdate]
   );
