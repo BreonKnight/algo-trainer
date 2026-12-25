@@ -237,7 +237,7 @@ button {
   cursor: pointer;
   transition: border-color 0.25s;
 }
-button:hover {
+:where(button:hover) {
   border-color: #646cff;
   background-color: var(--button-hover-bg);
 }
@@ -389,13 +389,12 @@ html {
   outline-offset: 2px;
 }
 
-/* Updated: Exclude .theme-snes button from the global rule */
-button:not(.theme-snes button),
+:where(button:not(.theme-snes button)),
 input,
 select,
 textarea,
-.border,
-.border-solid {
+:where(.border),
+:where(.border-solid) {
   border-color: var(--border);
 }
 
