@@ -6,7 +6,7 @@ import { patterns } from "@/components/features/algorithm-trainer/patterns";
 import { matches } from "@/components/features/interview/grader/compare";
 import { buildPythonHarness, parsePythonRun } from "@/components/features/interview/grader/python";
 import { runTypeScript } from "@/components/features/interview/grader/typescript";
-import { problems } from "@/components/features/interview/problems";
+import { findProblem, problems } from "@/components/features/interview/problems";
 
 const hasPython = (() => {
   try {
@@ -82,4 +82,27 @@ describe("problems", () => {
       });
     }
   );
+
+  it("give a hint that names a technique, not the problem itself", () => {
+    for (const problem of problems) {
+      expect(problem.pattern.toLowerCase(), problem.id).not.toBe(problem.title.toLowerCase());
+      const hint = patterns[problem.pattern as keyof typeof patterns]?.description ?? "";
+      expect(hint.toLowerCase(), problem.id).not.toContain("brute force");
+    }
+  });
+
+  it("never point the coin problem's hint back at the problem's own name", () => {
+    expect(findProblem("coin-change")?.pattern).toBe("Dynamic Programming");
+  });
+
+  it("only test an empty string in word break if the prompt allows zero words", () => {
+    const wordBreak = findProblem("word-break")!;
+    const testsEmpty = wordBreak.tests.some((test) => test.args[0] === "");
+    expect(testsEmpty && wordBreak.prompt.includes("one or more")).toBe(false);
+  });
+
+  it("state every rule the visible examples rely on", () => {
+    expect(findProblem("prefix-count")?.prompt).toContain("An empty prefix matches every word.");
+    expect(findProblem("valid-brackets")?.prompt).toContain("An empty string is balanced.");
+  });
 });

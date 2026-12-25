@@ -324,7 +324,7 @@ def can_finish(n: int, prerequisites: list[list[int]]) -> bool:
     minutes: 20,
     prompt:
       "There are n nodes numbered 0 to n - 1 and a list of undirected edges.\n\nReturn the number of connected groups. Try solving it with union find.",
-    constraints: ["1 <= n <= 2000", "No edge repeats a pair in the same direction."],
+    constraints: ["1 <= n <= 2000", "The same edge may be listed in both directions."],
     functionName: { typescript: "countComponents", python: "count_components" },
     starter: {
       typescript: "function countComponents(n: number, edges: number[][]): number {\n  \n}\n",

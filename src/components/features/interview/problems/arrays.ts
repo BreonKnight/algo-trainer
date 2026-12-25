@@ -5,7 +5,7 @@ export const arrayProblems: Problem[] = [
     id: "pair-sum",
     title: "Pair sum",
     difficulty: "easy",
-    pattern: "Two Sum",
+    pattern: "Hash Table",
     minutes: 15,
     prompt:
       "Given a list of integers and a target, return the indices of the two numbers that add up to the target, smaller index first.\n\nEvery input has exactly one answer, and you may not use the same element twice.",

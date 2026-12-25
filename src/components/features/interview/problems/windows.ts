@@ -193,7 +193,7 @@ export const windowProblems: Problem[] = [
     pattern: "Sliding Window",
     minutes: 25,
     prompt:
-      "Given an uppercase string and a number k, you may change up to k characters to any other uppercase letter.\n\nReturn the length of the longest substring made of a single repeated letter that you can get.",
+      "Given an uppercase string and a number k, you may change up to k characters to any other uppercase letter.\n\nReturn the length of the longest substring of one repeated letter you can make.",
     constraints: ["1 <= s.length <= 10^5", "0 <= k <= s.length"],
     functionName: { typescript: "characterReplacement", python: "character_replacement" },
     starter: {

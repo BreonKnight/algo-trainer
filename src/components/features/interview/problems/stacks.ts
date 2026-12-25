@@ -8,7 +8,7 @@ export const stackProblems: Problem[] = [
     pattern: "Stack Implementation",
     minutes: 15,
     prompt:
-      "Given a string made only of the characters ( ) [ ] { }, return true if every bracket is closed by the same type of bracket in the right order.",
+      "Given a string made only of the characters ( ) [ ] { }, return true if every bracket is closed by the same type of bracket in the right order. An empty string is balanced.",
     constraints: ["0 <= s.length <= 10^4"],
     functionName: { typescript: "isBalanced", python: "is_balanced" },
     starter: {

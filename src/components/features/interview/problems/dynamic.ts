@@ -5,7 +5,7 @@ export const dynamicProblems: Problem[] = [
     id: "coin-change",
     title: "Fewest coins for an amount",
     difficulty: "medium",
-    pattern: "Coin Change",
+    pattern: "Dynamic Programming",
     minutes: 25,
     prompt:
       "Given coin values and an amount, return the fewest coins that add up to the amount. You have an unlimited supply of each coin.\n\nReturn -1 if the amount cannot be made.",
@@ -52,7 +52,10 @@ export const dynamicProblems: Problem[] = [
     minutes: 25,
     prompt:
       "Given a list of integers, return the length of the longest subsequence whose values strictly increase. A subsequence keeps the original order but may skip elements.",
-    constraints: ["1 <= nums.length <= 2500", "O(n^2) passes; O(n log n) is the follow up."],
+    constraints: [
+      "1 <= nums.length <= 2500",
+      "An O(n^2) solution is fine; O(n log n) is the follow up.",
+    ],
     functionName: { typescript: "longestIncreasing", python: "longest_increasing" },
     starter: {
       typescript: "function longestIncreasing(nums: number[]): number {\n  \n}\n",
@@ -103,7 +106,7 @@ def longest_increasing(nums: list[int]) -> int:
     minutes: 25,
     prompt:
       "Given a string and a list of dictionary words, return true if the string can be split into a sequence of one or more dictionary words. Words may be reused.",
-    constraints: ["0 <= s.length <= 300", "1 <= words.length <= 1000"],
+    constraints: ["1 <= s.length <= 300", "1 <= words.length <= 1000"],
     functionName: { typescript: "canSegment", python: "can_segment" },
     starter: {
       typescript: "function canSegment(s: string, words: string[]): boolean {\n  \n}\n",
@@ -136,7 +139,6 @@ def longest_increasing(nums: list[int]) -> int:
       { args: ["catsanddog", ["cat", "cats", "and", "sand", "dog"]], expected: true, hidden: true },
       { args: ["a", ["b"]], expected: false, hidden: true },
       { args: ["aaaaaaa", ["aaaa", "aaa"]], expected: true, hidden: true },
-      { args: ["", ["a"]], expected: true, hidden: true },
     ],
   },
 ];

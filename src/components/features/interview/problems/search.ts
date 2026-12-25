@@ -66,7 +66,7 @@ export const searchProblems: Problem[] = [
     pattern: "Binary Search on Answer",
     minutes: 25,
     prompt:
-      "There are piles of bananas, and you have h hours. Each hour you pick one pile and eat up to speed bananas from it; if the pile has fewer, you finish it and wait out the hour.\n\nReturn the smallest whole number speed that lets you finish every pile within h hours.",
+      "There are piles of bananas, and you have h hours. You pick an eating speed. Each hour you choose one pile and eat that many bananas from it; if the pile has fewer, you finish it and wait out the hour.\n\nReturn the smallest whole number speed that lets you finish every pile within h hours.",
     constraints: [
       "1 <= piles.length <= 10^4",
       "piles.length <= h <= 10^9",

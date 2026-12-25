@@ -203,7 +203,7 @@ export const backtrackingProblems: Problem[] = [
     pattern: "Trie",
     minutes: 25,
     prompt:
-      "Given a list of words and a list of prefixes, return how many words start with each prefix, in the same order as the prefixes.\n\nBuild a trie so each prefix is answered in time proportional to its length.",
+      "Given a list of words and a list of prefixes, return how many words start with each prefix, in the same order as the prefixes. An empty prefix matches every word.\n\nBuild a trie so each prefix is answered in time proportional to its length.",
     constraints: ["0 <= words.length <= 10^4", "1 <= prefixes.length <= 10^4"],
     functionName: { typescript: "countByPrefix", python: "count_by_prefix" },
     starter: {
