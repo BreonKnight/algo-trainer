@@ -1,9 +1,12 @@
+import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import {
   ArrowDownUp,
+  ChevronDown,
+  Sigma,
   Info,
   Book,
   BarChart,
-  Menu,
+  Menu as MenuIcon,
   X,
   Code2,
   GraduationCap,
@@ -201,123 +204,42 @@ export function Navigation() {
     });
   }, []);
 
-  // Memoize navigation groups
-  const navGroups = useMemo(
-    () => [
-      {
-        label: "Learn",
-        items: [
-          {
-            path: "/interview",
-            label: "Interview Practice",
-            icon: Timer,
-            onClick: (e: React.MouseEvent) => handleNavClick("/interview", e),
-            onMouseEnter: () => preloadRoute("/interview"),
-            isLoading: loadingStates["/interview"],
-          },
-          {
-            path: "/algorithm-trainer",
-            label: "Algorithm Trainer",
-            icon: Code,
-            onClick: (e: React.MouseEvent) => handleNavClick("/algorithm-trainer", e),
-            onMouseEnter: () => preloadRoute("/algorithm-trainer"),
-            isLoading: loadingStates["/algorithm-trainer"],
-          },
-          {
-            path: "/algo-guide",
-            label: "Algo Guide",
-            icon: GraduationCap,
-            onClick: (e: React.MouseEvent) => handleNavClick("/algo-guide", e),
-            onMouseEnter: () => preloadRoute("/algo-guide"),
-            isLoading: loadingStates["/algo-guide"],
-          },
-          {
-            path: "/cs-math",
-            label: "CS Math",
-            icon: GraduationCap,
-            onClick: (e: React.MouseEvent) => handleNavClick("/cs-math", e),
-            onMouseEnter: () => preloadRoute("/cs-math"),
-            isLoading: loadingStates["/cs-math"],
-          },
-          {
-            path: "/practice",
-            label: "Practice",
-            icon: ListChecks,
-            onClick: (e: React.MouseEvent) => handleNavClick("/practice", e),
-            onMouseEnter: () => preloadRoute("/practice"),
-            isLoading: loadingStates["/practice"],
-          },
-        ],
-      },
-      {
-        label: "Resources",
-        items: [
-          {
-            path: "/tutorials",
-            label: "Tutorials",
-            icon: Book,
-            onClick: (e: React.MouseEvent) => handleNavClick("/tutorials", e),
-            onMouseEnter: () => preloadRoute("/tutorials"),
-            isLoading: loadingStates["/tutorials"],
-          },
-          {
-            path: "/python-techniques",
-            label: "Python",
-            icon: Code2,
-            onClick: (e: React.MouseEvent) => handleNavClick("/python-techniques", e),
-            onMouseEnter: () => preloadRoute("/python-techniques"),
-            isLoading: loadingStates["/python-techniques"],
-          },
-          {
-            path: "/algorithm-comparison",
-            label: "Sort Race",
-            icon: ArrowDownUp,
-            onClick: (e: React.MouseEvent) => handleNavClick("/algorithm-comparison", e),
-            onMouseEnter: () => preloadRoute("/algorithm-comparison"),
-            isLoading: loadingStates["/algorithm-comparison"],
-          },
-        ],
-      },
-      {
-        label: "Progress",
-        items: [
-          {
-            path: "/progress",
-            label: "Progress",
-            icon: BarChart,
-            onClick: (e: React.MouseEvent) => handleNavClick("/progress", e),
-            onMouseEnter: () => preloadRoute("/progress"),
-            isLoading: loadingStates["/progress"],
-          },
-          {
-            path: "/systems-design",
-            label: "Systems Design",
-            icon: Network,
-            onClick: (e: React.MouseEvent) => handleNavClick("/systems-design", e),
-            onMouseEnter: () => preloadRoute("/systems-design"),
-            isLoading: loadingStates["/systems-design"],
-          },
-        ],
-      },
-      {
-        label: "General",
-        items: [
-          {
-            path: "/about",
-            label: "About",
-            icon: Info,
-            onClick: (e: React.MouseEvent) => handleNavClick("/about", e),
-            onMouseEnter: () => preloadRoute("/about"),
-            isLoading: loadingStates["/about"],
-          },
-        ],
-      },
-    ],
-    [handleNavClick, preloadRoute, loadingStates]
-  );
+  const navGroups = useMemo(() => {
+    const build = (items: [string, string, LucideIcon][]): NavItem[] =>
+      items.map(([path, label, icon]) => ({
+        path,
+        label,
+        icon,
+        onClick: (e: React.MouseEvent) => handleNavClick(path, e),
+        onMouseEnter: () => preloadRoute(path),
+        isLoading: loadingStates[path],
+      }));
+    return {
+      practice: build([
+        ["/interview", "Interview Practice", Timer],
+        ["/algorithm-trainer", "Algorithm Trainer", Code],
+        ["/progress", "Progress", BarChart],
+      ]),
+      learn: build([
+        ["/tutorials", "Tutorials", Book],
+        ["/algo-guide", "Algo Guide", GraduationCap],
+        ["/python-techniques", "Python", Code2],
+        ["/cs-math", "CS Math", Sigma],
+        ["/systems-design", "Systems Design", Network],
+      ]),
+      extras: build([
+        ["/algorithm-comparison", "Sort Race", ArrowDownUp],
+        ["/practice", "Python Scratchpad", ListChecks],
+      ]),
+      about: build([["/about", "About", Info]]),
+    };
+  }, [handleNavClick, preloadRoute, loadingStates]);
 
   // Memoize active state check
-  const isActive = useCallback((path: string) => location.pathname === path, [location.pathname]);
+  const isActive = useCallback(
+    (path: string) => location.pathname === path || location.pathname.startsWith(`${path}/`),
+    [location.pathname]
+  );
 
   // Memoize theme checks
 
@@ -368,7 +290,6 @@ export function Navigation() {
   // Update the Link rendering in both desktop and mobile menus
   const renderNavLink = useCallback(
     (item: NavItem) => {
-      const Icon = item.icon;
       return (
         <Link
           key={item.path}
@@ -388,7 +309,6 @@ export function Navigation() {
               : `${themeTextClass}/80 hover:${themeTextClass} hover:bg-accent/20`
           )}
         >
-          <Icon className="hidden 2xl:block h-4 w-4 mr-2" />
           {item.label}
           {item.isLoading && (
             <span className="absolute inset-0 flex items-center justify-center bg-background/80 backdrop-blur-sm">
@@ -401,13 +321,60 @@ export function Navigation() {
     [isActive, themeTextClass, scrollToTop]
   );
 
+  const renderMenu = (label: string, items: NavItem[]) => {
+    const current = items.some((item) => isActive(item.path));
+    return (
+      <Menu as="div" className="relative">
+        <MenuButton
+          data-current={current ? "true" : "false"}
+          className={cn(
+            "flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-accent",
+            current
+              ? `bg-accent/20 ${themeTextClass} font-semibold`
+              : `${themeTextClass}/80 hover:bg-accent/20`
+          )}
+        >
+          {label}
+          <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+        </MenuButton>
+        <MenuItems className="absolute left-0 z-[60] mt-1 w-52 rounded-lg border border-border bg-card p-1 shadow-lg focus:outline-none">
+          {items.map((item) => {
+            const Icon = item.icon;
+            return (
+              <MenuItem key={item.path}>
+                <Link
+                  to={item.path}
+                  onClick={(e) => item.onClick?.(e)}
+                  onMouseEnter={item.onMouseEnter}
+                  className={cn(
+                    "flex items-center gap-2 rounded-md px-3 py-2 text-sm text-foreground data-[focus]:bg-accent/15",
+                    isActive(item.path) && "font-semibold"
+                  )}
+                >
+                  <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                  {item.label}
+                </Link>
+              </MenuItem>
+            );
+          })}
+        </MenuItems>
+      </Menu>
+    );
+  };
+
+  const phoneSections: [string | null, NavItem[]][] = [
+    ["Practice", navGroups.practice],
+    ["Learn", navGroups.learn],
+    ["Extras", navGroups.extras],
+    [null, navGroups.about],
+  ];
+
   return (
     <>
       <style>{styles}</style>
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-md border-b border-border/50">
-        <div className="max-w-screen-2xl mx-auto px-2 sm:px-4 lg:px-6">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-md border-b border-border/50">
+        <nav aria-label="Main" className="max-w-screen-2xl mx-auto px-2 sm:px-4 lg:px-6">
           <div className="flex items-center justify-between h-14">
-            {/* Logo */}
             <div className="flex-shrink-0">
               <Link to="/" className="flex items-center" onClick={scrollToTop}>
                 <span
@@ -421,48 +388,45 @@ export function Navigation() {
               </Link>
             </div>
 
-            {/* Desktop Navigation */}
-            <div className="hidden xl:flex items-center gap-2">
-              <div className="flex items-center">
-                {navGroups.map((group, groupIdx) => (
-                  <div key={group.label} className="flex items-center space-x-1">
-                    {group.items.map(renderNavLink)}
-                    {groupIdx < navGroups.length - 1 && (
-                      <span className="mx-2 h-5 w-px bg-border/60" />
-                    )}
-                  </div>
-                ))}
-              </div>
+            <div className="hidden lg:flex items-center gap-1">
+              {navGroups.practice.map(renderNavLink)}
+              <span className="mx-2 h-5 w-px bg-border/60" />
+              {renderMenu("Learn", navGroups.learn)}
+              {renderMenu("Extras", navGroups.extras)}
+              <span className="mx-2 h-5 w-px bg-border/60" />
+              {navGroups.about.map(renderNavLink)}
             </div>
 
-            {/* Mobile menu button */}
-            <div className="xl:hidden flex items-center space-x-2">
+            <div className="lg:hidden flex items-center">
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={toggleMobileMenu}
+                aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={isMobileMenuOpen}
                 className="h-9 w-9 p-2 text-foreground hover:bg-accent/20 hover:text-accent-foreground"
               >
                 {isMobileMenuOpen ? (
                   <X className="h-5 w-5" />
                 ) : (
-                  <Menu className="h-5 w-5 hamburger-animation" />
+                  <MenuIcon className="h-5 w-5 hamburger-animation" />
                 )}
               </Button>
             </div>
           </div>
-        </div>
+        </nav>
 
-        {/* Mobile menu */}
         {isMobileMenuOpen && (
-          <div className="xl:hidden">
-            <div className="px-3 pt-3 pb-4 space-y-3">
-              {navGroups.map((group) => (
-                <div key={group.label} className="space-y-1.5">
-                  <span className="text-xs font-semibold text-foreground/70 px-2 pb-1 uppercase tracking-wide">
-                    {group.label}
-                  </span>
-                  {group.items.map((item) => {
+          <nav aria-label="Phone" className="lg:hidden max-h-[calc(100vh-3.5rem)] overflow-y-auto">
+            <div className="px-3 pt-2 pb-4 space-y-3">
+              {phoneSections.map(([heading, items]) => (
+                <div key={heading ?? "more"} className="space-y-1">
+                  {heading && (
+                    <h2 className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-foreground/70">
+                      {heading}
+                    </h2>
+                  )}
+                  {items.map((item) => {
                     const Icon = item.icon;
                     return (
                       <Link
@@ -484,9 +448,9 @@ export function Navigation() {
                 </div>
               ))}
             </div>
-          </div>
+          </nav>
         )}
-      </nav>
+      </header>
     </>
   );
 }
