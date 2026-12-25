@@ -5,4 +5,9 @@ export interface Concept {
   monsterHunterExample: string;
   clrsExplanation: string;
   mathematicalNotation: string;
+  plain: {
+    title: string;
+    example: string;
+    notation: string;
+  };
 }

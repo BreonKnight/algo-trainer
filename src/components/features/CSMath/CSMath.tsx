@@ -11,9 +11,11 @@ import {
   FaSearch,
 } from "react-icons/fa";
 
-import { additionalConcepts } from "@/components/features/CSMath/concepts";
+import { useMonsterHunterMode } from "@/components/features/algorithm-trainer/hooks/useMonsterHunterMode";
+import { allConcepts, conceptView } from "@/components/features/CSMath/concepts";
 import { useTheme } from "@/components/theme/use-theme";
 import { Background } from "@/components/ui/background";
+import { MonsterHunterToggle } from "@/components/ui/MonsterHunterToggle";
 import {
   ThemedDialog,
   ThemedDialogBody,
@@ -22,53 +24,6 @@ import {
   ThemedDialogTitle,
 } from "@/components/ui/themed-dialog";
 import { cn } from "@/lib/utils";
-
-export interface Concept {
-  id: number;
-  title: string;
-  category: string;
-  monsterHunterExample: string;
-  clrsExplanation: string;
-  mathematicalNotation: string;
-}
-
-const initialConcepts: Concept[] = [
-  {
-    id: 1,
-    title: "Set Theory: Union of Monster Territories",
-    category: "Set Theory",
-    monsterHunterExample:
-      "When Rathalos and Rathian share a territory, their combined hunting grounds form a union. Just like how the Ancient Forest and Wildspire Waste can overlap during certain hunts. If Rathalos can be found in areas {1, 2, 3} and Rathian in areas {2, 3, 4}, their combined territory is {1, 2, 3, 4} - all areas where either monster can appear.",
-    clrsExplanation:
-      "In CLRS, set union (A ∪ B) represents all elements that are in either set A or set B. This is fundamental for understanding data structures like disjoint sets, which are used in algorithms like Kruskal's Algorithm's minimum spanning tree. The union operation helps us efficiently combine different sets of data while maintaining their relationships.",
-    mathematicalNotation:
-      "A ∪ B = {x | x ∈ A or x ∈ B}\n\nBreaking this down:\n- A ∪ B means 'A union B' (all elements in either set)\n- {x | ...} means 'the set of all x such that...'\n- x ∈ A means 'x is an element of set A'\n\nExample with monster territories:\nIf:\nA = {1, 2, 3} (Rathalos areas)\nB = {2, 3, 4} (Rathian areas)\nThen:\nA ∪ B = {1, 2, 3, 4} (all areas where either monster appears)",
-  },
-  {
-    id: 2,
-    title: "Graph Theory: Monster Migration Patterns",
-    category: "Graph Theory",
-    monsterHunterExample:
-      "Think of each monster's nest as a node, and their migration paths as edges. When Nergigante moves between regions, it creates an adjacency list of possible locations. For example, if Nergigante can move from its nest to areas 2, 3, and 5, but not directly to area 4, this creates specific connections in our graph that help us predict its movement patterns.",
-    clrsExplanation:
-      "In CLRS, graphs are fundamental for representing relationships between objects. Nodes (vertices) represent entities, and edges represent relationships between them. This structure is crucial for algorithms like Dijkstra's Algorithm shortest path and depth-first search, which help us solve problems like finding the most efficient route between locations or detecting cycles in monster movement patterns.",
-    mathematicalNotation:
-      "G = (V, E) where V is the set of vertices and E is the set of edges\n\nBreaking this down:\n- G represents the entire graph\n- V is the set of vertices (nodes/locations)\n- E is the set of edges (connections/paths)\n\nExample with monster migration:\nIf a monster can move between 4 areas:\nV = {1, 2, 3, 4} (the areas)\nE = {(1,2), (2,3), (3,4), (1,4)} (possible movements)\nThis means the monster can move:\n1 → 2 → 3 → 4 or 1 → 4 directly",
-  },
-  {
-    id: 3,
-    title: "Big-O Analysis: Monster Attack Patterns",
-    category: "Algorithm Analysis",
-    monsterHunterExample:
-      "When facing a Diablos, its charge attack takes O(1) time to initiate, but its burrowing attack takes O(n) time where n is the distance it needs to travel. Think of it like this: the charge is instant (constant time), but the burrow gets longer the farther it needs to go (linear time). This helps us predict and prepare for different attack patterns based on their time complexity.",
-    clrsExplanation:
-      "Big-O notation describes the upper bound of an algorithm's time complexity. It's crucial for understanding how algorithms scale with input size. For example, a linear search (O(n)) might be fine for small monster databases, but for large ones, we'd want a binary search (O(log n)) instead. This concept helps us choose the most efficient algorithms for different situations.",
-    mathematicalNotation:
-      "O(f(n)) = {g(n) | ∃c > 0, n₀ > 0 : 0 ≤ g(n) ≤ c·f(n) ∀n ≥ n₀}\n\nBreaking this down:\n- O(f(n)) means 'order of f(n)'\n- ∃ means 'there exists'\n- ∀ means 'for all'\n- The equation says g(n) grows no faster than f(n) times some constant\n\nExample with monster attacks:\n- Charge attack: O(1) (constant time, same duration always)\n- Burrow attack: O(n) (time increases linearly with distance)\n- Area attack: O(n²) (time increases quadratically with area size)",
-  },
-];
-
-const allConcepts = [...initialConcepts, ...additionalConcepts];
 
 const CLRS_SYMBOLS = [
   {
@@ -334,6 +289,8 @@ const CSMath: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [selectedSymbol, setSelectedSymbol] = useState<EnhancedSymbol | null>(null);
+  const { enabled: monsterHunter } = useMonsterHunterMode();
+  const view = conceptView(allConcepts[currentConcept], monsterHunter);
 
   const nextConcept = () => {
     setCurrentConcept((prev) => (prev + 1) % allConcepts.length);
@@ -367,7 +324,7 @@ const CSMath: React.FC = () => {
   const categories = ["All", ...new Set(allConcepts.map((concept) => concept.category))];
   const filteredConcepts = allConcepts.filter((concept) => {
     const matchesSearch =
-      concept.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      conceptView(concept, monsterHunter).title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       concept.category.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === "All" || concept.category === selectedCategory;
     return matchesSearch && matchesCategory;
@@ -403,6 +360,8 @@ const CSMath: React.FC = () => {
         </motion.h1>
         <div className="mx-auto mb-10 w-32 h-2 rounded-full bg-gradient-to-r from-[var(--accent)] via-[var(--accent2)] to-[var(--accent3)] opacity-80 animate-gradient-x"></div>
 
+        <MonsterHunterToggle className="mb-6 justify-center flex-wrap" />
+
         {/* Control Buttons */}
         <div className="flex flex-col sm:flex-row justify-center gap-4 mb-8">
           <motion.button
@@ -419,10 +378,24 @@ const CSMath: React.FC = () => {
                     ? "bg-[#4040e0] text-[#fffbe6] border-2 border-[#3498db] shadow hover:bg-[#e40058] hover:text-[#fffbe6]"
                     : "bg-accent/20 hover:bg-accent/30 text-accent border border-accent/30"
             )}
-            aria-label={showQuestBoard ? "Close Quest Board" : "Open Quest Board"}
+            aria-label={
+              monsterHunter
+                ? showQuestBoard
+                  ? "Close Quest Board"
+                  : "Open Quest Board"
+                : showQuestBoard
+                  ? "Close topics"
+                  : "Browse topics"
+            }
           >
             <FaScroll className={cn("h-5 w-5", theme === "snes" ? "text-[#4040e0]" : "")} />
-            {showQuestBoard ? "Close Quest Board" : "Open Quest Board"}
+            {monsterHunter
+              ? showQuestBoard
+                ? "Close Quest Board"
+                : "Open Quest Board"
+              : showQuestBoard
+                ? "Close topics"
+                : "Browse topics"}
             {showQuestBoard ? (
               <FaChevronUp className="h-4 w-4" />
             ) : (
@@ -642,13 +615,13 @@ const CSMath: React.FC = () => {
                           : "text-accent2"
                   )}
                 >
-                  Available Quests
+                  {monsterHunter ? "Available Quests" : "All Topics"}
                 </h2>
                 <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
                   <div className="relative w-full sm:w-64">
                     <input
                       type="text"
-                      placeholder="Search quests..."
+                      placeholder={monsterHunter ? "Search quests..." : "Search topics..."}
                       className={cn(
                         "w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2",
                         theme === "light" || theme === "solarized"
@@ -742,7 +715,7 @@ const CSMath: React.FC = () => {
                                 : "text-accent2"
                         )}
                       >
-                        {concept.title}
+                        {conceptView(concept, monsterHunter).title}
                       </h3>
                       <p
                         className={cn(
@@ -798,7 +771,7 @@ const CSMath: React.FC = () => {
                     : "text-accent2"
             )}
           >
-            {allConcepts[currentConcept].title}
+            {view.title}
           </motion.h2>
 
           <div className="mb-6 text-left">
@@ -829,7 +802,7 @@ const CSMath: React.FC = () => {
                   theme === "light" || theme === "solarized" ? "text-accent" : "text-accent2"
                 )}
               >
-                Monster Hunter Example
+                {view.exampleHeading}
               </h3>
               <p
                 className={cn(
@@ -839,7 +812,7 @@ const CSMath: React.FC = () => {
                     : "text-foreground/90"
                 )}
               >
-                {allConcepts[currentConcept].monsterHunterExample}
+                {view.example}
               </p>
             </div>
 
@@ -909,7 +882,7 @@ const CSMath: React.FC = () => {
                           : "text-foreground/90"
                       )}
                     >
-                      {allConcepts[currentConcept].mathematicalNotation}
+                      {view.notation}
                     </p>
                   </div>
                 </motion.div>
