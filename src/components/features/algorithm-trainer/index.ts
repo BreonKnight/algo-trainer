@@ -3,7 +3,6 @@ export { default as AlgorithmTrainer } from "./components/core/AlgorithmTrainer"
 export { AlgorithmSelector } from "./components/core/AlgorithmSelector";
 export { default as AlgorithmComparison } from "./components/core/AlgorithmComparison";
 export { default as PythonTechniques } from "./components/core/PythonTechniques";
-export { AlgorithmDebugger } from "./components/core/AlgorithmDebugger";
 export { MonsterHunterGuide } from "./components/core/MonsterHunterGuide";
 
 // Layout Components
@@ -24,7 +23,6 @@ export { ReplCard } from "./components/visualization/ReplCard";
 export { PatternCard } from "./components/visualization/PatternCard";
 export { AnswerCard } from "./components/visualization/AnswerCard";
 export { AlgorithmVisualizer } from "./components/visualization/AlgorithmVisualizer";
-export { TestCases } from "./components/visualization/TestCases";
 
 // Types
 export * from "./types/types";
