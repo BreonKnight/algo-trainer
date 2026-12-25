@@ -139,14 +139,20 @@ export function TopBar({ className, compact = false }: TopBarProps) {
           className
         )}
       >
-        <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-accent via-accent2 to-accent opacity-50 z-10" />
+        <div
+          data-testid="topbar-accent-line"
+          className={cn(
+            "absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-accent via-accent2 to-accent opacity-50 z-10",
+            compact && "hidden"
+          )}
+        />
 
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <div
             className={cn(
               "w-full",
               compact
-                ? "fixed bottom-4 left-4 z-40 w-64"
+                ? "fixed bottom-4 left-4 z-40 w-auto"
                 : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
             )}
           >
@@ -162,10 +168,12 @@ export function TopBar({ className, compact = false }: TopBarProps) {
                       <MediaCard
                         className={cn(
                           "w-full hover:shadow-lg transition-shadow duration-200",
-                          !compact && "min-h-[180px]"
+                          compact
+                            ? "border-0 p-0 shadow-none bg-transparent rounded-none hover:shadow-none"
+                            : "min-h-[180px]"
                         )}
                       >
-                        {item.component}
+                        {item.id === "audio" ? <AudioPlayer compact={compact} /> : item.component}
                       </MediaCard>
                     </div>
                   </SortableItem>

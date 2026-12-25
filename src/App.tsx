@@ -240,7 +240,7 @@ const AppContent = memo(function AppContent() {
       <Navigation />
       <div className="pt-16">
         <TopBar compact={isInterview} />
-        <main className="pt-4">{routeElements}</main>
+        <main className={isInterview ? "pt-4 pb-24" : "pt-4"}>{routeElements}</main>
       </div>
       <Toaster position="bottom-left" richColors theme="dark" />
     </div>
