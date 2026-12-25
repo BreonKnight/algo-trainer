@@ -11,7 +11,6 @@ const PAGES = [
   "src/components/features/practice/Practice.tsx",
   "src/components/features/systemsDesign/SystemsDesign.tsx",
   "src/components/layouts/help/HelpModal.tsx",
-  "src/components/features/gamification/GamificationButton.tsx",
   "src/components/features/algorithm-trainer/components/core/PythonTechniques.tsx",
 ];
 

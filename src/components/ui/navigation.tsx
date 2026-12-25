@@ -16,7 +16,6 @@ import {
 import { memo, useState, useMemo, useCallback, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
-import { GamificationButton } from "@/components/features/gamification/GamificationButton";
 import { useTheme } from "@/components/theme/use-theme";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -434,14 +433,10 @@ export function Navigation() {
                   </div>
                 ))}
               </div>
-              <div className="ml-2 flex items-center space-x-1.5">
-                <GamificationButton />
-              </div>
             </div>
 
             {/* Mobile menu button */}
             <div className="xl:hidden flex items-center space-x-2">
-              <GamificationButton />
               <Button
                 variant="ghost"
                 size="icon"

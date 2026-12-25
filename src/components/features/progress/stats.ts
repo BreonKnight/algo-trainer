@@ -1,13 +1,21 @@
 import { type Attempt, summarize } from "@/components/features/interview/history/attempts";
 
-const XP_PER_LEVEL = 1000;
+const dayKey = (time: number) => {
+  const d = new Date(time);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+};
 
-interface StoredProgress {
-  level: number;
-  experience: number;
-  points: number;
-  streak: number;
-}
+const practiceStreak = (attempts: Attempt[], now: number) => {
+  const days = new Set(attempts.map((attempt) => dayKey(attempt.finishedAt)));
+  const cursor = new Date(now);
+  if (!days.has(dayKey(cursor.getTime()))) cursor.setDate(cursor.getDate() - 1);
+  let streak = 0;
+  while (days.has(dayKey(cursor.getTime()))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+};
 
 interface ProblemInfo {
   id: string;
@@ -16,9 +24,9 @@ interface ProblemInfo {
 }
 
 export const progressStats = (
-  progress: StoredProgress,
   attempts: Attempt[],
-  problems: ProblemInfo[]
+  problems: ProblemInfo[],
+  now: number = Date.now()
 ) => {
   const byId = new Map(problems.map((problem) => [problem.id, problem]));
   const known = attempts.filter((attempt) => byId.has(attempt.problemId));
@@ -27,14 +35,9 @@ export const progressStats = (
     Object.fromEntries(problems.map((problem) => [problem.id, problem.minutes]))
   );
   const summaries = [...summary.values()];
-  const xpIntoLevel = progress.experience % XP_PER_LEVEL;
 
   return {
-    level: progress.level,
-    xpToNextLevel: XP_PER_LEVEL - xpIntoLevel,
-    levelPercent: Math.round((xpIntoLevel / XP_PER_LEVEL) * 100),
-    streak: progress.streak,
-    points: progress.points,
+    streak: practiceStreak(known, now),
     solved: summaries.filter((entry) => entry.status === "solved").length,
     tried: summaries.length,
     total: problems.length,

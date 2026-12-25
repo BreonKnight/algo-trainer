@@ -1,8 +1,7 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 
 import { monsterHunterPatternsByCategory } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterPatternsCombined";
 import { PatternKey } from "@/components/features/algorithm-trainer/types/types";
-import GamificationService from "@/lib/gamification";
 
 // Get all patterns in predefined order
 const getOrderedPatterns = () => {
@@ -87,14 +86,6 @@ export function usePatternManager() {
       handlePatternChange(previousPattern);
     }
   };
-
-  // Track algorithm pattern changes
-  useEffect(() => {
-    if (selectedPattern) {
-      const gamificationService = GamificationService.getInstance();
-      gamificationService.recordAlgorithmAttempt(selectedPattern, true);
-    }
-  }, [selectedPattern]);
 
   return {
     selectedPattern,
