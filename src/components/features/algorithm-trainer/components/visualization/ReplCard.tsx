@@ -52,11 +52,11 @@ export function ReplCard({ userCode, runRequest = 0 }: ReplCardProps) {
       glow: "after:content-[''] after:absolute after:inset-0 after:bg-[#4a9eff]/5 after:pointer-events-none",
     },
     nord: {
-      bg: "bg-[#2e3440]",
-      text: "text-[#d8dee9] font-mono",
-      error: "text-[#bf616a] font-mono",
-      container: "border border-[#88c0d0]/30 shadow-[0_0_10px_rgba(136,192,208,0.3)]",
-      glow: "after:content-[''] after:absolute after:inset-0 after:bg-[#88c0d0]/5 after:pointer-events-none",
+      bg: "bg-[#1e1852]",
+      text: "text-[#e6e6e6] font-mono",
+      error: "text-[#ff6b6b] font-mono",
+      container: "border border-[#8a7cf0]/30 shadow-[inset_0_2px_6px_rgba(0,0,0,0.35)]",
+      glow: "after:content-[''] after:absolute after:inset-0 after:bg-[#8a7cf0]/5 after:pointer-events-none",
     },
     snes: {
       bg: "bg-[#2c2c2c]",

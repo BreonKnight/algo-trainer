@@ -34,6 +34,15 @@ const contrast = (a: string, b: string) => {
 };
 
 describe("themes", () => {
+  it("keeps default values from overriding a theme's own border and focus ring", () => {
+    const mixed: string[] = [];
+    css.walkRules((rule) => {
+      if (rule.selectors.includes(":root") && rule.selectors.some((x) => x.startsWith(".theme-")))
+        mixed.push(rule.selector);
+    });
+    expect(mixed).toEqual([]);
+  });
+
   it("gives every theme a logo gradient so the nav logo never vanishes", () => {
     const nav = readFileSync(resolve("src/components/ui/navigation.tsx"), "utf8");
     for (const theme of THEMES) {
