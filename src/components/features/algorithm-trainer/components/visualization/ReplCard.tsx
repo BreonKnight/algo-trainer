@@ -1,13 +1,12 @@
 import confetti from "canvas-confetti";
 import { Code } from "lucide-react";
 import { loadPyodide, PyodideInterface } from "pyodide";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 
 import { useRunOnRequest } from "@/components/features/algorithm-trainer/hooks/useRunOnRequest";
 import { useTheme } from "@/components/theme/use-theme";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import GamificationService from "@/lib/gamification";
 import { PythonCodeHandler } from "@/lib/python/codeHandler";
@@ -17,34 +16,12 @@ interface ReplCardProps {
   runRequest?: number;
 }
 
-// Custom hook for media query
-function useMediaQuery(query: string) {
-  const [matches, setMatches] = useState(false);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia(query);
-    setMatches(mediaQuery.matches);
-
-    const handler = (event: MediaQueryListEvent) => {
-      setMatches(event.matches);
-    };
-
-    mediaQuery.addEventListener("change", handler);
-    return () => mediaQuery.removeEventListener("change", handler);
-  }, [query]);
-
-  return matches;
-}
-
 export function ReplCard({ userCode, runRequest = 0 }: ReplCardProps) {
   const [output, setOutput] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
   const [pyodide, setPyodide] = useState<PyodideInterface | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { theme } = useTheme();
-  const [replHeight, setReplHeight] = useState(300);
-  const replRef = useRef<HTMLDivElement>(null);
-  const isDesktop = useMediaQuery("(min-width: 768px)");
 
   // Theme-specific terminal styles
   const terminalStyles = {
@@ -61,6 +38,13 @@ export function ReplCard({ userCode, runRequest = 0 }: ReplCardProps) {
       error: "text-[#dc322f] font-mono",
       container: "border border-[#2aa198]/30 shadow-[0_0_10px_rgba(42,161,152,0.3)]",
       glow: "after:content-[''] after:absolute after:inset-0 after:bg-[#2aa198]/5 after:pointer-events-none",
+    },
+    "gen-x-soft-club": {
+      bg: "bg-[#f7fafc]",
+      text: "text-[#1b2838] font-mono",
+      error: "text-[#b4405a] font-mono",
+      container: "",
+      glow: "",
     },
     light: {
       bg: "bg-[#1a1a1a]",
@@ -312,41 +296,18 @@ export function ReplCard({ userCode, runRequest = 0 }: ReplCardProps) {
     setError(null);
   };
 
-  // Add touch event handling for resize
-  const handleTouchStart = (e: React.TouchEvent) => {
-    if (!isDesktop) return;
-    const touch = e.touches[0];
-    const startY = touch.clientY;
-    const startHeight = replRef.current?.offsetHeight || 0;
-    const maxHeight = 800;
-
-    const handleTouchMove = (moveEvent: TouchEvent) => {
-      const touch = moveEvent.touches[0];
-      const delta = touch.clientY - startY;
-      const newHeight = Math.max(300, Math.min(startHeight + delta, maxHeight));
-      setReplHeight(newHeight);
-    };
-
-    const handleTouchEnd = () => {
-      document.removeEventListener("touchmove", handleTouchMove);
-      document.removeEventListener("touchend", handleTouchEnd);
-    };
-
-    document.addEventListener("touchmove", handleTouchMove, { passive: true });
-    document.addEventListener("touchend", handleTouchEnd);
-  };
-
   return (
-    <Card className="repl-card p-4 w-full h-full flex flex-col overflow-hidden bg-transparent backdrop-blur-sm border border-[var(--border)]/20">
-      <div className="flex-none flex justify-between items-center mb-4">
-        <h2 className="text-main text-base sm:text-lg md:text-xl font-semibold truncate leading-relaxed">
-          Output
-        </h2>
+    <section
+      aria-label="Output"
+      className="flex h-full flex-col rounded-xl border border-border bg-card p-4"
+    >
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-base font-semibold text-foreground">Output</h2>
         <div className="flex gap-2">
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="sm" onClick={handleFormat}>
+                <Button variant="ghost" size="sm" onClick={handleFormat} aria-label="Format code">
                   <Code className="h-3.5 w-3.5" />
                 </Button>
               </TooltipTrigger>
@@ -383,54 +344,20 @@ export function ReplCard({ userCode, runRequest = 0 }: ReplCardProps) {
           </TooltipProvider>
         </div>
       </div>
-      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        <div
-          ref={replRef}
-          className={`flex-1 min-h-[300px] overflow-hidden rounded-xl relative ${currentStyle.bg} ${currentStyle.container} ${currentStyle.glow} flex flex-col`}
-          style={{
-            height: isDesktop ? replHeight : "300px",
-            minHeight: "300px",
-          }}
+      <div
+        className={`relative min-h-0 flex-1 overflow-auto rounded-lg border border-border ${currentStyle.bg}`}
+      >
+        <pre
+          className={`m-0 whitespace-pre-wrap break-words bg-transparent p-3 text-left text-sm leading-relaxed ${currentStyle.text}`}
+          style={{ tabSize: 4 }}
         >
-          <div className={`absolute inset-0 overflow-auto ${currentStyle.bg}`}>
-            <pre
-              className={`whitespace-pre-line break-all text-xs sm:text-sm md:text-base leading-relaxed p-2 ${currentStyle.text} ${currentStyle.bg}`}
-              style={{ tabSize: 4 }}
-            >
-              {error ? (
-                <span className={currentStyle.error}>{error}</span>
-              ) : (
-                <span>{output || ":)"}</span>
-              )}
-            </pre>
-          </div>
-        </div>
-        {/* Vertical resize handle */}
-        <div
-          className="flex-none w-full h-3 cursor-row-resize flex items-center justify-center group"
-          style={{ userSelect: "none", touchAction: "none" }}
-          onMouseDown={(e) => {
-            if (!isDesktop) return;
-            const startY = e.clientY;
-            const startHeight = replRef.current?.offsetHeight || 0;
-            const maxHeight = 800;
-            const onMove = (moveEvent: MouseEvent) => {
-              const delta = moveEvent.clientY - startY;
-              const newHeight = Math.max(300, Math.min(startHeight + delta, maxHeight));
-              setReplHeight(newHeight);
-            };
-            const onUp = () => {
-              window.removeEventListener("mousemove", onMove);
-              window.removeEventListener("mouseup", onUp);
-            };
-            window.addEventListener("mousemove", onMove);
-            window.addEventListener("mouseup", onUp);
-          }}
-          onTouchStart={handleTouchStart}
-        >
-          <div className="w-12 h-1.5 rounded bg-accent2/40 group-hover:bg-accent2/70 transition" />
-        </div>
+          {error ? (
+            <span className={currentStyle.error}>{error}</span>
+          ) : (
+            <span>{output || "Run your code to see its output here."}</span>
+          )}
+        </pre>
       </div>
-    </Card>
+    </section>
   );
 }

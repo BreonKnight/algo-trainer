@@ -9,6 +9,7 @@ export const THEMES = [
   "mh",
   "kingdom-hearts",
   "fortnite",
+  "gen-x-soft-club",
 ] as const;
 
 export type Theme = (typeof THEMES)[number];

@@ -1,3 +1,5 @@
+import type { Theme } from "@/components/theme/theme-constants";
+
 // Prism theme objects matching Monaco editor themes
 // Only the most common Prism token types are mapped
 
@@ -212,4 +214,40 @@ export const prismFortnite = {
   tag: { color: "#4a5afd" },
   attrName: { color: "#349a3a" },
   attrValue: { color: "#9652b8" },
+};
+
+export const prismGenXSoftClub = {
+  'code[class*="language-"]': {
+    color: "#1b2838",
+    background: "#f7fafc",
+  },
+  comment: { color: "#6b7f92" },
+  keyword: { color: "#216f91" },
+  string: { color: "#277470" },
+  number: { color: "#8a5fa8" },
+  operator: { color: "#6a5fb0" },
+  function: { color: "#216f91" },
+  variable: { color: "#1b2838" },
+  className: { color: "#6a5fb0" },
+  constant: { color: "#8a5fa8" },
+  parameter: { color: "#216f91" },
+  property: { color: "#277470" },
+  punctuation: { color: "#4a5d70" },
+  tag: { color: "#216f91" },
+  attrName: { color: "#277470" },
+  attrValue: { color: "#8a5fa8" },
+};
+
+export const prismThemes: Record<Theme, object> = {
+  dracula: prismDracula,
+  nord: prismNord,
+  light: prismLight,
+  solarized: prismSolarized,
+  snes: prismSnes,
+  ps2: prismPs2,
+  re2: prismRe2,
+  mh: prismMh,
+  "kingdom-hearts": prismKingdomHearts,
+  fortnite: prismFortnite,
+  "gen-x-soft-club": prismGenXSoftClub,
 };

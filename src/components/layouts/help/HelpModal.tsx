@@ -54,8 +54,8 @@ export const HelpModal = React.forwardRef<HTMLButtonElement, {}>((_props, ref) =
           </Dialog.Description>
           <div className="space-y-3 text-main">
             <p className="text-main/80 text-sm leading-relaxed">
-              Master algorithms, systems design, and computer science through interactive learning.
-              Choose from various topics, practice with real code, and track your progress.
+              Timed interview problems, plus notes on the patterns behind them. Choose from various
+              topics, practice with real code, and track your progress.
             </p>
             <div className="space-y-2">
               <h3 className="font-medium text-accent3">Available Topics:</h3>

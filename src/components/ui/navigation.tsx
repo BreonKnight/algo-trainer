@@ -131,6 +131,10 @@ const styles = `
   background-image: linear-gradient(to right, #2ecc71, #3498db, #9b59b6, #f1c40f);
 }
 
+.gradient-text-gen-x-soft-club {
+  background-image: linear-gradient(to right, #216f91, #6a5fb0, #216f91);
+}
+
 .snes-nav-shadow {
   text-shadow: 0 1px 2px #fff, 0 2px 4px #4040e0, 0 0 2px #000a;
 }

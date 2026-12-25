@@ -22,13 +22,13 @@ export const chapters: Chapter[] = [
     theme:
       "Introduction to what makes an application data-intensive (handling large quantity, complexity, or velocity of data) as opposed to compute-intensive. The chapter outlines the foundational concerns for any data system: reliability, scalability, and maintainability. It also surveys standard data system components (databases, caches, search indexes, stream and batch processors) that are often combined to build complex applications.",
     keyConcepts: [
-      "Reliability – The system should continue to function correctly even when faults occur (e.g. hardware failures, software bugs, human error). Distinguish faults (individual component failures) from failures (the system as a whole stops working). Techniques like redundancy and fault-tolerant design improve reliability.",
-      "Scalability – The system's performance should scale reasonably with increased load (data volume, traffic, or complexity). Introduces metrics for load (throughput, QPS, etc.) and performance (latency). Emphasizes looking at percentile latencies (e.g. p95, p99) rather than just averages, since tail latency (worst-case delays) strongly affect user experience.",
-      "Maintainability – Over time systems evolve and are worked on by many people, so they must be built for easy maintenance and adaptation. Kleppmann highlights three aspects: Operability (making life easy for ops/DevOps to keep the system running smoothly), Simplicity (managing complexity so the system is easier to understand and change), and Evolvability (ability to make changes, add features, and manage schema or software upgrades over time).",
+      "Reliability: The system should continue to function correctly even when faults occur (e.g. hardware failures, software bugs, human error). Distinguish faults (individual component failures) from failures (the system as a whole stops working). Techniques like redundancy and fault-tolerant design improve reliability.",
+      "Scalability: The system's performance should scale reasonably with increased load (data volume, traffic, or complexity). Introduces metrics for load (throughput, QPS, etc.) and performance (latency). Emphasizes looking at percentile latencies (e.g. p95, p99) rather than just averages, since tail latency (worst-case delays) strongly affect user experience.",
+      "Maintainability: Over time systems evolve and are worked on by many people, so they must be built for easy maintenance and adaptation. Kleppmann highlights three aspects: Operability (making life easy for ops/DevOps to keep the system running smoothly), Simplicity (managing complexity so the system is easier to understand and change), and Evolvability (ability to make changes, add features, and manage schema or software upgrades over time).",
       "Combining tools: Modern data systems often compose multiple specialized components (e.g. using a database for storage, a cache for speed, a search index for querying, a stream processor for async tasks, etc.). The API hides the integration of these components, essentially creating a custom data platform out of building blocks.",
     ],
     mainTakeaways: [
-      "Reliable, scalable, maintainable systems don't happen by accident – they result from careful design focusing on these concerns from the start.",
+      "Reliable, scalable, maintainable systems don't happen by accident; they result from careful design focusing on these concerns from the start.",
       "Reliability means expecting things to go wrong and designing to prevent faults from becoming user-visible failures (through redundancy, replication, etc.).",
       "Scalability requires measuring system performance under load and designing architectures (often distributed, 'shared-nothing' systems) that can expand capacity.",
       "Maintainability means the system can be understood and modified by engineers over its lifetime. Good abstractions, clear code, thorough monitoring/telemetry, and minimizing complexity help avoid creating fragile 'legacy' systems.",
@@ -89,13 +89,13 @@ export const chapters: Chapter[] = [
       "Survey of different data models and their query languages, and how the choice of data model affects application design. The chapter compares the relational model with newer document (NoSQL) and graph data models, discussing their strengths, weaknesses, and use cases. It emphasizes that data modeling is fundamental - the way data is structured in a system influences how you think about problems and what is easy or hard to do.",
     keyConcepts: [
       "Data modeling is fundamental: the way data is structured in a system influences how you think about problems and what is easy or hard to do. Kleppmann reviews three major models:",
-      "Relational model – Data is organized in tables with rows and columns, with a fixed schema and powerful SQL for queries (good for structured data and many-to-many relationships).",
-      "Document model – Data is stored as hierarchical JSON/BSON documents, often schema-flexible and stored denormalized (good for nesting one-to-many data, schema flexibility, and locality of data reads). Joins are weaker in pure document stores, so many-to-many relationships can be awkward.",
-      "Graph model – Data as nodes vertices and edges (relationships), suited for highly interconnected data. Two common approaches: property graphs (e.g. Neo4j) which store arbitrary key-value properties on nodes/edges, and triple stores (RDF/SPARQL, or Datomic's entity-attribute-value model) which represent data as subject–predicate–object triples.",
+      "Relational model: Data is organized in tables with rows and columns, with a fixed schema and powerful SQL for queries (good for structured data and many-to-many relationships).",
+      "Document model: Data is stored as hierarchical JSON/BSON documents, often schema-flexible and stored denormalized (good for nesting one-to-many data, schema flexibility, and locality of data reads). Joins are weaker in pure document stores, so many-to-many relationships can be awkward.",
+      "Graph model: Data as nodes vertices and edges (relationships), suited for highly interconnected data. Two common approaches: property graphs (e.g. Neo4j) which store arbitrary key-value properties on nodes/edges, and triple stores (RDF/SPARQL, or Datomic's entity-attribute-value model) which represent data as subject; predicate; object triples.",
       "Query language paradigms: Declarative (you specify what result you want, e.g. SQL, Datalog, Cypher) vs Imperative (you specify how to navigate the data, e.g. using a step-by-step traversal API like Gremlin for graphs).",
     ],
     mainTakeaways: [
-      "There is no one 'best' data model — the optimal choice depends on the nature of the data and how the application queries it.",
+      "There is no one 'best' data model: the optimal choice depends on the nature of the data and how the application queries it.",
       "Data models profoundly affect how you structure your application's data processing.",
       "The choice of query language (SQL vs NoSQL API vs graph query) also influences developer productivity and bug risk.",
       "Schema evolution must be carefully managed to maintain compatibility.",
@@ -160,7 +160,7 @@ export const chapters: Chapter[] = [
     mainTakeaways: [
       "Choosing an appropriate data encoding is important for efficient communication and future-proofing.",
       "Always design protocols and storage with evolution in mind: assume that at some point you will need to add or change fields.",
-      "There is no silver bullet for backwards compatibility – but the chapter gives guidelines (like never remove a field that clients might still send).",
+      "There is no silver bullet for backwards compatibility, but the chapter gives guidelines (like never remove a field that clients might still send).",
       "Decoupling is key: services communicating via a well-defined, evolvable API (or via an event log) can be changed independently.",
     ],
     notableTerms: [
@@ -224,7 +224,7 @@ export const chapters: Chapter[] = [
       "Batch processing is about throughput over latency: crunching large volumes of data efficiently.",
       "The MapReduce model, while not as dominant now, introduced key ideas for scaling out data processing.",
       "Modern batch engines improve on MapReduce by supporting more complex workflows in one job.",
-      "Having recomputability and storing raw data is valuable – if you have the raw logs, you can always derive new insights with batch jobs later.",
+      "Having recomputability and storing raw data is valuable; if you have the raw logs, you can always derive new insights with batch jobs later.",
     ],
     notableTerms: [
       "MapReduce",
@@ -288,7 +288,7 @@ export const chapters: Chapter[] = [
       "The data systems field is still evolving; the 'ideal' system that is scalable, strongly consistent, easy to use, and flexible is a moving target.",
       "One specific direction is to reduce the complexity that organizations face today in glueing together dozens of specialized systems.",
       "The chapter conveys optimism that we can do better than today's status quo.",
-      "It also subtly encourages the reader to think outside the box: maybe break apart the monoliths, leverage logs as a core abstraction.",
+      "It also suggests breaking up monoliths and treating the log as the core abstraction.",
     ],
     notableTerms: [
       "Lambda Architecture",
@@ -346,7 +346,7 @@ export const chapters: Chapter[] = [
       "Log-Structured Storage & LSM-Trees: Many write-optimized databases use a log-based approach, appending writes to disk sequentially. Data is organized in segments and merged in the background. One implementation is the Log-Structured Merge-Tree (LSM), which maintains a memory buffer (memtable) and periodically writes sorted segments to disk (SSTables), merging and compacting them over time.",
       "Hash Indexes vs Sorted Indexes: A simple form of log-structured storage uses hash maps in memory to point to file offsets (as in Bitcask/Riak), which is fast for key-value lookups but doesn't support efficient range scans. Sorted-string tables (SSTables) enable merging and range queries by keeping data sorted by key.",
       "B-Trees: The most common index structure for databases, optimized for random reads/writes on disk. B-Trees organize data in fixed-size blocks (pages), maintaining a tree of keys that guides search to the correct page.",
-      "Storage and Retrieval in OLTP vs OLAP: OLTP systems favor row-based storage (storing all columns of a row together) for quick reads/writes of single records, whereas OLAP systems (data warehouses) often use columnar storage – storing each column separately for compression and efficient scans on columns of interest.",
+      "Storage and Retrieval in OLTP vs OLAP: OLTP systems favor row-based storage (storing all columns of a row together) for quick reads/writes of single records, whereas OLAP systems (data warehouses) often use columnar storage; storing each column separately for compression and efficient scans on columns of interest.",
     ],
     mainTakeaways: [
       "Storage engines use different structures under the hood, and understanding these helps in choosing the right database for your use case.",
@@ -469,7 +469,7 @@ export const chapters: Chapter[] = [
     theme:
       "Partitioning (also called sharding) data across multiple nodes to scale beyond the limits of a single machine. This chapter covers how data is split into partitions, how to route queries to the right partition, and challenges like uneven data distribution, rebalancing, and operations across partitions.",
     keyConcepts: [
-      "What is Partitioning: Instead of every node having all data, each node has only a subset (partition) of the data. Different systems call partitions by various names – shard, region, tablet, vnode, etc.",
+      "What is Partitioning: Instead of every node having all data, each node has only a subset (partition) of the data. Different systems call partitions by various names; shard, region, tablet, vnode, etc.",
       "Partitioning Strategies: By Key Range (assign continuous ranges of a key space to each partition) and By Hash of Key (apply a hash function to the key and use that to determine the partition).",
       "Secondary Indexes in a Partitioned DB: Local index per shard (scatter-gather) vs Global index. Each approach has trade-offs between read efficiency and write complexity.",
       "Rebalancing Partitions: As nodes are added or removed, or data distribution changes, you may need to move data between partitions. Strategies include fixed number of partitions with virtual nodes and dynamic partitioning.",
@@ -533,7 +533,7 @@ export const chapters: Chapter[] = [
       "In distributed systems or databases, a transaction is a mechanism to group multiple reads/writes into a single logical operation that either completely succeeds or fails. This chapter explains the principles of database transactions, the ACID properties, isolation levels, and how transactions can be implemented. It digs into concurrency issues and how databases ensure consistency when many transactions execute in parallel.",
     keyConcepts: [
       "ACID Properties: Atomicity (all or nothing), Consistency (the transaction moves the database from one valid state to another), Isolation (concurrent transactions don't interfere), Durability (once committed, data won't be lost).",
-      "Isolation and Concurrency: The most subtle property is isolation – how to make concurrent operations result in the same state as some serial order of transactions.",
+      "Isolation and Concurrency: The most subtle property is isolation: how to make concurrent operations result in the same state as some serial order of transactions.",
       "Anomalies and Concurrency Bugs: Examples include Dirty read, Lost update, Write skew, and Phantom reads.",
       "Techniques for Implementing Serializability: Two-Phase Locking (2PL), Serializable Snapshot Isolation (SSI), and Actual Serial Execution or Single-Threaded approaches.",
     ],
@@ -594,7 +594,7 @@ export const chapters: Chapter[] = [
     ],
     mainTakeaways: [
       "Distributed systems amplify the potential for things to go wrong. We must design with defensive principles.",
-      "There's no perfect solution to these issues – only mitigations.",
+      "There's no perfect solution to these issues: only mitigations.",
       "Humans often are the biggest source of failure (misconfiguration, deployment errors causing outages).",
       "Understanding these fundamental challenges is necessary when building or using distributed data systems.",
     ],
@@ -650,13 +650,13 @@ export const chapters: Chapter[] = [
     theme:
       "This chapter tackles the algorithms and concepts that allow a distributed system to agree on data or an order of operations, which is crucial for achieving strong consistency. It covers consistency models like linearizability and causal consistency, and explains consensus algorithms and primitives (like Total Order Broadcast, Paxos/Raft by implication, etc.) that underpin fault-tolerant agreement in distributed databases.",
     keyConcepts: [
-      "Consistency Models: The strongest model discussed is Linearizability (also known as atomic or strong consistency) – which means every operation behaves as if it occurred instantaneously at some point between its invocation and completion.",
+      "Consistency Models: The strongest model discussed is Linearizability (also known as atomic or strong consistency), which means every operation behaves as if it occurred instantaneously at some point between its invocation and completion.",
       "Causal Consistency: A slightly weaker model is causal consistency, which ensures that if one operation causally affects another, then everyone must see A before B.",
       "Total Order Broadcast (Atomic Broadcast): This is introduced as a communication primitive equivalent to consensus.",
       "Consensus and Algorithms: The chapter explains that certain problems like linearizable compare-and-swap register or atomic transaction commit are equivalent to consensus.",
     ],
     mainTakeaways: [
-      "Strong consistency (linearizability/serializability) in a distributed system comes at a cost – usually needing consensus.",
+      "Strong consistency (linearizability/serializability) in a distributed system comes at a cost; usually needing consensus.",
       "It's highlighted that many practical systems provide a linearizable core which larger distributed systems then rely on.",
       "The chapter also reinforces the difference between safety and liveness: consensus algorithms ensure no two nodes decide differently (safety) but under extreme conditions they might halt progress (liveness sacrificed to maintain safety).",
       "In essence, if you need absolute ordering (like a transaction log or a unique sequence generator), you will likely use a consensus-based approach, accepting the overhead.",
@@ -711,12 +711,12 @@ export const chapters: Chapter[] = [
     id: 11,
     title: "Stream Processing",
     theme:
-      "Complementing batch, this chapter focuses on stream processing – processing data continuously as it arrives, for low-latency insights. It covers message passing systems, event streams, and techniques for handling unbounded data in real time (or near-real time), including topics like message brokers, event time vs processing time, windowing, and fault tolerance in stream jobs.",
+      "Complementing batch, this chapter focuses on stream processing; processing data continuously as it arrives, for low-latency insights. It covers message passing systems, event streams, and techniques for handling unbounded data in real time (or near-real time), including topics like message brokers, event time vs processing time, windowing, and fault tolerance in stream jobs.",
     keyConcepts: [
       "Differences from Batch: Stream processing deals with unbounded data (potentially infinite streams of events), as opposed to fixed-size batch inputs.",
       "Messaging Systems: The chapter outlines how data is delivered in streams: Direct peer-to-peer messaging, Message Queues/Brokers, and Log-based brokers.",
       "Time and Order in Streams: A big challenge is that events can arrive out of order or late. The chapter differentiates event time vs processing time.",
-      "Windowing: Because streams are infinite, to compute aggregates you define windows (time bounds) – e.g. count events per minute, or a sliding 1-hour window updated every 5 minutes.",
+      "Windowing: Because streams are infinite, to compute aggregates you define windows (time bounds), for example counting events per minute, or a sliding 1-hour window updated every 5 minutes.",
     ],
     mainTakeaways: [
       "Streaming systems complement batch by handling data that never stops coming.",
@@ -780,10 +780,10 @@ export const mhChapters: Chapter[] = [
     theme:
       "How to build a Monster Hunter Guild that can handle massive quests, rare monster events, and evolving hunter teams. Focuses on reliability (no failed hunts!), scalability (handling Elder Dragon invasions), and maintainability (keeping the guild hall running and hunters happy).",
     keyConcepts: [
-      "Reliability – Ensuring the guild can recover from failed hunts, monster rampages, or missing supplies.",
-      "Scalability – Expanding the guild to handle more hunters and bigger monsters, from Great Jagras to Fatalis.",
-      "Maintainability – Keeping the guild hall, equipment, and hunter knowledge up to date for new generations of hunters.",
-      "Combining Tools – Using Palicoes, Handler support, and item pouches to create a seamless hunting experience.",
+      "Reliability: Ensuring the guild can recover from failed hunts, monster rampages, or missing supplies.",
+      "Scalability: Expanding the guild to handle more hunters and bigger monsters, from Great Jagras to Fatalis.",
+      "Maintainability: Keeping the guild hall, equipment, and hunter knowledge up to date for new generations of hunters.",
+      "Combining Tools: Using Palicoes, Handler support, and item pouches to create a seamless hunting experience.",
     ],
     mainTakeaways: [
       "A successful guild is built on preparation, teamwork, and adaptability.",
@@ -811,10 +811,10 @@ export const mhChapters: Chapter[] = [
     theme:
       "How to catalog monsters, their weaknesses, and loot tables. Compares the classic Hunter's Notes (relational model) with new research logs (document model) and monster family trees (graph model).",
     keyConcepts: [
-      "Hunter's Notes – Tables of monster stats, weaknesses, and habitats.",
-      "Research Logs – Flexible entries for new monsters and variant subspecies.",
-      "Monster Family Trees – Graphs showing monster relationships and evolution.",
-      "Quest Board Queries – Finding the right hunt using filters and search.",
+      "Hunter's Notes: Tables of monster stats, weaknesses, and habitats.",
+      "Research Logs: Flexible entries for new monsters and variant subspecies.",
+      "Monster Family Trees: Graphs showing monster relationships and evolution.",
+      "Quest Board Queries: Finding the right hunt using filters and search.",
     ],
     mainTakeaways: [
       "Choose the right data model for the hunt: tables for stats, documents for lore, graphs for monster lineages.",
@@ -839,10 +839,10 @@ export const mhChapters: Chapter[] = [
     theme:
       "How the item box and supply chest keep your potions, traps, and monster parts organized. Compares pouch management (log-structured) with item box sorting (B-Tree), and how to quickly retrieve the right item mid-hunt.",
     keyConcepts: [
-      "Log-Structured Storage – Tossing items into your pouch as you gather them.",
-      "B-Tree Sorting – Organizing your item box for fast access to rare materials.",
-      "Columnar Storage – Keeping monster parts sorted by type for crafting.",
-      "OLTP vs OLAP – Quick access during hunts vs. deep dives for crafting marathons.",
+      "Log-Structured Storage: Tossing items into your pouch as you gather them.",
+      "B-Tree Sorting: Organizing your item box for fast access to rare materials.",
+      "Columnar Storage: Keeping monster parts sorted by type for crafting.",
+      "OLTP vs OLAP: Quick access during hunts vs. deep dives for crafting marathons.",
     ],
     mainTakeaways: [
       "Efficient storage means less time searching, more time hunting.",
@@ -865,10 +865,10 @@ export const mhChapters: Chapter[] = [
     theme:
       "How hunter gadgets and gear evolve over time. Discusses how to upgrade and modify weapons, and how to keep compatibility with old monster parts and new upgrades.",
     keyConcepts: [
-      "Encoding Formats – Weapon trees and upgrade paths.",
-      "Schema Evolution – Adapting old gear for new monsters.",
-      "API Evolution – Handler calls for new quest types.",
-      "Versioning – Keeping your Palico gadgets up to date.",
+      "Encoding Formats: Weapon trees and upgrade paths.",
+      "Schema Evolution: Adapting old gear for new monsters.",
+      "API Evolution: Handler calls for new quest types.",
+      "Versioning: Keeping your Palico gadgets up to date.",
     ],
     mainTakeaways: [
       "Upgrade paths are key to staying relevant in the New World.",
@@ -894,10 +894,10 @@ export const mhChapters: Chapter[] = [
     theme:
       "How to ensure your hunts never fail by bringing backup Palicoes and forming Felyne teams. Discusses leader-based (main hunter), multi-leader (co-op), and leaderless (Palico-only) strategies for success.",
     keyConcepts: [
-      "Leader-Based Replication – Main hunter leads, Palicoes follow.",
-      "Multi-Leader – Co-op hunts with multiple hunters and their Palicoes.",
-      "Leaderless – Palico-only expeditions.",
-      "Consistency – Making sure everyone gets their share of loot.",
+      "Leader-Based Replication: Main hunter leads, Palicoes follow.",
+      "Multi-Leader: Co-op hunts with multiple hunters and their Palicoes.",
+      "Leaderless: Palico-only expeditions.",
+      "Consistency: Making sure everyone gets their share of loot.",
     ],
     mainTakeaways: [
       "Backup is essential for tough hunts.",
@@ -920,10 +920,10 @@ export const mhChapters: Chapter[] = [
     theme:
       "How to split up the map for efficient monster tracking and gathering. Covers sharding the Ancient Forest, assigning zones, and rebalancing when monsters migrate.",
     keyConcepts: [
-      "Zone Partitioning – Assigning hunters to different map areas.",
-      "Hashing – Randomly assigning gathering points.",
-      "Rebalancing – Moving hunters when monsters change zones.",
-      "Hot Spots – Dealing with monster turf wars.",
+      "Zone Partitioning: Assigning hunters to different map areas.",
+      "Hashing: Randomly assigning gathering points.",
+      "Rebalancing: Moving hunters when monsters change zones.",
+      "Hot Spots: Dealing with monster turf wars.",
     ],
     mainTakeaways: [
       "Divide and conquer for efficient hunts.",
@@ -946,10 +946,10 @@ export const mhChapters: Chapter[] = [
     theme:
       "How to ensure fair trades and successful crafting. Explains the rules of trading, crafting multiple items at once, and making sure no materials are lost in the process.",
     keyConcepts: [
-      "Atomic Trades – All or nothing trades with the Argosy.",
-      "Consistency – Ensuring the right materials are used.",
-      "Isolation – No one else can take your loot while crafting.",
-      "Durability – Crafted gear stays with you, even after a faint.",
+      "Atomic Trades: All or nothing trades with the Argosy.",
+      "Consistency: Ensuring the right materials are used.",
+      "Isolation: No one else can take your loot while crafting.",
+      "Durability: Crafted gear stays with you, even after a faint.",
     ],
     mainTakeaways: [
       "Always double-check your trade before confirming.",
@@ -972,10 +972,10 @@ export const mhChapters: Chapter[] = [
     theme:
       "A look at the chaos of the New World: unpredictable monster behavior, weather changes, and Palico mishaps. Why hunting is never as simple as it seems.",
     keyConcepts: [
-      "Partial Failures – Monsters fleeing or interrupting each other.",
-      "Unreliable Networks – Scoutflies losing the trail.",
-      "Unreliable Clocks – Day/night cycles and weather changes.",
-      "Process Pauses – Waiting for the Handler to finish talking.",
+      "Partial Failures: Monsters fleeing or interrupting each other.",
+      "Unreliable Networks: Scoutflies losing the trail.",
+      "Unreliable Clocks: Day/night cycles and weather changes.",
+      "Process Pauses: Waiting for the Handler to finish talking.",
     ],
     mainTakeaways: [
       "Expect the unexpected in every hunt.",
@@ -998,10 +998,10 @@ export const mhChapters: Chapter[] = [
     theme:
       "How the guild decides which monster to hunt next. Covers voting, consensus, and making sure everyone agrees before heading out.",
     keyConcepts: [
-      "Voting – Picking the next quest as a team.",
-      "Consensus – Ensuring all hunters are ready.",
-      "Leader Election – Who posts the quest.",
-      "Quorum – Enough hunters to start the hunt.",
+      "Voting: Picking the next quest as a team.",
+      "Consensus: Ensuring all hunters are ready.",
+      "Leader Election: Who posts the quest.",
+      "Quorum: Enough hunters to start the hunt.",
     ],
     mainTakeaways: [
       "Consensus avoids confusion and failed hunts.",
@@ -1024,10 +1024,10 @@ export const mhChapters: Chapter[] = [
     theme:
       "How to efficiently gather resources in bulk. Explains the principles of gathering expeditions, mining runs, and how to process large amounts of loot at once.",
     keyConcepts: [
-      "Batch Gathering – Mining and gathering in groups.",
-      "Resource Pipelines – Sending materials to the Smithy.",
-      "Workflow Managers – Handler organizing multiple expeditions.",
-      "Recomputability – Revisiting old areas for new resources.",
+      "Batch Gathering: Mining and gathering in groups.",
+      "Resource Pipelines: Sending materials to the Smithy.",
+      "Workflow Managers: Handler organizing multiple expeditions.",
+      "Recomputability: Revisiting old areas for new resources.",
     ],
     mainTakeaways: [
       "Batch runs save time and effort.",
@@ -1050,10 +1050,10 @@ export const mhChapters: Chapter[] = [
     theme:
       "How to track monsters in real time as they move across the map. Covers Scoutflies, event alerts, and handling unbounded monster movement.",
     keyConcepts: [
-      "Event Streams – Real-time monster movement alerts.",
-      "Windowing – Tracking monster activity over time.",
-      "Backpressure – Too many monsters at once.",
-      "State Management – Remembering monster locations.",
+      "Event Streams: Real-time monster movement alerts.",
+      "Windowing: Tracking monster activity over time.",
+      "Backpressure: Too many monsters at once.",
+      "State Management: Remembering monster locations.",
     ],
     mainTakeaways: [
       "Real-time tracking means faster hunts.",
@@ -1079,10 +1079,10 @@ export const mhChapters: Chapter[] = [
     theme:
       "A look at the next generation of guilds: new lands, new monsters, and new technologies. How the guild will evolve to face even greater threats.",
     keyConcepts: [
-      "Emerging Threats – New monsters and unknown lands.",
-      "Guild Upgrades – Better facilities and tools.",
-      "Hunter Collaboration – Cross-guild teamwork.",
-      "Ethical Hunting – Balancing the ecosystem.",
+      "Emerging Threats: New monsters and unknown lands.",
+      "Guild Upgrades: Better facilities and tools.",
+      "Hunter Collaboration: Cross-guild teamwork.",
+      "Ethical Hunting: Balancing the ecosystem.",
     ],
     mainTakeaways: [
       "The future is full of new challenges and opportunities.",

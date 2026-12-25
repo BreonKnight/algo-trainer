@@ -903,3 +903,76 @@ textarea,
 :where(.bg-clip-text, .animated-gradient-text) {
   padding-bottom: 0.15em;
 }
+
+.theme-gen-x-soft-club {
+  --bg-main: #e9eff4;
+  --bg-secondary: #dbe4ec;
+  --text-main: #1b2838;
+  --text-secondary: #4a5d70;
+  --accent: #216f91;
+  --accent2: #6a5fb0;
+  --accent3: #277470;
+  --accent4: #8a5fa8;
+  --border: #b9c8d5;
+  --error: #b4405a;
+  --success: #277470;
+  --gradient-from: #2f86ad;
+  --gradient-to: #7a6fc4;
+  --focus-ring: #5bb8d9;
+  --text-selected-dark: #1b2838;
+  --card-bg: #f7fafc;
+  --card-border: #c9d6e1;
+  --card-text: #1b2838;
+  --pseudocode-gradient: linear-gradient(
+    135deg,
+    rgba(247, 250, 252, 0.95) 0%,
+    rgba(233, 239, 244, 0.95) 100%
+  );
+  --pseudocode-gradient-overlay: linear-gradient(
+    135deg,
+    rgba(91, 184, 217, 0.08) 0%,
+    rgba(122, 111, 196, 0.08) 100%
+  );
+  --code-bg-gen-x-soft-club: 247, 250, 252;
+  --code-text-gen-x-soft-club: #1b2838;
+  --media-gradient: conic-gradient(at top left, #5bb8d9 0%, #b7a9e5 40%, #9fd8cf 70%, #5bb8d9 100%);
+  --soft-club-haze:
+    radial-gradient(70rem 40rem at 10% -10%, rgba(120, 200, 232, 0.45), transparent 60%),
+    radial-gradient(60rem 36rem at 100% 0%, rgba(183, 169, 229, 0.4), transparent 60%),
+    radial-gradient(50rem 30rem at 50% 110%, rgba(159, 216, 207, 0.35), transparent 60%),
+    linear-gradient(180deg, #eef3f7 0%, #dfe7ee 100%);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.theme-gen-x-soft-club body,
+.theme-gen-x-soft-club .page-backdrop {
+  background: var(--soft-club-haze);
+  background-attachment: fixed;
+}
+
+.theme-gen-x-soft-club .bg-card,
+.theme-gen-x-soft-club nav {
+  background-color: rgb(247 250 252 / 0.7);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
+
+.theme-gen-x-soft-club .bg-card {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 8px 24px -12px rgb(33 111 145 / 0.25);
+}
+
+.theme-gen-x-soft-club h1 {
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+
+.theme-gen-x-soft-club .animated-gradient-text {
+  background: linear-gradient(90deg, #2f86ad, #7a6fc4, #277470, #2f86ad);
+}
+
+.theme-gen-x-soft-club ::selection {
+  background: rgb(159 211 232 / 0.6);
+  color: #1b2838;
+}

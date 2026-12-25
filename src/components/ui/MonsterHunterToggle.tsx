@@ -4,7 +4,13 @@ import { PawPrint } from "lucide-react";
 import { useMonsterHunterMode } from "@/components/features/algorithm-trainer/hooks/useMonsterHunterMode";
 import { cn } from "@/lib/utils";
 
-export function MonsterHunterToggle({ className }: { className?: string }) {
+export function MonsterHunterToggle({
+  className,
+  showNotice = true,
+}: {
+  className?: string;
+  showNotice?: boolean;
+}) {
   const { enabled, toggle } = useMonsterHunterMode();
 
   return (
@@ -33,9 +39,11 @@ export function MonsterHunterToggle({ className }: { className?: string }) {
             {enabled && <PawPrint className="h-3 w-3 text-primary" aria-hidden="true" />}
           </span>
         </Switch>
-        <span className="text-xs italic text-muted-foreground">
-          Unofficial fan content. Not affiliated with Capcom.
-        </span>
+        {showNotice && (
+          <span className="text-xs italic text-muted-foreground">
+            Unofficial fan content. Not affiliated with Capcom.
+          </span>
+        )}
       </div>
     </Switch.Group>
   );

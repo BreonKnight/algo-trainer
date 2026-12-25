@@ -1,25 +1,11 @@
-import { Copy, Check, Type, Maximize2, Minimize2 } from "lucide-react";
+import { Check, Copy, Minus, Play, Plus } from "lucide-react";
 import type * as monaco from "monaco-editor";
 import { lazy, Suspense } from "react";
 import { useRef, useEffect, useState, useMemo, useCallback } from "react";
 
 import { useTheme } from "@/components/theme/use-theme";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import {
-  draculaTheme,
-  solarizedTheme,
-  lightTheme,
-  snesTheme,
-  nordTheme,
-  ps2Theme,
-  re2Theme,
-  mhTheme,
-  kingdomHeartsTheme,
-  fortniteTheme,
-} from "@/lib/theme";
-import { cn } from "@/lib/utils";
+import { monacoThemes } from "@/lib/theme";
 
 // Lazy load Monaco editor
 const Editor = lazy(() => import("@monaco-editor/react"));
@@ -36,19 +22,6 @@ interface CodeEditorProps {
   onPrevPattern?: () => void;
 }
 
-function useIsDesktop() {
-  const [isDesktop, setIsDesktop] = useState(false);
-  useEffect(() => {
-    const check = () => setIsDesktop(window.matchMedia("(min-width: 768px)").matches);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
-  return isDesktop;
-}
-
-// Hook to detect scroll position for shadows
-
 export function CodeEditor({
   userCode,
   setUserCode,
@@ -64,11 +37,7 @@ export function CodeEditor({
   const [editorReady, setEditorReady] = useState(false);
   onRunCodeRef.current = onRunCode;
   const { theme } = useTheme();
-  const isDesktop = useIsDesktop();
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [editorHeight, setEditorHeight] = useState<string | number>("300px");
   const [copied, setCopied] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
 
   // Persistent user code
   useEffect(() => {
@@ -196,31 +165,7 @@ export function CodeEditor({
     return () => window.removeEventListener("keydown", handler);
   }, [userCode, onRunCode, onShowAnswer, onNextPattern, onPrevPattern]);
 
-  // Update editor height on mount and resize
-  useEffect(() => {
-    const updateHeight = () => {
-      setEditorHeight(isDesktop ? "100%" : "300px");
-    };
-    updateHeight();
-    window.addEventListener("resize", updateHeight);
-    return () => window.removeEventListener("resize", updateHeight);
-  }, [isDesktop]);
-
-  const getMonacoTheme = useMemo(() => {
-    const themeMap: Record<string, string> = {
-      dracula: "dracula",
-      solarized: "solarized",
-      light: "light",
-      snes: "snes",
-      nord: "nord",
-      ps2: "ps2",
-      re2: "re2",
-      mh: "mh",
-      "kingdom-hearts": "kingdom-hearts",
-      fortnite: "fortnite",
-    };
-    return () => themeMap[theme] || "dracula";
-  }, [theme]);
+  const getMonacoTheme = useMemo(() => () => (theme in monacoThemes ? theme : "dracula"), [theme]);
 
   // Update theme when it changes
   useEffect(() => {
@@ -251,21 +196,7 @@ export function CodeEditor({
         editorRef.current = editor;
         setEditorReady(true);
 
-        // Define themes
-        const themes = {
-          dracula: draculaTheme,
-          solarized: solarizedTheme,
-          light: lightTheme,
-          snes: snesTheme,
-          nord: nordTheme,
-          ps2: ps2Theme,
-          re2: re2Theme,
-          mh: mhTheme,
-          "kingdom-hearts": kingdomHeartsTheme,
-          fortnite: fortniteTheme,
-        };
-
-        Object.entries(themes).forEach(([name, theme]) => {
+        Object.entries(monacoThemes).forEach(([name, theme]) => {
           try {
             monaco.editor.defineTheme(name, theme);
           } catch (e) {
@@ -300,268 +231,100 @@ export function CodeEditor({
   );
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(userCode);
+    navigator.clipboard?.writeText(userCode);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const toggleExpand = () => {
-    setIsExpanded(!isExpanded);
-    if (isExpanded) {
-      setEditorHeight("300px");
-    } else {
-      setEditorHeight("500px");
-    }
-  };
-
-  // Add touch event handling for resize
-  const handleTouchStart = (e: React.TouchEvent) => {
-    if (!isDesktop) return;
-    const touch = e.touches[0];
-    const startY = touch.clientY;
-    const startHeight = scrollRef.current?.offsetHeight || 0;
-    const maxHeight = 500;
-
-    const handleTouchMove = (moveEvent: TouchEvent) => {
-      const touch = moveEvent.touches[0];
-      const delta = touch.clientY - startY;
-      const newHeight = Math.max(120, Math.min(startHeight + delta, maxHeight));
-      setEditorHeight(newHeight);
-    };
-
-    const handleTouchEnd = () => {
-      document.removeEventListener("touchmove", handleTouchMove);
-      document.removeEventListener("touchend", handleTouchEnd);
-    };
-
-    document.addEventListener("touchmove", handleTouchMove, { passive: true });
-    document.addEventListener("touchend", handleTouchEnd);
-  };
+  const tool = "h-8 w-8 text-muted-foreground hover:text-foreground";
 
   return (
-    <Card
-      className={cn(
-        "p-4 w-full h-full flex flex-col overflow-hidden",
-        theme === "snes"
-          ? "bg-[#fffbe6] border-2 border-[#3498db] text-[#1a237e] rounded-xl shadow-[0_4px_24px_rgba(52,152,219,0.08)]"
-          : "bg-secondary border-text-secondary"
-      )}
+    <section
+      aria-label="Your code"
+      className="flex h-full flex-col rounded-xl border border-border bg-card p-4"
     >
-      <div className="flex-none flex justify-between items-center mb-3">
-        <h2
-          className={cn(
-            "text-main text-lg sm:text-xl md:text-2xl font-semibold truncate leading-relaxed",
-            theme === "nord"
-              ? "text-white"
-              : "text-transparent bg-clip-text bg-gradient-to-r from-[var(--gradient-from)] to-[var(--gradient-to)]"
-          )}
+      <div className="mb-3 flex items-center gap-1">
+        <h2 className="mr-auto text-base font-semibold text-foreground">Your code</h2>
+        <Button
+          variant="ghost"
+          size="icon"
+          className={tool}
+          onClick={handleCopy}
+          aria-label="Copy code"
+          title="Copy code (Ctrl+Shift+C)"
         >
-          Your Implementation
-        </h2>
-      </div>
-
-      {/* Editor controls */}
-      <div className="flex-none flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  className={cn(
-                    "p-1 rounded-md transition-colors border",
-                    theme === "light" || theme === "solarized"
-                      ? "bg-white border-accent text-accent shadow"
-                      : theme === "nord"
-                        ? "text-white border-none"
-                        : "text-background hover:bg-accent3/20 border-none"
-                  )}
-                  onClick={handleCopy}
-                >
-                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                </button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p className="text-xs">{copied ? "Copied!" : "Copy code (Ctrl+Shift+C)"}</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-
-          <div className="flex items-center gap-1.5 bg-accent2/20 rounded-md p-0.5">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    className={cn(
-                      "p-1 rounded transition-colors border",
-                      theme === "light" || theme === "solarized"
-                        ? "bg-white border-accent text-accent shadow"
-                        : theme === "nord"
-                          ? "text-white border-none"
-                          : "text-background hover:bg-accent2/40 border-none"
-                    )}
-                    onClick={() => setFontSize((f) => Math.max(minFont, f - 1))}
-                  >
-                    <Type className="h-3.5 w-3.5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p className="text-xs">Decrease font size (Ctrl+-)</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-            <span
-              className={cn(
-                "text-xs min-w-[2rem] text-center",
-                theme === "nord" ? "text-white" : "text-background"
-              )}
-            >
-              {fontSize}px
-            </span>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    className={cn(
-                      "p-1 rounded transition-colors border",
-                      theme === "light" || theme === "solarized"
-                        ? "bg-white border-accent text-accent shadow"
-                        : theme === "nord"
-                          ? "text-white border-none"
-                          : "text-background hover:bg-accent2/40 border-none"
-                    )}
-                    onClick={() => setFontSize((f) => Math.min(maxFont, f + 1))}
-                  >
-                    <Type className="h-3.5 w-3.5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p className="text-xs">Increase font size (Ctrl++)</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-        </div>
-
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                className={cn(
-                  "p-1.5 rounded-md transition-colors border",
-                  theme === "light" || theme === "solarized"
-                    ? "bg-white border-accent text-accent shadow"
-                    : theme === "nord"
-                      ? "text-white border-none"
-                      : "text-background hover:bg-accent2/20 border-none"
-                )}
-                onClick={toggleExpand}
-              >
-                {isExpanded ? (
-                  <Minimize2 className="h-3.5 w-3.5" />
-                ) : (
-                  <Maximize2 className="h-3.5 w-3.5" />
-                )}
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p className="text-xs">{isExpanded ? "Minimize" : "Maximize"} editor</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="sm" className="ml-2" onClick={() => onRunCode?.()}>
-                Run (Ctrl+Enter)
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p className="text-xs">Run code (Ctrl+Enter)</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </div>
-
-      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        <div
-          ref={scrollRef}
-          className="flex-1 min-h-[300px] overflow-hidden rounded-xl"
-          style={{
-            height: editorHeight,
-            minHeight: isDesktop ? "0" : "300px",
-          }}
+          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className={tool}
+          onClick={() => setFontSize((f) => Math.max(minFont, f - 1))}
+          aria-label="Smaller font"
+          title="Smaller font (Ctrl+-)"
         >
-          <Suspense
-            fallback={
-              <div className="h-full w-full flex items-center justify-center">
-                Loading editor...
-              </div>
-            }
-          >
-            <Editor
-              height={editorHeight}
-              defaultLanguage="python"
-              theme={getMonacoTheme()}
-              value={userCode}
-              onChange={handleEditorChange}
-              onMount={handleEditorDidMount}
-              options={{
-                fontSize,
-                minimap: { enabled: false },
-                scrollBeyondLastLine: false,
-                lineNumbers: "on",
-                roundedSelection: false,
-                padding: { top: 8, bottom: 8 },
-                cursorStyle: "line",
-                automaticLayout: true,
-                wordWrap: "on",
-                tabSize: 4,
-                insertSpaces: true,
-                overviewRulerBorder: false,
-                hideCursorInOverviewRuler: true,
-                renderLineHighlight: "line",
-                lineDecorationsWidth: 0,
-                renderLineHighlightOnlyWhenFocus: true,
-                fixedOverflowWidgets: true,
-                quickSuggestions: {
-                  other: false,
-                  comments: false,
-                  strings: false,
-                },
-                suggest: {
-                  showWords: false,
-                },
-              }}
-            />
-          </Suspense>
-        </div>
-        {/* Vertical resize handle */}
-        <div
-          className="flex-none w-full h-4 cursor-row-resize flex items-center justify-center group"
-          style={{ userSelect: "none", touchAction: "none" }}
-          onMouseDown={(e) => {
-            if (!isDesktop) return;
-            const startY = e.clientY;
-            const startHeight = scrollRef.current?.offsetHeight || 0;
-            const maxHeight = 500;
-            const onMove = (moveEvent: MouseEvent) => {
-              const delta = moveEvent.clientY - startY;
-              const newHeight = Math.max(120, Math.min(startHeight + delta, maxHeight));
-              setEditorHeight(newHeight);
-            };
-            const onUp = () => {
-              window.removeEventListener("mousemove", onMove);
-              window.removeEventListener("mouseup", onUp);
-            };
-            window.addEventListener("mousemove", onMove);
-            window.addEventListener("mouseup", onUp);
-          }}
-          onTouchStart={handleTouchStart}
+          <Minus className="h-4 w-4" />
+        </Button>
+        <span className="w-10 text-center text-xs tabular-nums text-muted-foreground">
+          {fontSize}px
+        </span>
+        <Button
+          variant="ghost"
+          size="icon"
+          className={tool}
+          onClick={() => setFontSize((f) => Math.min(maxFont, f + 1))}
+          aria-label="Larger font"
+          title="Larger font (Ctrl+=)"
         >
-          <div className="w-16 h-1.5 rounded-full bg-accent2/40 group-hover:bg-accent2/70 transition-all" />
-        </div>
+          <Plus className="h-4 w-4" />
+        </Button>
+        <Button
+          size="sm"
+          className="ml-2 gap-1.5"
+          onClick={() => onRunCode?.()}
+          aria-label="Run code"
+          title="Run code (Ctrl+Enter)"
+        >
+          <Play className="h-3.5 w-3.5" />
+          Run
+        </Button>
       </div>
-    </Card>
+      <div className="min-h-0 flex-1 overflow-hidden rounded-lg border border-border">
+        <Suspense
+          fallback={
+            <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+              Loading editor...
+            </div>
+          }
+        >
+          <Editor
+            height="100%"
+            defaultLanguage="python"
+            theme={getMonacoTheme()}
+            value={userCode}
+            onChange={handleEditorChange}
+            onMount={handleEditorDidMount}
+            options={{
+              fontSize,
+              minimap: { enabled: false },
+              scrollBeyondLastLine: false,
+              lineNumbers: "on",
+              padding: { top: 8, bottom: 8 },
+              automaticLayout: true,
+              wordWrap: "on",
+              tabSize: 4,
+              insertSpaces: true,
+              overviewRulerBorder: false,
+              hideCursorInOverviewRuler: true,
+              renderLineHighlightOnlyWhenFocus: true,
+              lineDecorationsWidth: 0,
+              fixedOverflowWidgets: true,
+              quickSuggestions: { other: false, comments: false, strings: false },
+              suggest: { showWords: false },
+            }}
+          />
+        </Suspense>
+      </div>
+    </section>
   );
 }

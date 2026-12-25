@@ -11,12 +11,6 @@ const getOrderedPatterns = () => {
 
 export function usePatternManager() {
   const orderedPatterns = getOrderedPatterns();
-  console.log(
-    "orderedPatterns length:",
-    orderedPatterns.length,
-    "orderedPatterns:",
-    orderedPatterns
-  );
   const [selectedPattern, setSelectedPattern] = useState<PatternKey>(() => {
     const savedPattern = localStorage.getItem("selectedPattern");
     return savedPattern && orderedPatterns.includes(savedPattern as PatternKey)

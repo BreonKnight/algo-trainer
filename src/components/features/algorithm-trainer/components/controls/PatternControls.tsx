@@ -52,15 +52,8 @@ export function PatternControls({
   }, [onPreviousPattern, onNextPattern, onRandomPattern]);
 
   return (
-    <div
-      className={cn(
-        "mx-auto mt-6 w-fit",
-        "flex flex-col items-center gap-3",
-        "px-6 py-3 rounded-full bg-card shadow-sm border",
-        className
-      )}
-    >
-      <div className="flex items-center gap-4">
+    <div className={cn("flex flex-col items-center gap-3", className)}>
+      <div className="flex items-center gap-2">
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -70,13 +63,13 @@ export function PatternControls({
                 onClick={onPreviousPattern}
                 aria-label="Previous problem"
                 className={cn(
-                  "h-12 w-12 transition-all duration-200 hover:scale-110",
+                  "h-9 w-9",
                   theme === "snes"
                     ? "bg-[#fffbe6] text-[#1a237e] border-2 border-[#3498db] hover:bg-[#fffbe6]/90"
-                    : "hover:bg-secondary/80"
+                    : "hover:bg-secondary"
                 )}
               >
-                <ChevronLeft className="h-6 w-6" />
+                <ChevronLeft className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top">
@@ -94,13 +87,13 @@ export function PatternControls({
                 onClick={onRandomPattern}
                 aria-label="Random problem"
                 className={cn(
-                  "h-12 w-12 transition-all duration-200 hover:scale-110",
+                  "h-9 w-9",
                   theme === "snes"
                     ? "bg-[#fffbe6] text-[#1a237e] border-2 border-[#3498db] hover:bg-[#fffbe6]/90"
-                    : "hover:bg-secondary/80"
+                    : "hover:bg-secondary"
                 )}
               >
-                <Shuffle className="h-6 w-6" />
+                <Shuffle className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top">
@@ -118,13 +111,13 @@ export function PatternControls({
                 onClick={onNextPattern}
                 aria-label="Next problem"
                 className={cn(
-                  "h-12 w-12 transition-all duration-200 hover:scale-110",
+                  "h-9 w-9",
                   theme === "snes"
                     ? "bg-[#fffbe6] text-[#1a237e] border-2 border-[#3498db] hover:bg-[#fffbe6]/90"
-                    : "hover:bg-secondary/80"
+                    : "hover:bg-secondary"
                 )}
               >
-                <ChevronRight className="h-6 w-6" />
+                <ChevronRight className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top">

@@ -356,7 +356,7 @@ const CSMath: React.FC = () => {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="text-4xl sm:text-5xl font-bold mb-6 leading-[1.15] pb-2 text-[var(--card-text)] text-center"
         >
-          AlgoTrainer: Computer Science Math Academy
+          CS Math
         </motion.h1>
         <div className="mx-auto mb-10 w-32 h-2 rounded-full bg-gradient-to-r from-[var(--accent)] via-[var(--accent2)] to-[var(--accent3)] opacity-80 animate-gradient-x"></div>
 
