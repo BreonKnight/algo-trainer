@@ -1,4 +1,4 @@
-import { Video, Code, FileText, Book, Check, Clock, Play, Lock, ArrowLeft } from "lucide-react";
+import { Video, Code, FileText, Book, Check, Clock, ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -10,16 +10,23 @@ import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
+import tutorialsData from "@/data/tutorials.json";
 import { PseudocodeDisplay } from "@/lib/pseudocode/PseudocodeDisplay";
 import { cn } from "@/lib/utils";
 
 type Language = "python" | "javascript";
 
+const tutorialsById = new Map(
+  Object.values(tutorialsData as Record<string, { id: string; title: string }[]>)
+    .flat()
+    .map((t) => [t.id, t])
+);
+
 export interface Tutorial {
   id: string;
   title: string;
   description: string;
-  videoUrl: string;
+  videoUrl?: string;
   difficulty: "beginner" | "intermediate" | "advanced";
   duration: number;
   prerequisites: string[];
@@ -70,32 +77,11 @@ const mainTabInactive = "bg-secondary/10 text-accent3 hover:bg-accent3/10";
 const progressBarClass =
   "w-32 h-2 rounded-full bg-secondary/30 [&>div]:rounded-full [&>div]:bg-accent2/90";
 
-const isTutorialAvailable = (
-  tutorial: Tutorial
-): { available: boolean; unmetPrerequisites: string[] } => {
-  if (tutorial.prerequisites.length === 0) {
-    return { available: true, unmetPrerequisites: [] };
-  }
-
-  const unmetPrerequisites = tutorial.prerequisites.filter(
-    (prereq) => localStorage.getItem(`tutorial-${prereq}`) !== "completed"
-  );
-
-  return {
-    available: unmetPrerequisites.length === 0,
-    unmetPrerequisites,
-  };
-};
-
 export function AlgorithmTutorial({ algorithm, tutorials }: AlgorithmTutorialProps) {
   const { theme } = useTheme();
-  console.log("AlgorithmTutorial props:", { algorithm, tutorials });
 
   const [activeTab, setActiveTab] = useState("video");
-  const [currentTutorial] = useState<Tutorial | null>(() => {
-    const firstAvailable = tutorials.find((t) => isTutorialAvailable(t).available);
-    return firstAvailable || null;
-  });
+  const currentTutorial = tutorials[0] ?? null;
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
   const [showResults, setShowResults] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState<Language>("python");
@@ -111,8 +97,7 @@ export function AlgorithmTutorial({ algorithm, tutorials }: AlgorithmTutorialPro
 
   // Get theme-specific card styles
 
-  // Force all quiz text to be black for maximum readability
-  const quizTextColor = "text-black";
+  const quizTextColor = "text-foreground";
 
   // Get theme-aware gradient for headings
   const headingGradient =
@@ -142,11 +127,6 @@ export function AlgorithmTutorial({ algorithm, tutorials }: AlgorithmTutorialPro
       </TooltipProvider>
     );
   }
-
-  const availability = currentTutorial
-    ? isTutorialAvailable(currentTutorial)
-    : { available: false, unmetPrerequisites: [] };
-  const isAvailable = availability.available;
 
   return (
     <TooltipProvider>
@@ -211,38 +191,20 @@ export function AlgorithmTutorial({ algorithm, tutorials }: AlgorithmTutorialPro
             </div>
           </div>
 
-          {!isAvailable ? (
-            <Card className="bg-background/95 backdrop-blur-sm border border-accent2/20 p-8">
-              <div className="flex items-center gap-4 mb-6">
-                <Lock className="h-8 w-8 text-accent2" />
-                <h3 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[var(--accent2)] to-[var(--accent3)] tracking-tight">
-                  Tutorial Locked
-                </h3>
-              </div>
-              <p className="mb-8 text-secondary text-lg leading-relaxed">
-                Complete these prerequisites to unlock this tutorial:
-              </p>
-              <ul className="space-y-4 mb-8">
-                {availability.unmetPrerequisites.map((prereq) => (
-                  <li key={prereq} className="flex items-center gap-3 text-secondary text-base">
-                    <div className="h-2 w-2 rounded-full bg-accent2" />
-                    <Link to={`/tutorials/${prereq}`}>
-                      {tutorials.find((t) => t.id === prereq)?.title ||
-                        prereq
-                          .replace(/-/g, " ")
-                          .split(/\s+/)
-                          .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-                          .join(" ")}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <Button variant="outline" onClick={() => window.history.back()}>
-                <ArrowLeft className="h-4 w-4" />
-                Go Back
-              </Button>
-            </Card>
-          ) : (
+          {currentTutorial && currentTutorial.prerequisites.length > 0 && (
+            <p className="mb-6 text-muted-foreground">
+              Helps to know first:{" "}
+              {currentTutorial.prerequisites.map((prereq, index) => (
+                <span key={prereq}>
+                  {index > 0 && ", "}
+                  <Link to={`/tutorials/${prereq}`} className="text-accent2 underline">
+                    {tutorialsById.get(prereq)?.title ?? prereq}
+                  </Link>
+                </span>
+              ))}
+            </p>
+          )}
+          {
             <Tabs
               defaultValue="video"
               value={activeTab}
@@ -309,14 +271,17 @@ export function AlgorithmTutorial({ algorithm, tutorials }: AlgorithmTutorialPro
                         </div>
                       </div>
                     </div>
-                    <div className="aspect-video rounded-xl overflow-hidden shadow-lg">
-                      <iframe
-                        src={currentTutorial?.videoUrl}
-                        className="w-full h-full"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
-                    </div>
+                    {currentTutorial?.videoUrl && (
+                      <div className="aspect-video rounded-xl overflow-hidden shadow-lg">
+                        <iframe
+                          title={`${currentTutorial.title} video`}
+                          src={currentTutorial.videoUrl}
+                          className="w-full h-full"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
+                      </div>
+                    )}
                     <p className="text-secondary leading-relaxed text-lg">
                       {currentTutorial?.description}
                     </p>
@@ -346,7 +311,7 @@ export function AlgorithmTutorial({ algorithm, tutorials }: AlgorithmTutorialPro
                       </div>
                     )}
                     <div className="prose prose-sm dark:prose-invert max-w-none">
-                      <pre className="language-{selectedLanguage} rounded-lg p-6 bg-secondary/20">
+                      <pre className="text-left overflow-x-auto rounded-lg p-6 bg-secondary">
                         <code className="text-sm font-mono leading-relaxed">
                           {currentTutorial?.implementations[selectedLanguage]}
                         </code>
@@ -397,7 +362,7 @@ export function AlgorithmTutorial({ algorithm, tutorials }: AlgorithmTutorialPro
                         currentTutorial.quiz.map((question, qIdx) => (
                           <div
                             key={question.id}
-                            className="space-y-6 rounded-2xl border border-[var(--card-border)] shadow-lg bg-white/80 dark:bg-background/80 p-6 transition-all duration-300"
+                            className="space-y-6 rounded-2xl border border-[var(--card-border)] shadow-lg bg-card p-6 transition-all duration-300"
                           >
                             <p
                               className={cn(
@@ -533,7 +498,7 @@ export function AlgorithmTutorial({ algorithm, tutorials }: AlgorithmTutorialPro
                     <h3 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[var(--accent2)] to-[var(--accent3)] tracking-tight">
                       Additional Resources
                     </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 gap-8">
                       <div className="flex items-start gap-4 p-6 rounded-lg bg-secondary/10 border border-secondary/20">
                         <Book className="h-6 w-6 mt-1 text-accent2" />
                         <div>
@@ -552,30 +517,12 @@ export function AlgorithmTutorial({ algorithm, tutorials }: AlgorithmTutorialPro
                           </ul>
                         </div>
                       </div>
-                      <div className="flex items-start gap-4 p-6 rounded-lg bg-secondary/10 border border-secondary/20">
-                        <Play className="h-6 w-6 mt-1 text-accent3" />
-                        <div>
-                          <h4 className="font-semibold text-xl mb-4 tracking-tight">
-                            Related Videos
-                          </h4>
-                          <ul className="space-y-4 text-secondary">
-                            <li className="flex items-center gap-3 text-base">
-                              <div className="h-2 w-2 rounded-full bg-accent3" />
-                              Advanced {currentTutorial?.title} Techniques
-                            </li>
-                            <li className="flex items-center gap-3 text-base">
-                              <div className="h-2 w-2 rounded-full bg-accent3" />
-                              {currentTutorial?.title} Optimization Strategies
-                            </li>
-                          </ul>
-                        </div>
-                      </div>
                     </div>
                   </div>
                 </Card>
               </TabsContent>
             </Tabs>
-          )}
+          }
         </div>
       </Background>
     </TooltipProvider>

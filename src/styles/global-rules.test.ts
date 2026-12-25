@@ -53,4 +53,20 @@ describe("global element rules in index.css", () => {
 
     expect(offenders).toEqual([]);
   });
+
+  it("colors code blocks from the theme instead of a fixed light gray", () => {
+    const root = postcss.parse(readFileSync(resolve("src/index.css"), "utf8"));
+    const fixed: string[] = [];
+
+    root.walkRules((rule) => {
+      if (rule.selector.startsWith(".theme-")) return;
+      if (!splitTopLevel(rule.selector).some((s) => /(^|\(|\s)(code|pre)\b/.test(s))) return;
+      rule.walkDecls(/^background(-color)?$/, (decl) => {
+        if (/#[0-9a-f]{3,8}\b|rgb\(/i.test(decl.value))
+          fixed.push(`${rule.selector}: ${decl.value}`);
+      });
+    });
+
+    expect(fixed).toEqual([]);
+  });
 });
