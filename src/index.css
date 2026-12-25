@@ -216,13 +216,17 @@ p {
   margin-bottom: 1em;
 }
 
-code,
-pre {
+:where(code, pre) {
   font-family: "JetBrains Mono", "Fira Mono", "Menlo", monospace;
   font-size: 1em;
-  background: #f5f5f5;
+  background: var(--bg-secondary);
   padding: 0.2em 0.4em;
   border-radius: 4px;
+}
+
+:where(pre) code {
+  background: transparent;
+  padding: 0;
 }
 
 button {
@@ -894,4 +898,8 @@ textarea,
 
 .theme-light button {
   color: var(--text-main) !important;
+}
+
+:where(.bg-clip-text, .animated-gradient-text) {
+  padding-bottom: 0.15em;
 }

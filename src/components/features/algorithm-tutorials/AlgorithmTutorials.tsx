@@ -1,13 +1,12 @@
 import { motion } from "framer-motion";
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { useParams, Navigate } from "react-router-dom";
+import { Link, useParams, Navigate } from "react-router-dom";
 
 import type { PatternKey } from "@/components/features/algorithm-trainer/types/types";
 import { AlgorithmTutorial } from "@/components/features/tutorials/AlgorithmTutorial";
 import type { Tutorial } from "@/components/features/tutorials/AlgorithmTutorial";
 import { Background } from "@/components/ui/background";
 import tutorialsData from "@/data/tutorials.json";
-//import { cn } from "@/lib/utils";
 
 import { TutorialListItem } from "./TutorialListItem";
 
@@ -15,7 +14,7 @@ interface RawTutorial {
   id: string;
   title: string;
   description: string;
-  videoUrl: string;
+  videoUrl?: string;
   difficulty: string;
   duration: number;
   prerequisites: string[];
@@ -95,13 +94,6 @@ export function TutorialRoute() {
   const { algorithm } = useParams();
   const [tutorials, setTutorials] = useState<Tutorial[]>([]);
 
-  // Log initial route parameters
-  console.log("Route Parameters:", {
-    algorithm,
-    pathname: window.location.pathname,
-    search: window.location.search,
-  });
-
   const findMatchingTutorials = useCallback(() => {
     if (!algorithm) return [];
 
@@ -140,20 +132,13 @@ export function TutorialRoute() {
             We couldn't find a tutorial for "{algorithm}". Please check the spelling or browse our
             available tutorials.
           </p>
-          <a href="/tutorials" className={themeClasses.notFoundButton}>
+          <Link to="/tutorials" className={themeClasses.notFoundButton}>
             Browse Tutorials
-          </a>
+          </Link>
         </div>
       </Background>
     );
   }
-
-  // Log the props being passed to AlgorithmTutorial
-  console.log("\nAlgorithmTutorial props:", {
-    algorithm,
-    tutorialsCount: tutorials.length,
-    tutorialTitles: tutorials.map((t) => t.title),
-  });
 
   return (
     <Background>

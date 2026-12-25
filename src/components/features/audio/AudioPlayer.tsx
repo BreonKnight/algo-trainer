@@ -339,38 +339,50 @@ export const AudioPlayer = memo(function AudioPlayer({
   return (
     <AudioPlayerErrorBoundary>
       <div
-        className="relative p-[2px] rounded-2xl shadow-2xl"
-        style={{
-          background:
-            theme === "snes"
-              ? "rgb(212, 212, 212)"
-              : theme === "light" || theme === "solarized"
-                ? "linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(56,189,248,0.08) 100%)"
-                : "linear-gradient(135deg, var(--background) 0%, rgba(56,189,248,0.08) 100%)",
-        }}
+        className={cn("relative", !compact && "p-[2px] rounded-2xl shadow-2xl")}
+        style={
+          compact
+            ? undefined
+            : {
+                background:
+                  theme === "snes"
+                    ? "rgb(212, 212, 212)"
+                    : theme === "light" || theme === "solarized"
+                      ? "linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(56,189,248,0.08) 100%)"
+                      : "linear-gradient(135deg, var(--background) 0%, rgba(56,189,248,0.08) 100%)",
+              }
+        }
       >
-        <div
-          className="absolute inset-0 rounded-2xl p-[2px]"
-          style={{
-            background: getThemeGradient(theme),
-            WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-            WebkitMaskComposite: "xor",
-            maskComposite: "exclude",
-          }}
-        />
+        {!compact && (
+          <div
+            className="absolute inset-0 rounded-2xl p-[2px]"
+            style={{
+              background: getThemeGradient(theme),
+              WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+              WebkitMaskComposite: "xor",
+              maskComposite: "exclude",
+            }}
+          />
+        )}
         <div
           className={cn(
-            "bg-white/90 dark:bg-background rounded-2xl mx-auto flex items-center w-full shadow-xl",
-            compact ? "flex-row gap-3 px-3 py-2" : "flex-col p-4 max-w-xs"
+            "mx-auto flex items-center w-full",
+            compact
+              ? "flex-row gap-3"
+              : "bg-white/90 dark:bg-background rounded-2xl shadow-xl flex-col p-4 max-w-xs"
           )}
-          style={{
-            background:
-              theme === "snes"
-                ? "rgb(212, 212, 212)"
-                : theme === "light" || theme === "solarized"
-                  ? "linear-gradient(135deg, rgba(255,255,255,0.95) 60%, rgba(56,189,248,0.08) 100%)"
-                  : "linear-gradient(135deg, var(--background) 60%, rgba(56,189,248,0.08) 100%)",
-          }}
+          style={
+            compact
+              ? undefined
+              : {
+                  background:
+                    theme === "snes"
+                      ? "rgb(212, 212, 212)"
+                      : theme === "light" || theme === "solarized"
+                        ? "linear-gradient(135deg, rgba(255,255,255,0.95) 60%, rgba(56,189,248,0.08) 100%)"
+                        : "linear-gradient(135deg, var(--background) 60%, rgba(56,189,248,0.08) 100%)",
+                }
+          }
         >
           <div className={cn("text-[10px] text-secondary font-medium mb-0.5", compact && "hidden")}>
             Background Music
@@ -442,15 +454,17 @@ export const AudioPlayer = memo(function AudioPlayer({
                 aria-label="Volume"
               >
                 <Slider.Track className="bg-secondary/70 relative grow rounded-full h-[3px]">
-                  <Slider.Range className="absolute bg-gradient-to-r from-[var(--gradient-from)] to-[var(--gradient-to)] rounded-full h-full" />
+                  <Slider.Range className="absolute bg-accent rounded-full h-full" />
                 </Slider.Track>
                 <Slider.Thumb className="block w-3 h-3 bg-accent rounded-full hover:bg-accent2 focus:outline-none shadow-md ring-2 ring-accent/50 transition-all duration-200 hover:scale-110 active:scale-95" />
               </Slider.Root>
             </div>
             <div
               className={cn(
-                "text-[10px] text-secondary truncate text-center",
-                compact ? "w-32 text-left" : "w-full"
+                "truncate text-center",
+                compact
+                  ? "w-40 text-left text-xs text-muted-foreground"
+                  : "w-full text-[10px] text-secondary"
               )}
             >
               <span

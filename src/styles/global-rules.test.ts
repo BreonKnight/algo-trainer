@@ -53,4 +53,52 @@ describe("global element rules in index.css", () => {
 
     expect(offenders).toEqual([]);
   });
+
+  it("colors code blocks from the theme instead of a fixed light gray", () => {
+    const root = postcss.parse(readFileSync(resolve("src/index.css"), "utf8"));
+    const fixed: string[] = [];
+
+    root.walkRules((rule) => {
+      if (rule.selector.startsWith(".theme-")) return;
+      if (!splitTopLevel(rule.selector).some((s) => /(^|\(|\s)(code|pre)\b/.test(s))) return;
+      rule.walkDecls(/^background(-color)?$/, (decl) => {
+        if (/#[0-9a-f]{3,8}\b|rgb\(/i.test(decl.value))
+          fixed.push(`${rule.selector}: ${decl.value}`);
+      });
+    });
+
+    expect(fixed).toEqual([]);
+  });
+
+  it("leaves room under gradient text so descenders are not cut off", () => {
+    const root = postcss.parse(readFileSync(resolve("src/index.css"), "utf8"));
+    const padded = new Set<string>();
+
+    root.walkRules((rule) => {
+      const pad = rule.nodes.find((node) => node.type === "decl" && node.prop === "padding-bottom");
+      if (!pad) return;
+      for (const name of ["bg-clip-text", "animated-gradient-text"]) {
+        if (new RegExp(`\\.${name}\\b`).test(rule.selector)) padded.add(name);
+      }
+    });
+
+    expect([...padded].sort()).toEqual(["animated-gradient-text", "bg-clip-text"]);
+  });
+});
+
+describe("App.css", () => {
+  it("no longer carries the Vite starter rules that centered every paragraph", () => {
+    const root = postcss.parse(readFileSync(resolve("src/App.css"), "utf8"));
+    const selectors: string[] = [];
+    const textAlign: string[] = [];
+    root.walkRules((rule) => {
+      selectors.push(rule.selector);
+      rule.walkDecls("text-align", (decl) => {
+        textAlign.push(`${rule.selector} ${decl.value}`);
+      });
+    });
+
+    expect(textAlign).toEqual([]);
+    expect(selectors.filter((s) => /\.(logo|card|read-the-docs)\b/.test(s))).toEqual([]);
+  });
 });

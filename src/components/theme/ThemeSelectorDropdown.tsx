@@ -37,22 +37,6 @@ interface IconConfig {
   props?: LucideProps;
 }
 
-const themeTriggerStyles: Record<string, string> = {
-  light: "bg-gradient-to-r from-blue-400 to-blue-600 text-white shadow hover:shadow-xl",
-  solarized: "bg-gradient-to-r from-blue-400 to-blue-600 text-white shadow hover:shadow-xl",
-  dracula: "bg-gradient-to-r from-purple-900 to-purple-700 text-white shadow hover:shadow-xl",
-  "kingdom-hearts":
-    "bg-gradient-to-r from-[#0a1633] via-[#1a2747] to-[#0a1633] text-white border-[#ffe066] shadow-md",
-  re2: "bg-red-900 text-white border-red-500",
-  mh: "bg-orange-900 text-white border-orange-500",
-  ps2: "bg-blue-900 text-white border-blue-400",
-  nord: "bg-gradient-to-r from-[#2e3440] via-[#3b4252] to-[#2e3440] text-[#81a1c1] font-bold border-[#88c0d0] shadow-[0_0_15px_rgba(136,192,208,0.3)] hover:shadow-[0_0_20px_rgba(136,192,208,0.5)]",
-  snes: "bg-gradient-to-r from-[#ff0000] via-[#ffff00] to-[#00ff00] text-[#4040e0] font-bold border-[#ffa500] shadow-[0_0_15px_rgba(255,165,0,0.3)] hover:shadow-[0_0_20px_rgba(255,165,0,0.5)] animate-pulse [text-shadow:0_1px_2px_rgba(0,0,0,0.25)]",
-  fortnite:
-    "bg-gradient-to-r from-[#2ecc71] via-[#3498db] via-[#9b59b6] to-[#f1c40f] text-black border-[#3498db] shadow-md",
-  default: "bg-gray-800 text-white border-gray-400",
-};
-
 const themeTriggerIcons: Record<string, IconConfig> = {
   fortnite: { IconComponent: Star, props: { className: "h-4 w-4 text-yellow-400" } },
   light: { IconComponent: Moon, props: { className: "h-4 w-4 group-hover:animate-pulse" } },
@@ -84,7 +68,6 @@ const themeItemIcons: Record<string, IconConfig> = {
 export function ThemeSelectorDropdown() {
   const { theme, setTheme } = useTheme();
 
-  const currentTriggerStyles = themeTriggerStyles[theme] || themeTriggerStyles.default;
   const { IconComponent: TriggerIcon, props: triggerIconProps = {} } =
     themeTriggerIcons[theme] || themeTriggerIcons.default;
 
@@ -93,15 +76,10 @@ export function ThemeSelectorDropdown() {
       <DropdownMenuTrigger asChild>
         <ThemedButton
           variant="ghost"
-          className={cn(
-            "h-10 w-full rounded-lg transition-all duration-300 group flex items-center justify-center gap-2 px-3 truncate scale-105 shadow-lg border-2",
-            currentTriggerStyles
-          )}
+          className="group h-8 rounded-md border border-border bg-transparent px-3 text-sm text-foreground shadow-none hover:bg-secondary flex items-center gap-2"
         >
           <TriggerIcon {...triggerIconProps} />
-          <span className={cn("font-medium", theme === "snes" ? "text-[#4040e0]" : "")}>
-            {formatThemeName(theme)}
-          </span>
+          <span className="font-medium">{formatThemeName(theme)}</span>
           <ChevronDown className="h-4 w-4 opacity-50 group-hover:opacity-100 transition-opacity" />
         </ThemedButton>
       </DropdownMenuTrigger>

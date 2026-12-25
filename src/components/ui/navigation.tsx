@@ -379,13 +379,13 @@ export function Navigation() {
           }}
           onMouseEnter={item.onMouseEnter}
           className={cn(
-            "flex items-center px-2.5 py-2 rounded-md text-sm font-medium transition-colors relative focus-visible:ring-2 focus-visible:ring-accent",
+            "flex items-center whitespace-nowrap px-2 py-2 rounded-md text-sm font-medium transition-colors relative focus-visible:ring-2 focus-visible:ring-accent",
             isActive(item.path)
               ? `bg-accent/20 ${themeTextClass} font-semibold`
               : `${themeTextClass}/80 hover:${themeTextClass} hover:bg-accent/20`
           )}
         >
-          <Icon className="h-4 w-4 mr-2" />
+          <Icon className="hidden 2xl:block h-4 w-4 mr-2" />
           {item.label}
           {item.isLoading && (
             <span className="absolute inset-0 flex items-center justify-center bg-background/80 backdrop-blur-sm">
@@ -402,7 +402,7 @@ export function Navigation() {
     <>
       <style>{styles}</style>
       <nav className="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-md border-b border-border/50">
-        <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6">
+        <div className="max-w-screen-2xl mx-auto px-2 sm:px-4 lg:px-6">
           <div className="flex items-center justify-between h-14">
             {/* Logo */}
             <div className="flex-shrink-0">
@@ -419,7 +419,7 @@ export function Navigation() {
             </div>
 
             {/* Desktop Navigation */}
-            <div className="hidden xl:flex items-center space-x-2">
+            <div className="hidden xl:flex items-center gap-2">
               <div className="flex items-center">
                 {navGroups.map((group, groupIdx) => (
                   <div key={group.label} className="flex items-center space-x-1">

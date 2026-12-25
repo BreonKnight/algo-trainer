@@ -34,4 +34,17 @@ describe("SystemsDesign", () => {
     expect(screen.getByText(mhChapters[0].title)).toBeTruthy();
     expect(screen.queryByText(chapters[0].title)).toBeNull();
   });
+
+  it("keeps the attribution and the Monster Hunter switch in the page header", () => {
+    render(
+      <ThemeProvider>
+        <SystemsDesign />
+      </ThemeProvider>
+    );
+
+    const header = screen.getByRole("banner");
+    expect(header.contains(screen.getByRole("heading", { level: 1 }))).toBe(true);
+    expect(header.textContent).toMatch(/adapted from Martin Kleppmann/);
+    expect(header.querySelector("[role='switch']")).toBeTruthy();
+  });
 });

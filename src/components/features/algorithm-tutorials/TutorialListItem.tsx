@@ -7,7 +7,7 @@ interface RawTutorial {
   id: string;
   title: string;
   description: string;
-  videoUrl: string;
+  videoUrl?: string;
   difficulty: string;
   duration: number;
   prerequisites: string[];
@@ -54,7 +54,7 @@ export const TutorialListItem = memo(({ tutorial }: { tutorial: RawTutorial }) =
   return (
     <Link key={tutorial.id} to={`/tutorials/${tutorial.id}`} className={listItemClass}>
       <h3 className="font-medium text-lg mb-2 text-[var(--card-text)]">{tutorial.title}</h3>
-      <p className="text-sm mb-4 text-[var(--card-text)]">{tutorial.description}</p>
+      <p className="text-sm mb-4 text-[var(--card-text)] line-clamp-3">{tutorial.description}</p>
       <div className="flex justify-between items-center">
         <span
           className="text-xs px-2 py-1 rounded-full bg-[var(--accent)] text-white"

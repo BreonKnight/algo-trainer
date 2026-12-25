@@ -1,4 +1,8 @@
+import { createContext, useContext } from "react";
+
 import { cn } from "@/lib/utils";
+
+const InsideBackground = createContext(false);
 
 interface BackgroundProps {
   children: React.ReactNode;
@@ -6,6 +10,9 @@ interface BackgroundProps {
 }
 
 export function Background({ children, className }: BackgroundProps) {
+  const nested = useContext(InsideBackground);
+  if (nested) return <div className={className}>{children}</div>;
+
   return (
     <div className={cn("relative min-h-screen", className)}>
       {/* Animated background gradient - subtle */}
@@ -23,7 +30,9 @@ export function Background({ children, className }: BackgroundProps) {
       </div>
 
       {/* Content */}
-      <div className="relative z-10">{children}</div>
+      <div className="relative z-10">
+        <InsideBackground.Provider value={true}>{children}</InsideBackground.Provider>
+      </div>
     </div>
   );
 }
