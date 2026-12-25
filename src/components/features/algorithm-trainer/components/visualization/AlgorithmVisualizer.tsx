@@ -12,7 +12,6 @@ import { useTheme } from "@/components/theme/use-theme";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
-import { cn } from "@/lib/utils";
 
 interface AlgorithmVisualizerProps {
   algorithm: PatternKey;
@@ -23,10 +22,10 @@ interface AlgorithmVisualizerProps {
   onMetricsUpdate?: (metrics: PerformanceMetrics) => void;
 }
 
-interface PerformanceMetrics {
+export interface PerformanceMetrics {
   comparisons: number;
   swaps: number;
-  time: number;
+  steps: number;
 }
 
 interface VisualizationStep {
@@ -68,64 +67,19 @@ function renderStep(
   });
 }
 
-const Bar = memo(
-  ({
-    value,
-    maxValue,
-    isActive,
-    isSorted,
-    isComparing,
-  }: {
-    value: number;
-    maxValue: number;
-    isActive: boolean;
-    isSorted: boolean;
-    isComparing: boolean;
-  }) => {
-    const height = (value / maxValue) * 100;
-    const { theme } = useTheme();
+const BASE_STEP_MS = 400;
+const RACE_SPEED = 4;
 
-    const barClasses = useMemo(
-      () =>
-        cn(
-          "w-full transition-all duration-200 ease-in-out",
-          isSorted && (theme === "nord" ? "bg-nord-14" : "bg-green-500"), // green
-          isComparing && (theme === "nord" ? "bg-nord-13" : "bg-yellow-500"), // yellow
-          isActive && (theme === "nord" ? "bg-nord-10" : "bg-blue-500"), // blue
-          !isActive &&
-            !isSorted &&
-            !isComparing &&
-            (theme === "nord" ? "bg-nord-3" : "bg-slate-300") // default
-        ),
-      [isActive, isSorted, isComparing, theme]
-    );
+const MetricsDisplay = memo(({ metrics }: { metrics: PerformanceMetrics }) => (
+  <div className="flex flex-wrap justify-between gap-x-4 text-sm text-muted-foreground mt-2">
+    <span>Comparisons: {metrics.comparisons}</span>
+    <span>Moves: {metrics.swaps}</span>
+    <span>Steps: {metrics.steps}</span>
+  </div>
+));
 
-    return (
-      <div className="flex flex-col items-center gap-1">
-        <div
-          className={barClasses}
-          style={{
-            height: `${height}%`,
-            minHeight: "4px",
-          }}
-        />
-        <span className={cn("text-xs", theme === "nord" ? "text-nord-4" : "text-slate-600")}>
-          {value}
-        </span>
-      </div>
-    );
-  }
-);
-
-const MetricsDisplay = memo(({ metrics }: { metrics: PerformanceMetrics }) => {
-  return (
-    <div className="flex flex-wrap justify-between gap-x-4 text-sm text-muted-foreground mt-2">
-      <span>Comparisons: {metrics.comparisons}</span>
-      <span>Moves: {metrics.swaps}</span>
-      <span>Time: {metrics.time.toFixed(1)}ms</span>
-    </div>
-  );
-});
+const controlButton =
+  "text-foreground border-border hover:bg-secondary transition-colors duration-200";
 
 export function AlgorithmVisualizer({
   algorithm,
@@ -135,62 +89,62 @@ export function AlgorithmVisualizer({
   onComplete,
   onMetricsUpdate,
 }: AlgorithmVisualizerProps) {
+  const steps = useMemo(() => sortingSteps(algorithm, data), [algorithm, data]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
-  const [steps, setSteps] = useState<VisualizationStep[]>([]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const startTimeRef = useRef<number>(0);
-  const lastUpdateTimeRef = useRef<number>(0);
-  const [metrics, setMetrics] = useState<PerformanceMetrics>({ comparisons: 0, swaps: 0, time: 0 });
-  const [currentState, setCurrentState] = useState<number[]>(data);
-  const [activeIndices, setActiveIndices] = useState<number[]>([]);
-  const [sortedIndices, setSortedIndices] = useState<number[]>([]);
-  const [comparingIndices, setComparingIndices] = useState<number[]>([]);
-  const animationFrameRef = useRef<number>();
+  const reportedRef = useRef(false);
+  const callbacksRef = useRef({ onComplete, onMetricsUpdate });
+  callbacksRef.current = { onComplete, onMetricsUpdate };
   const { theme } = useTheme();
 
-  // Memoize maxValue calculation
-  const maxValue = useMemo(() => Math.max(...currentState), [currentState]);
+  const lastStep = steps.length - 1;
+  const step = steps[Math.min(currentStep, lastStep)];
 
-  // Memoize steps generation
-  const generatedSteps = useMemo(() => sortingSteps(algorithm, data), [algorithm, data]);
-
-  // Update steps when data changes
   useEffect(() => {
-    setSteps(generatedSteps);
     setCurrentStep(0);
     setIsPlaying(false);
-    startTimeRef.current = 0;
-    lastUpdateTimeRef.current = 0;
-  }, [generatedSteps]);
+    reportedRef.current = false;
+  }, [steps]);
 
-  // Batch state updates
   useEffect(() => {
-    if (steps[currentStep]) {
-      const step = steps[currentStep];
-      requestAnimationFrame(() => {
-        setCurrentState(step.array);
-        setActiveIndices(step.highlightedIndices);
-        setSortedIndices(step.sortedIndices || []);
-        setComparingIndices(step.comparingIndices || []);
-        setMetrics(step.metrics);
-      });
+    if (!isRacing) {
+      setIsPlaying(false);
+      return;
     }
-  }, [currentStep, steps]);
+    setCurrentStep(0);
+    setSpeed(RACE_SPEED);
+    reportedRef.current = false;
+    setIsPlaying(true);
+  }, [isRacing]);
 
-  // Optimize canvas rendering
+  useEffect(() => {
+    if (!isPlaying) return;
+    if (currentStep >= lastStep) {
+      setIsPlaying(false);
+      return;
+    }
+    const timer = setTimeout(
+      () => setCurrentStep((prev) => Math.min(prev + 1, lastStep)),
+      BASE_STEP_MS / speed
+    );
+    return () => clearTimeout(timer);
+  }, [isPlaying, currentStep, lastStep, speed]);
+
+  useEffect(() => {
+    callbacksRef.current.onMetricsUpdate?.(step.metrics);
+    if (currentStep === lastStep && isRacing && !reportedRef.current) {
+      reportedRef.current = true;
+      callbacksRef.current.onComplete?.(step.metrics);
+    }
+  }, [step, currentStep, lastStep, isRacing]);
+
   const renderCanvas = useCallback(() => {
-    if (!canvasRef.current || !steps[currentStep]) return;
-
-    const ctx = canvasRef.current.getContext("2d");
-    if (!ctx) return;
-
-    requestAnimationFrame(() => {
-      renderStep(ctx, steps[currentStep], visualizationType);
-    });
-  }, [currentStep, steps, visualizationType]);
+    const ctx = canvasRef.current?.getContext("2d");
+    if (ctx) renderStep(ctx, step, visualizationType);
+  }, [step, visualizationType]);
 
   const renderCanvasRef = useRef(renderCanvas);
 
@@ -212,195 +166,40 @@ export function AlgorithmVisualizer({
     return () => resizeObserver.disconnect();
   }, []);
 
-  // Handle race mode
-  useEffect(() => {
-    if (isRacing) {
-      setIsPlaying(true);
-      setSpeed(4); // Set maximum speed for race mode
-      startTimeRef.current = performance.now();
-      lastUpdateTimeRef.current = startTimeRef.current;
-    } else {
-      setIsPlaying(false);
-    }
-  }, [isRacing]);
-
-  // Animation loop
-  useEffect(() => {
-    if (!isPlaying || currentStep >= steps.length - 1) {
-      if (currentStep === steps.length - 1 && onComplete && steps.length > 0) {
-        const finalMetrics = {
-          ...steps[steps.length - 1].metrics!,
-          time: Number((performance.now() - startTimeRef.current).toFixed(1)),
-        };
-        onComplete(finalMetrics);
-      }
-      return;
-    }
-
-    if (startTimeRef.current === 0) {
-      startTimeRef.current = performance.now();
-      lastUpdateTimeRef.current = startTimeRef.current;
-    }
-
-    const interval = setInterval(() => {
-      setCurrentStep((prev) => {
-        const nextStep = Math.min(prev + 1, steps.length - 1);
-        const currentTime = performance.now();
-        const elapsedTime = Number((currentTime - startTimeRef.current).toFixed(1));
-
-        if (onMetricsUpdate && steps[nextStep]?.metrics) {
-          const currentMetrics = {
-            ...steps[nextStep].metrics!,
-            time: elapsedTime,
-          };
-          onMetricsUpdate(currentMetrics);
-        }
-
-        lastUpdateTimeRef.current = currentTime;
-        return nextStep;
-      });
-    }, 1000 / speed);
-
-    return () => clearInterval(interval);
-  }, [isPlaying, currentStep, steps, speed, onComplete, onMetricsUpdate]);
-
-  const handlePlayPause = useCallback(() => {
-    setIsPlaying((prev) => !prev);
+  const handleReset = useCallback(() => {
+    setIsPlaying(false);
+    setCurrentStep(0);
   }, []);
 
-  const handleReset = useCallback(() => {
-    setCurrentStep(0);
-    setIsPlaying(false);
-    setCurrentState(data);
-    setActiveIndices([]);
-    setSortedIndices([]);
-    setComparingIndices([]);
-    setMetrics({ comparisons: 0, swaps: 0, time: 0 });
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current);
-    }
-  }, [data]);
-
-  const updateVisualization = useCallback(
-    (step: number) => {
-      if (step >= steps.length) {
-        setIsPlaying(false);
-        if (onComplete) {
-          onComplete(metrics);
-        }
-        return;
-      }
-
-      const currentStepData = steps[step];
-      setCurrentState(currentStepData.array);
-      setActiveIndices(currentStepData.highlightedIndices || []);
-      setSortedIndices(currentStepData.sortedIndices || []);
-      setComparingIndices(currentStepData.comparingIndices || []);
-      setMetrics(currentStepData.metrics);
-      if (onMetricsUpdate) {
-        onMetricsUpdate(currentStepData.metrics);
-      }
-
-      setCurrentStep(step);
-    },
-    [steps, metrics, onComplete, onMetricsUpdate]
-  );
-
-  useEffect(() => {
-    if (isRacing) {
-      setIsPlaying(true);
-      startTimeRef.current = performance.now();
-    }
-  }, [isRacing]);
-
-  useEffect(() => {
-    if (isPlaying) {
-      const animate = () => {
-        if (startTimeRef.current) {
-          const elapsed = performance.now() - startTimeRef.current;
-          const step = Math.floor(elapsed / 100); // Adjust speed here
-          if (step < steps.length) {
-            updateVisualization(step);
-          } else {
-            setIsPlaying(false);
-            if (onComplete) {
-              onComplete(metrics);
-            }
-            return;
-          }
-        }
-        animationFrameRef.current = requestAnimationFrame(animate);
-      };
-      animationFrameRef.current = requestAnimationFrame(animate);
-    }
-
-    return () => {
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-    };
-  }, [isPlaying, steps, updateVisualization, metrics, onComplete]);
-
-  const containerClasses = useMemo(
-    () =>
-      cn(
-        "p-4 rounded-lg border",
-        theme === "nord" ? "bg-nord-1 border-nord-4" : "bg-card border-border"
-      ),
-    [theme]
-  );
+  const handlePlayPause = useCallback(() => {
+    if (!isPlaying && currentStep >= lastStep) setCurrentStep(0);
+    setIsPlaying((prev) => !prev);
+  }, [isPlaying, currentStep, lastStep]);
 
   return (
-    <Card className={containerClasses}>
+    <Card className="p-4 rounded-lg border bg-card border-border">
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap justify-between items-center gap-2">
-          <h3
-            className={cn(
-              "text-lg font-semibold transition-colors duration-200",
-              theme === "nord" ? "text-nord-4" : "text-slate-900"
-            )}
+          <h3 className="text-lg font-semibold text-foreground">{algorithm} Visualization</h3>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleReset}
+            disabled={currentStep === 0}
+            className={controlButton}
           >
-            {algorithm} Visualization
-          </h3>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleReset}
-              disabled={currentStep === 0}
-              className={cn(
-                "transition-colors duration-200",
-                theme === "nord"
-                  ? "text-nord-4 hover:bg-nord-1 border-nord-3"
-                  : "text-slate-900 hover:bg-slate-100 border-slate-200"
-              )}
-            >
-              <RotateCcw className="h-4 w-4 mr-1" />
-              Reset
-            </Button>
-          </div>
+            <RotateCcw className="h-4 w-4 mr-1" />
+            Reset
+          </Button>
         </div>
 
         <div className="relative h-[500px]" ref={containerRef}>
           <canvas
             ref={canvasRef}
-            className={cn(
-              "absolute inset-0 block w-full h-full border rounded-lg transition-colors duration-200",
-              theme === "nord" ? "border-nord-3" : "border-slate-200"
-            )}
+            aria-label={`${algorithm} bars: ${step.description}`}
+            role="img"
+            className="absolute inset-0 block w-full h-full border border-border rounded-lg"
           />
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(20px,1fr))] gap-1 h-full">
-            {currentState.map((value, index) => (
-              <Bar
-                key={index}
-                value={value}
-                maxValue={maxValue}
-                isActive={activeIndices.includes(index)}
-                isSorted={sortedIndices.includes(index)}
-                isComparing={comparingIndices.includes(index)}
-              />
-            ))}
-          </div>
         </div>
 
         <div className="flex flex-col gap-4">
@@ -408,69 +207,36 @@ export function AlgorithmVisualizer({
             <Button
               variant="outline"
               size="icon"
-              onClick={handleReset}
-              disabled={currentStep === 0}
-              className={cn(
-                "transition-colors duration-200",
-                theme === "nord"
-                  ? "text-nord-4 hover:bg-nord-1 border-nord-3"
-                  : "text-slate-900 hover:bg-slate-100 border-slate-200"
-              )}
-            >
-              <RotateCcw className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
+              aria-label="Previous step"
               onClick={() => setCurrentStep((prev) => Math.max(0, prev - 1))}
               disabled={currentStep === 0}
-              className={cn(
-                "transition-colors duration-200",
-                theme === "nord"
-                  ? "text-nord-4 hover:bg-nord-1 border-nord-3"
-                  : "text-slate-900 hover:bg-slate-100 border-slate-200"
-              )}
+              className={controlButton}
             >
               <SkipBack className="h-4 w-4" />
             </Button>
             <Button
               variant="outline"
               size="icon"
+              aria-label={isPlaying ? "Pause" : "Play"}
               onClick={handlePlayPause}
-              className={cn(
-                "transition-colors duration-200",
-                theme === "nord"
-                  ? "text-nord-4 hover:bg-nord-1 border-nord-3"
-                  : "text-slate-900 hover:bg-slate-100 border-slate-200"
-              )}
+              className={controlButton}
             >
               {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             </Button>
             <Button
               variant="outline"
               size="icon"
-              onClick={() => setCurrentStep((prev) => Math.min(steps.length - 1, prev + 1))}
-              disabled={currentStep === steps.length - 1}
-              className={cn(
-                "transition-colors duration-200",
-                theme === "nord"
-                  ? "text-nord-4 hover:bg-nord-1 border-nord-3"
-                  : "text-slate-900 hover:bg-slate-100 border-slate-200"
-              )}
+              aria-label="Next step"
+              onClick={() => setCurrentStep((prev) => Math.min(lastStep, prev + 1))}
+              disabled={currentStep === lastStep}
+              className={controlButton}
             >
               <SkipForward className="h-4 w-4" />
             </Button>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span
-              className={cn(
-                "text-sm transition-colors duration-200",
-                theme === "nord" ? "text-nord-4" : "text-slate-900"
-              )}
-            >
-              Speed:
-            </span>
+          <div className="flex items-center gap-2 text-sm text-foreground">
+            <span>Speed:</span>
             <Slider
               value={[speed]}
               min={0.25}
@@ -478,57 +244,33 @@ export function AlgorithmVisualizer({
               step={0.25}
               onValueChange={(value: number[]) => setSpeed(value[0])}
               className="w-32"
+              aria-label="Speed"
             />
-            <span
-              className={cn(
-                "text-sm transition-colors duration-200",
-                theme === "nord" ? "text-nord-4" : "text-slate-900"
-              )}
-            >
-              {speed}x
-            </span>
+            <span>{speed}x</span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span
-              className={cn(
-                "text-sm transition-colors duration-200",
-                theme === "nord" ? "text-nord-4" : "text-slate-900"
-              )}
-            >
-              Step:
-            </span>
+          <div className="flex items-center gap-2 text-sm text-foreground">
+            <span>Step:</span>
             <Slider
               value={[currentStep]}
               min={0}
-              max={Math.max(0, steps.length - 1)}
+              max={Math.max(0, lastStep)}
               step={1}
               onValueChange={(value: number[]) => setCurrentStep(value[0])}
               className="flex-1"
+              aria-label="Step"
             />
-            <span
-              className={cn(
-                "text-sm transition-colors duration-200",
-                theme === "nord" ? "text-nord-4" : "text-slate-900"
-              )}
-            >
+            <span>
               {currentStep + 1} / {steps.length}
             </span>
           </div>
 
-          {steps.length > 0 && (
-            <div
-              className={cn(
-                "text-sm text-center p-2 rounded-md transition-colors duration-200",
-                theme === "nord" ? "bg-nord-1 text-nord-4" : "bg-slate-100 text-slate-900"
-              )}
-            >
-              {steps[currentStep].description}
-            </div>
-          )}
+          <div className="text-sm text-center p-2 rounded-md bg-secondary text-foreground">
+            {step.description}
+          </div>
         </div>
 
-        <MetricsDisplay metrics={metrics} />
+        <MetricsDisplay metrics={step.metrics} />
       </div>
     </Card>
   );
