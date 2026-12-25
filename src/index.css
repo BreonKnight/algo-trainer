@@ -899,3 +899,7 @@ textarea,
 .theme-light button {
   color: var(--text-main) !important;
 }
+
+:where(.bg-clip-text, .animated-gradient-text) {
+  padding-bottom: 0.15em;
+}

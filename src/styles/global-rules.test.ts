@@ -69,4 +69,19 @@ describe("global element rules in index.css", () => {
 
     expect(fixed).toEqual([]);
   });
+
+  it("leaves room under gradient text so descenders are not cut off", () => {
+    const root = postcss.parse(readFileSync(resolve("src/index.css"), "utf8"));
+    const padded = new Set<string>();
+
+    root.walkRules((rule) => {
+      const pad = rule.nodes.find((node) => node.type === "decl" && node.prop === "padding-bottom");
+      if (!pad) return;
+      for (const name of ["bg-clip-text", "animated-gradient-text"]) {
+        if (new RegExp(`\\.${name}\\b`).test(rule.selector)) padded.add(name);
+      }
+    });
+
+    expect([...padded].sort()).toEqual(["animated-gradient-text", "bg-clip-text"]);
+  });
 });
