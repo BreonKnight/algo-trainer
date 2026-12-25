@@ -1,7 +1,6 @@
 import "./pseudocode.css";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-
 import { useTheme } from "@/components/theme/use-theme";
+import { SyntaxHighlighter } from "@/lib/syntax-highlighter";
 
 import {
   prismDracula,

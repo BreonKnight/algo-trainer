@@ -1,5 +1,5 @@
 import { Copy, Check, Type, Maximize2, Minimize2 } from "lucide-react";
-import * as monaco from "monaco-editor";
+import type * as monaco from "monaco-editor";
 import { lazy, Suspense } from "react";
 import { useRef, useEffect, useState, useMemo, useCallback } from "react";
 
@@ -60,6 +60,9 @@ export function CodeEditor({
 }: CodeEditorProps) {
   const monacoRef = useRef<Monaco | null>(null);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
+  const onRunCodeRef = useRef(onRunCode);
+  const [editorReady, setEditorReady] = useState(false);
+  onRunCodeRef.current = onRunCode;
   const { theme } = useTheme();
   const isDesktop = useIsDesktop();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -96,17 +99,18 @@ export function CodeEditor({
 
   // Handle keyboard shortcuts through Monaco's editor configuration
   useEffect(() => {
-    if (!monacoRef.current || !editorRef.current) return;
+    if (!editorReady || !monacoRef.current || !editorRef.current) return;
 
     const editor = editorRef.current;
+    const { KeyMod, KeyCode } = monacoRef.current;
     const runAction = editor.addAction({
       id: "algo-trainer.runCode",
       label: "Run Code",
-      keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter],
+      keybindings: [KeyMod.CtrlCmd | KeyCode.Enter],
       contextMenuGroupId: "navigation",
       contextMenuOrder: 1.5,
       run: function () {
-        onRunCode?.();
+        onRunCodeRef.current?.();
       },
     });
 
@@ -126,7 +130,7 @@ export function CodeEditor({
       // Clean up by removing the action
       runAction.dispose();
     };
-  }, [onRunCode]); // monacoRef and editorRef are mutable, so we don't include them in deps
+  }, [editorReady]);
 
   // Handle error line highlighting
   useEffect(() => {
@@ -141,7 +145,7 @@ export function CodeEditor({
               glyphMarginClassName: "bg-red-500",
               overviewRuler: {
                 color: "rgba(239, 68, 68, 0.5)",
-                position: monaco.editor.OverviewRulerLane.Full,
+                position: monacoRef.current.editor.OverviewRulerLane.Full,
               },
             },
           },
@@ -245,6 +249,7 @@ export function CodeEditor({
       try {
         monacoRef.current = monaco;
         editorRef.current = editor;
+        setEditorReady(true);
 
         // Define themes
         const themes = {

@@ -1,21 +1,24 @@
 import "./App.css";
 import { Suspense, lazy, memo, useMemo } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
 
-import AboutPage from "@/app/AboutPage";
-import DesignSystemPage from "@/app/DesignSystemPage";
+import { NotFoundPage } from "@/app/NotFoundPage";
 import ErrorBoundary from "@/components/common/ErrorBoundary";
 import { ThemeProvider } from "@/components/common/ThemeProvider";
 import { TopBar } from "@/components/features/algorithm-trainer/components/layout/TopBar";
-import Practice from "@/components/features/practice/Practice";
-import PatternManagement from "@/components/layouts/admin/PatternManagement";
 import { Navigation } from "@/components/ui/navigation";
 
 // Lazy load components
+const AboutPage = lazy(() => import("@/app/AboutPage"));
+const DesignSystemPage = lazy(() => import("@/app/DesignSystemPage"));
+const Practice = lazy(() => import("@/components/features/practice/Practice"));
+const PatternManagement = lazy(() => import("@/components/layouts/admin/PatternManagement"));
 const AlgorithmTrainer = lazy(
   () => import("@/components/features/algorithm-trainer/components/core/AlgorithmTrainer")
 );
+const InterviewList = lazy(() => import("@/components/features/interview/InterviewList"));
+const ProblemView = lazy(() => import("@/components/features/interview/ProblemView"));
 const AlgoGuide = lazy(() => import("@/components/features/algorithm-practice/AlgoGuide"));
 const SystemsDesign = lazy(() => import("@/components/features/systemsDesign/SystemsDesign"));
 const CSMath = lazy(() => import("@/components/features/CSMath/CSMath"));
@@ -41,10 +44,43 @@ const TutorialList = lazy(() =>
 //console.log("Imported tutorials data:", tutorialsData);
 //console.log("Categories:", Object.keys(tutorialsData));
 const AppContent = memo(function AppContent() {
+  const { pathname } = useLocation();
+  const isInterview = pathname === "/" || pathname.startsWith("/interview");
   const routeElements = useMemo(
     () => (
       <Routes>
-        <Route path="/" element={<AlgorithmTrainer />} />
+        <Route
+          path="/"
+          element={
+            <Suspense
+              fallback={<div className="flex items-center justify-center h-screen">Loading...</div>}
+            >
+              <InterviewList />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/interview"
+          element={
+            <Suspense
+              fallback={<div className="flex items-center justify-center h-screen">Loading...</div>}
+            >
+              <InterviewList />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/interview/:problemId"
+          element={
+            <Suspense
+              fallback={
+                <div className="flex items-center justify-center h-screen">Loading problem...</div>
+              }
+            >
+              <ProblemView />
+            </Suspense>
+          }
+        />
         <Route
           path="/progress"
           element={
@@ -157,7 +193,20 @@ const AppContent = memo(function AppContent() {
             </Suspense>
           }
         />
-        {import.meta.env.DEV && <Route path="/admin/patterns" element={<PatternManagement />} />}
+        {import.meta.env.DEV && (
+          <Route
+            path="/admin/patterns"
+            element={
+              <Suspense
+                fallback={
+                  <div className="flex items-center justify-center h-screen">Loading...</div>
+                }
+              >
+                <PatternManagement />
+              </Suspense>
+            }
+          />
+        )}
         <Route
           path="/about"
           element={
@@ -182,6 +231,7 @@ const AppContent = memo(function AppContent() {
             </Suspense>
           }
         />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     ),
     []
@@ -191,8 +241,8 @@ const AppContent = memo(function AppContent() {
     <div className="min-h-screen w-full bg-main">
       <Navigation />
       <div className="pt-16">
-        <TopBar />
-        <main className="pt-4">{routeElements}</main>
+        <TopBar compact={isInterview} />
+        <main className={isInterview ? "pt-4 pb-24" : "pt-4"}>{routeElements}</main>
       </div>
       <Toaster position="bottom-left" richColors theme="dark" />
     </div>

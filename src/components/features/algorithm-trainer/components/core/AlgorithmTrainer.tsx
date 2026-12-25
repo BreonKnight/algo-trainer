@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import { PatternControls } from "@/components/features/algorithm-trainer/components/controls/PatternControls";
 import { PanelLayout } from "@/components/features/algorithm-trainer/components/layout/PanelLayout";
@@ -10,6 +10,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 export default function AlgorithmTrainer() {
   const [showAnswer, setShowAnswer] = useState(false);
   const [code, setCode] = useState("");
+  const [runRequest, setRunRequest] = useState(0);
+  const requestRun = useCallback(() => setRunRequest((count) => count + 1), []);
 
   const {
     selectedPattern,
@@ -36,9 +38,10 @@ export default function AlgorithmTrainer() {
                 patternNumber={currentPatternIndex + 1}
                 userCode={code}
                 setUserCode={setCode}
+                onRunCode={requestRun}
               />
               <div className="mt-4">
-                <ReplCard userCode={code} />
+                <ReplCard userCode={code} runRequest={runRequest} />
               </div>
               <PatternControls
                 onPreviousPattern={previousPattern}

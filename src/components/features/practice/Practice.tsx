@@ -1,6 +1,6 @@
 import Editor, { Monaco } from "@monaco-editor/react";
 import { Copy, Check, Type, Maximize2, Minimize2 } from "lucide-react";
-import * as monacoAPI from "monaco-editor";
+import type * as monacoAPI from "monaco-editor";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import { create } from "zustand";
@@ -113,56 +113,6 @@ const Practice = () => {
     editorRef.current = editor;
     monacoInstanceRef.current = mountedMonaco;
     setIsMonacoReady(true);
-
-    // console.log("Debug: mountedMonaco object:", mountedMonaco); // Kept for reference
-    // console.log("Debug: window.monaco object:", (window as any).monaco); // Kept for reference
-
-    // Attempt to set the global error handler via window.monaco
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const globalMonaco = (window as any).monaco;
-      let handlerSet = false;
-
-      if (globalMonaco) {
-        if (
-          globalMonaco.ErrorHandling &&
-          typeof globalMonaco.ErrorHandling.setUnexpectedErrorHandler === "function"
-        ) {
-          globalMonaco.ErrorHandling.setUnexpectedErrorHandler((error: Error) => {
-            if (error && error.name !== "Canceled") {
-              console.error(
-                "Monaco Global Unexpected Error (Practice - via window.monaco.ErrorHandling):",
-                error
-              );
-            }
-          });
-          handlerSet = true;
-          console.log("Unexpected error handler set via window.monaco.ErrorHandling");
-        } else if (typeof globalMonaco.setUnexpectedErrorHandler === "function") {
-          globalMonaco.setUnexpectedErrorHandler((error: Error) => {
-            if (error && error.name !== "Canceled") {
-              console.error(
-                "Monaco Global Unexpected Error (Practice - via window.monaco root):",
-                error
-              );
-            }
-          });
-          handlerSet = true;
-          console.log("Unexpected error handler set via window.monaco root");
-        }
-      }
-
-      if (!handlerSet) {
-        console.error(
-          "Could not set Monaco unexpected error handler via window.monaco: API not found or not a function."
-        );
-      }
-    } catch (e) {
-      console.error(
-        "Error while trying to set Monaco unexpected error handler via window.monaco:",
-        e
-      );
-    }
 
     editor.focus();
     setTimeout(() => {

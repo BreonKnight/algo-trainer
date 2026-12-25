@@ -180,6 +180,7 @@ const createYouTubeEmbedURL = (videoId: string, shouldAutoplay: boolean = false)
 // Add prop type for onPlayStateChange
 interface AudioPlayerProps {
   onPlayStateChange?: (isPlaying: boolean) => void;
+  compact?: boolean;
 }
 
 const getThemeGradient = (theme: string) => {
@@ -208,7 +209,10 @@ const getThemeGradient = (theme: string) => {
 };
 
 // Memoized AudioPlayer component
-export const AudioPlayer = memo(function AudioPlayer({ onPlayStateChange }: AudioPlayerProps) {
+export const AudioPlayer = memo(function AudioPlayer({
+  onPlayStateChange,
+  compact = false,
+}: AudioPlayerProps) {
   const { theme } = useTheme();
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(50);
@@ -355,7 +359,10 @@ export const AudioPlayer = memo(function AudioPlayer({ onPlayStateChange }: Audi
           }}
         />
         <div
-          className="bg-white/90 dark:bg-background rounded-2xl p-4 max-w-xs mx-auto flex flex-col items-center w-full shadow-xl"
+          className={cn(
+            "bg-white/90 dark:bg-background rounded-2xl mx-auto flex items-center w-full shadow-xl",
+            compact ? "flex-row gap-3 px-3 py-2" : "flex-col p-4 max-w-xs"
+          )}
           style={{
             background:
               theme === "snes"
@@ -365,8 +372,12 @@ export const AudioPlayer = memo(function AudioPlayer({ onPlayStateChange }: Audi
                   : "linear-gradient(135deg, var(--background) 60%, rgba(56,189,248,0.08) 100%)",
           }}
         >
-          <div className="text-[10px] text-secondary font-medium mb-0.5">Background Music</div>
-          <div className="flex flex-row gap-4 justify-center mb-1 mt-2">
+          <div className={cn("text-[10px] text-secondary font-medium mb-0.5", compact && "hidden")}>
+            Background Music
+          </div>
+          <div
+            className={cn("flex flex-row justify-center", compact ? "gap-2" : "gap-4 mb-1 mt-2")}
+          >
             <div className="relative flex flex-col items-center">
               <Button
                 onClick={togglePlay}
@@ -389,7 +400,7 @@ export const AudioPlayer = memo(function AudioPlayer({ onPlayStateChange }: Audi
                   )}
                 </span>
               </Button>
-              {isPlaying && (
+              {isPlaying && !compact && (
                 <span className="mt-1 flex items-center gap-1 text-accent2 text-[10px] font-normal bg-[rgba(40,42,54,0.95)] px-1 py-0.5 rounded-full shadow-md pointer-events-none whitespace-nowrap border border-secondary/20">
                   <span className="text-[12px] leading-none text-accent">•</span>
                   Playing
@@ -414,13 +425,13 @@ export const AudioPlayer = memo(function AudioPlayer({ onPlayStateChange }: Audi
               </Button>
             </div>
           </div>
-          <div className="flex flex-row gap-4 justify-center mb-4">
+          <div className={cn("flex flex-row gap-4 justify-center mb-4", compact && "hidden")}>
             <span className="text-xs text-secondary text-center w-12">Play</span>
             <span className="text-xs text-secondary text-center w-12">Skip</span>
           </div>
           {/* Volume and song info below */}
-          <div className="flex flex-col items-center gap-2 w-full">
-            <div className="flex items-center gap-1 w-full justify-center">
+          <div className={cn("flex items-center gap-2", compact ? "flex-row" : "flex-col w-full")}>
+            <div className={cn("flex items-center gap-1 justify-center", !compact && "w-full")}>
               <Volume2 size={12} className="text-accent flex-shrink-0" />
               <Slider.Root
                 className="relative flex items-center select-none touch-none w-[80px] h-4 flex-shrink-0"
@@ -436,7 +447,12 @@ export const AudioPlayer = memo(function AudioPlayer({ onPlayStateChange }: Audi
                 <Slider.Thumb className="block w-3 h-3 bg-accent rounded-full hover:bg-accent2 focus:outline-none shadow-md ring-2 ring-accent/50 transition-all duration-200 hover:scale-110 active:scale-95" />
               </Slider.Root>
             </div>
-            <div className="text-[10px] text-secondary truncate w-full text-center">
+            <div
+              className={cn(
+                "text-[10px] text-secondary truncate text-center",
+                compact ? "w-32 text-left" : "w-full"
+              )}
+            >
               <span
                 tabIndex={0}
                 className="focus:outline-none focus:ring-2 focus:ring-accent2/50 px-1 py-0.5 rounded-md inline-block truncate w-full"

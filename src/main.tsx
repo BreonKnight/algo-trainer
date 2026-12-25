@@ -4,14 +4,12 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
 import App from "@/App";
-import { QueryProvider } from "@/lib/providers/query-provider";
+import { routerBasename } from "@/lib/router-basename";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <QueryProvider>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </QueryProvider>
+    <BrowserRouter basename={routerBasename(import.meta.env.BASE_URL)}>
+      <App />
+    </BrowserRouter>
   </React.StrictMode>
 );

@@ -19,6 +19,7 @@ import {
 import { cn } from "@/lib/utils";
 
 interface PanelLayoutProps {
+  onRunCode: () => void;
   selectedPattern: PatternKey;
   onPatternChange: (pattern: PatternKey) => void;
   userCode: string;
@@ -47,6 +48,7 @@ export function PanelLayout({
   setShowAnswer,
   onNextPattern,
   patternNumber,
+  onRunCode,
 }: PanelLayoutProps) {
   const { theme } = useTheme();
   const {
@@ -195,16 +197,7 @@ export function PanelLayout({
                           <CodeEditor
                             userCode={userCode}
                             setUserCode={setUserCode}
-                            onRunCode={() => {
-                              // Run code in REPL
-                              const replCard = document.querySelector(".repl-card");
-                              if (replCard) {
-                                const runButton = replCard.querySelector("button[onClick]");
-                                if (runButton) {
-                                  (runButton as HTMLButtonElement).click();
-                                }
-                              }
-                            }}
+                            onRunCode={onRunCode}
                             onShowAnswer={() => setShowAnswer(!showAnswer)}
                           />
                         </div>

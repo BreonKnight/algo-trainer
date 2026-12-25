@@ -1,10 +1,11 @@
 import Editor, { Monaco } from "@monaco-editor/react";
 import { Code, TestTube, Sword, Book, Copy, Check } from "lucide-react";
-import * as monaco from "monaco-editor";
+import type * as monaco from "monaco-editor";
 import { useState, useRef, useEffect, useMemo } from "react";
 
 import { monsterHunterPatterns } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterPatterns";
 import { monsterHunterTestData } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterTestData";
+import { useMonsterHunterMode } from "@/components/features/algorithm-trainer/hooks/useMonsterHunterMode";
 import { patterns as algorithmPatterns } from "@/components/features/algorithm-trainer/patterns/index";
 import { PatternKey, AlgorithmPattern } from "@/components/features/algorithm-trainer/types/types";
 import { useTheme } from "@/components/theme/use-theme";
@@ -50,7 +51,7 @@ function useIsDesktop() {
 
 export function AnswerCard({ currentPattern, showAnswer, setShowAnswer }: AnswerCardProps) {
   const [showTestData, setShowTestData] = useState(false);
-  const [showMonsterHunter, setShowMonsterHunter] = useState(false);
+  const { enabled: showMonsterHunter, toggle: toggleMonsterHunter } = useMonsterHunterMode();
   const [copied, setCopied] = useState(false);
   const { theme } = useTheme();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -203,7 +204,7 @@ export function AnswerCard({ currentPattern, showAnswer, setShowAnswer }: Answer
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => setShowMonsterHunter((prev) => !prev)}
+                        onClick={toggleMonsterHunter}
                         className={cn(
                           "h-8 px-2.5 text-accent hover:text-accent hover:bg-secondary/20 text-xs transition-all",
                           showMonsterHunter && "bg-secondary/20"

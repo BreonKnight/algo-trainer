@@ -1,4 +1,3 @@
-import { monsterHunterExplanations } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterExplanations";
 import { arrayPatterns } from "@/components/features/algorithm-trainer/patterns/array/index";
 import { backtrackingPatterns } from "@/components/features/algorithm-trainer/patterns/backtracking/index";
 import { dataStructurePatterns } from "@/components/features/algorithm-trainer/patterns/data-structures/index";
@@ -116,14 +115,3 @@ export const patterns = createPatternRecord({
 export const algorithmPatterns = patterns;
 
 export * from "@/components/features/algorithm-trainer/patterns/data-structures/union-find";
-
-// DEBUG: List patterns missing Monster Hunter guides
-
-export function logPatternsMissingMonsterHunterGuides() {
-  const allPatternKeys = Object.keys(patterns);
-  const missingPatterns = allPatternKeys.filter(
-    (key) => !monsterHunterExplanations[key as keyof typeof monsterHunterExplanations]
-  );
-  console.log("Patterns missing Monster Hunter guides:", missingPatterns);
-  return missingPatterns;
-}

@@ -654,15 +654,6 @@ textarea,
   --media-gradient: conic-gradient(at top left, #ffe066 0%, #b85c6e 33%, #6ec6f7 66%, #ffe066 100%);
 }
 
-/* Add these utility classes for background and text colors */
-.bg-background {
-  background-color: var(--bg-background);
-}
-
-.bg-background\/95 {
-  background-color: color-mix(in srgb, var(--bg-background) 95%, transparent);
-}
-
 .text-main {
   color: var(--text-main);
 }

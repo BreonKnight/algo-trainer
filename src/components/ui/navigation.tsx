@@ -10,6 +10,7 @@ import {
   Code,
   ListChecks,
   LucideIcon,
+  Timer,
 } from "lucide-react";
 import { memo, useState, useMemo, useCallback, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -20,6 +21,21 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 // Add custom styles for the gradient animation
+const routeModules: Record<string, () => Promise<unknown>> = {
+  "/interview": () => import("@/components/features/interview/InterviewList"),
+  "/algorithm-trainer": () =>
+    import("@/components/features/algorithm-trainer/components/core/AlgorithmTrainer"),
+  "/algo-guide": () => import("@/components/features/algorithm-practice/AlgoGuide"),
+  "/cs-math": () => import("@/components/features/CSMath/CSMath"),
+  "/tutorials": () => import("@/components/features/algorithm-tutorials/AlgorithmTutorials"),
+  "/practice": () => import("@/components/features/practice/Practice"),
+  "/python-techniques": () =>
+    import("@/components/features/algorithm-trainer/components/core/PythonTechniques"),
+  "/progress": () => import("@/components/features/progress/ProgressView"),
+  "/systems-design": () => import("@/components/features/systemsDesign/SystemsDesign"),
+  "/about": () => import("@/app/AboutPage"),
+};
+
 const styles = `
 @keyframes gradient-x {
   0% {
@@ -147,26 +163,10 @@ export function Navigation() {
     };
   }, [isMobileMenuOpen]);
 
-  // Preload route
-  const preloadRoute = useCallback((path: string) => {
-    // Map route paths to their actual component paths
-    const pathMap: Record<string, string> = {
-      "/algorithm-trainer": "../algorithm-trainer/AlgorithmTrainer",
-      "/algo-guide": "../algo-guide/AlgoGuide",
-      "/cs-math": "../cs-math/CSMath",
-      "/tutorials": "../tutorials/Tutorials",
-      "/practice": "../practice/Practice",
-      "/python-techniques": "../python-techniques/PythonTechniques",
-      "/progress": "../progress/Progress",
-      "/systems-design": "../systems-design/SystemsDesign",
-      "/": "../about/AboutPage",
-    };
-
-    const componentPath = pathMap[path];
-    if (!componentPath) return Promise.resolve();
-
-    return import(/* @vite-ignore */ componentPath);
-  }, []);
+  const preloadRoute = useCallback(
+    (path: string) => routeModules[path]?.() ?? Promise.resolve(),
+    []
+  );
 
   // Handle navigation with loading state
   const handleNavClick = useCallback(
@@ -201,6 +201,14 @@ export function Navigation() {
       {
         label: "Learn",
         items: [
+          {
+            path: "/interview",
+            label: "Interview Practice",
+            icon: Timer,
+            onClick: (e: React.MouseEvent) => handleNavClick("/interview", e),
+            onMouseEnter: () => preloadRoute("/interview"),
+            isLoading: loadingStates["/interview"],
+          },
           {
             path: "/algorithm-trainer",
             label: "Algorithm Trainer",
@@ -382,7 +390,7 @@ export function Navigation() {
   return (
     <>
       <style>{styles}</style>
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-background/60 backdrop-blur-sm border-b border-border/50">
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-md border-b border-border/50">
         <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6">
           <div className="flex items-center justify-between h-14">
             {/* Logo */}

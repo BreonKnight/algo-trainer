@@ -1,23 +1,42 @@
 import { motion } from "framer-motion";
 import { BarChart3, TrendingUp, Activity, Target, ChevronRight } from "lucide-react";
-import { useState, useCallback, memo } from "react";
+import { useEffect, useMemo, useState, memo } from "react";
+import { Link } from "react-router-dom";
 
+import { formatClock } from "@/components/features/interview/format";
+import { loadAttempts } from "@/components/features/interview/history/attempts";
+import { problems } from "@/components/features/interview/problems";
+import { progressStats } from "@/components/features/progress/stats";
 import { useTheme } from "@/components/theme/use-theme";
 import { AnimatedHeader } from "@/components/ui/AnimatedHeader";
 import { Background } from "@/components/ui/background";
 import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Slider } from "@/components/ui/slider";
 import { ThemedCard } from "@/components/ui/themed-card";
+import GamificationService from "@/lib/gamification";
 import { cn } from "@/lib/utils";
 
-const ProgressView = memo(function ProgressView() {
-  const [progressValue, setProgressValue] = useState(50);
-  const { theme } = useTheme();
+const statCard = (theme: string) =>
+  cn(theme !== "snes" ? "hover:scale-105 border-accent/10 hover:border-accent/20" : "");
 
-  const handleProgressChange = useCallback((value: number[]) => {
-    setProgressValue(value[0]);
+const ProgressView = memo(function ProgressView() {
+  const { theme } = useTheme();
+  const [userProgress, setUserProgress] = useState(() =>
+    GamificationService.getInstance().getUserProgress()
+  );
+  const stats = useMemo(
+    () => progressStats(userProgress, loadAttempts(), problems),
+    [userProgress]
+  );
+
+  useEffect(() => {
+    const service = GamificationService.getInstance();
+    service.addListener(setUserProgress);
+    return () => service.removeListener(setUserProgress);
   }, []);
+
+  const solvedPercent = Math.round((stats.solved / stats.total) * 100);
+  const triedPercent = Math.round((stats.tried / stats.total) * 100);
 
   return (
     <Background>
@@ -34,8 +53,8 @@ const ProgressView = memo(function ProgressView() {
               />
             </div>
             <div className="flex items-center gap-2">
-              <Activity className="h-6 w-6 text-accent animate-pulse" />
-              <span className="text-sm font-medium text-accent">Level {progressValue}</span>
+              <Activity className="h-6 w-6 text-accent" />
+              <span className="text-sm font-medium text-accent">Level {stats.level}</span>
             </div>
           </div>
 
@@ -45,76 +64,60 @@ const ProgressView = memo(function ProgressView() {
             animate={{ opacity: 1, y: 0 }}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
           >
-            <ThemedCard
-              className={cn(
-                theme !== "snes" ? "hover:scale-105 border-accent/10 hover:border-accent/20" : ""
-              )}
-            >
+            <ThemedCard className={statCard(theme)}>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   Current Level
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{progressValue}</div>
-                <Progress value={progressValue} className="mt-2" />
+                <div className="text-2xl font-bold">{stats.level}</div>
+                <Progress value={stats.levelPercent} className="mt-2" />
                 <div className="text-xs text-muted-foreground mt-1">
-                  {100 - progressValue}% to next level
+                  {stats.xpToNextLevel} XP to next level
                 </div>
               </CardContent>
             </ThemedCard>
 
-            <ThemedCard
-              className={cn(
-                theme !== "snes" ? "hover:scale-105 border-accent/10 hover:border-accent/20" : ""
-              )}
-            >
+            <ThemedCard className={statCard(theme)}>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   Day Streak
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">7</div>
-                <div className="text-sm text-muted-foreground mt-1">Keep it up!</div>
-                <div className="text-xs text-accent mt-1">🔥 7 days strong</div>
+                <div className="text-2xl font-bold">{stats.streak}</div>
+                <div className="text-sm text-muted-foreground mt-1">
+                  {stats.streak === 1 ? "day in a row" : "days in a row"}
+                </div>
               </CardContent>
             </ThemedCard>
 
-            <ThemedCard
-              className={cn(
-                theme !== "snes" ? "hover:scale-105 border-accent/10 hover:border-accent/20" : ""
-              )}
-            >
+            <ThemedCard className={statCard(theme)}>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">Points</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">1,250</div>
+                <div className="text-2xl font-bold">{stats.points.toLocaleString()}</div>
                 <div className="text-sm text-muted-foreground mt-1">Total earned</div>
-                <div className="text-xs text-accent mt-1">⭐ 1,250 points collected</div>
               </CardContent>
             </ThemedCard>
 
-            <ThemedCard
-              className={cn(
-                theme !== "snes" ? "hover:scale-105 border-accent/10 hover:border-accent/20" : ""
-              )}
-            >
+            <ThemedCard className={statCard(theme)}>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Algorithms Mastered
+                  Interview Problems Solved
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">12</div>
-                <div className="text-sm text-muted-foreground mt-1">Out of 24</div>
-                <div className="text-xs text-accent mt-1">🏆 50% complete</div>
+                <div className="text-2xl font-bold">{stats.solved}</div>
+                <div className="text-sm text-muted-foreground mt-1">Out of {stats.total}</div>
+                <div className="text-xs text-accent mt-1">{solvedPercent}% complete</div>
               </CardContent>
             </ThemedCard>
           </motion.div>
 
-          {/* Interactive Progress Section */}
+          {/* Interview Practice Section */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -124,32 +127,34 @@ const ProgressView = memo(function ProgressView() {
               <CardHeader>
                 <div className="flex items-center gap-2">
                   <BarChart3 className="h-5 w-5 text-accent" />
-                  <CardTitle>Progress Overview</CardTitle>
+                  <CardTitle>Interview Practice</CardTitle>
                 </div>
-                <CardDescription>Track your learning progress and achievements</CardDescription>
+                <CardDescription>How far you are through the timed problems</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium">Current Progress</span>
-                    <span className="text-sm text-muted-foreground">{progressValue}%</span>
+                    <span className="text-sm font-medium">Solved</span>
+                    <span className="text-sm text-muted-foreground">
+                      {stats.solved} of {stats.total}
+                    </span>
                   </div>
-                  <Progress value={progressValue} className="h-2" />
+                  <Progress value={solvedPercent} className="h-2" />
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium">Adjust Progress</span>
-                    <span className="text-sm text-muted-foreground">{progressValue}%</span>
+                    <span className="text-sm font-medium">Tried</span>
+                    <span className="text-sm text-muted-foreground">
+                      {stats.tried} of {stats.total}
+                    </span>
                   </div>
-                  <Slider
-                    value={[progressValue]}
-                    onValueChange={handleProgressChange}
-                    min={0}
-                    max={100}
-                    step={1}
-                    className="w-full"
-                  />
+                  <Progress value={triedPercent} className="h-2" />
                 </div>
+                <Link to="/interview" className="inline-block text-sm text-accent underline">
+                  {stats.needsReview === 1
+                    ? "1 problem needs review"
+                    : `${stats.needsReview} problems need review`}
+                </Link>
               </CardContent>
             </ThemedCard>
 
@@ -157,28 +162,36 @@ const ProgressView = memo(function ProgressView() {
               <CardHeader>
                 <div className="flex items-center gap-2">
                   <TrendingUp className="h-5 w-5 text-accent" />
-                  <CardTitle>Recent Achievements</CardTitle>
+                  <CardTitle>Recent Attempts</CardTitle>
                 </div>
-                <CardDescription>Your latest milestones and accomplishments</CardDescription>
+                <CardDescription>Your latest interview practice submits</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {[
-                    { title: "QuickSort Mastered", progress: 100 },
-                    { title: "Binary Search Practice", progress: 75 },
-                    { title: "Graph Traversals", progress: 50 },
-                  ].map((achievement, index) => (
-                    <div key={index} className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium">{achievement.title}</span>
-                        <span className="text-sm text-muted-foreground">
-                          {achievement.progress}%
+                {stats.recent.length ? (
+                  <ul className="space-y-3">
+                    {stats.recent.map((attempt) => (
+                      <li
+                        key={attempt.finishedAt}
+                        className="flex items-center justify-between text-sm"
+                      >
+                        <span className="font-medium">{attempt.title}</span>
+                        <span
+                          className={attempt.passed ? "text-green-500" : "text-muted-foreground"}
+                        >
+                          {attempt.passed ? "Solved" : "Not yet"} in {formatClock(attempt.seconds)}
                         </span>
-                      </div>
-                      <Progress value={achievement.progress} className="h-1" />
-                    </div>
-                  ))}
-                </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Submit a problem in{" "}
+                    <Link to="/interview" className="text-accent underline">
+                      Interview Practice
+                    </Link>{" "}
+                    to see it here.
+                  </p>
+                )}
               </CardContent>
             </ThemedCard>
           </motion.div>

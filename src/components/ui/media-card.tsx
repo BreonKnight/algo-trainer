@@ -11,6 +11,7 @@ export function MediaCard({
 }) {
   return (
     <div
+      data-testid="media-card"
       className={cn("bg-background rounded-2xl shadow-xl border-2 border-accent/30 p-6", className)}
     >
       {children}

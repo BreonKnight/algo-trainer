@@ -1,5 +1,4 @@
 import { Switch } from "@headlessui/react";
-import { useVirtualizer } from "@tanstack/react-virtual";
 import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen, Clock, GraduationCap, ChevronRight, X } from "lucide-react";
 import { PawPrint } from "lucide-react";
@@ -65,44 +64,6 @@ const SystemsDesign: React.FC<SystemsDesignProps> = ({
   const handleClose = useCallback(() => {
     setShowDetailedView(false);
   }, []);
-
-  // Create a parent ref for virtualization
-  const parentRef = React.useRef<HTMLDivElement>(null);
-
-  // Set up virtualizer with optimized settings
-  const rowVirtualizer = useVirtualizer({
-    count: currentChapters.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: () => 200, // Estimated height of each chapter card
-    overscan: 3, // Reduced overscan for better performance
-    initialOffset: 0,
-    scrollPaddingStart: 0,
-    scrollPaddingEnd: 0,
-    scrollToFn: (offset, canSmooth) => {
-      if (parentRef.current) {
-        parentRef.current.scrollTo({
-          top: offset,
-          behavior: canSmooth ? "smooth" : "auto",
-        });
-      }
-    },
-  });
-
-  // Add passive scroll listener
-  React.useEffect(() => {
-    const scrollElement = parentRef.current;
-    if (!scrollElement) return;
-
-    const handleScroll = () => {
-      // Let the virtualizer handle the scroll
-      rowVirtualizer.measure();
-    };
-
-    scrollElement.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      scrollElement.removeEventListener("scroll", handleScroll);
-    };
-  }, [rowVirtualizer]);
 
   // Add scroll lock effect
   React.useEffect(() => {
@@ -307,38 +268,10 @@ const SystemsDesign: React.FC<SystemsDesignProps> = ({
             transition={{ duration: 0.5 }}
             className="max-w-7xl mx-auto"
           >
-            <div
-              ref={parentRef}
-              className="h-[calc(100vh-200px)] overflow-auto"
-              style={{
-                WebkitOverflowScrolling: "touch",
-                scrollBehavior: "smooth",
-              }}
-            >
-              <div
-                style={{
-                  height: `${rowVirtualizer.getTotalSize()}px`,
-                  width: "100%",
-                  position: "relative",
-                  willChange: "transform",
-                }}
-              >
-                {rowVirtualizer.getVirtualItems().map((virtualRow) => (
-                  <div
-                    key={virtualRow.index}
-                    style={{
-                      position: "absolute",
-                      top: 0,
-                      left: 0,
-                      width: "100%",
-                      transform: `translateY(${virtualRow.start}px)`,
-                      willChange: "transform",
-                    }}
-                  >
-                    {renderChapterCard(currentChapters[virtualRow.index])}
-                  </div>
-                ))}
-              </div>
+            <div className="space-y-4">
+              {currentChapters.map((chapter) => (
+                <div key={chapter.id}>{renderChapterCard(chapter)}</div>
+              ))}
             </div>
           </motion.div>
 
