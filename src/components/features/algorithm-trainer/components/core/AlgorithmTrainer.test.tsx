@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "@/components/common/ThemeProvider";
 import AlgorithmTrainer from "@/components/features/algorithm-trainer/components/core/AlgorithmTrainer";
 import { useMonsterHunterStore } from "@/components/features/algorithm-trainer/hooks/useMonsterHunterMode";
+import { patterns } from "@/components/features/algorithm-trainer/patterns";
 
 vi.mock("@monaco-editor/react", () => ({
   default: ({ value, onChange }: { value?: string; onChange?: (v: string) => void }) => (
@@ -110,5 +111,11 @@ describe("AlgorithmTrainer", () => {
   it("shows no practice list for a pattern without problems", () => {
     renderPage("/algorithm-trainer?pattern=Bubble%20Sort");
     expect(screen.queryByRole("navigation", { name: "Practice problems" })).toBeNull();
+  });
+
+  it("explains the pattern in plain words above the pseudocode", () => {
+    renderPage("/algorithm-trainer?pattern=Sliding%20Window");
+    const study = screen.getByRole("region", { name: "Study" });
+    expect(within(study).getByText(patterns["Sliding Window"]!.description)).toBeTruthy();
   });
 });

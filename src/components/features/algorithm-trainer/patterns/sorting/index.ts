@@ -7,6 +7,7 @@ import { mergeSortPattern } from "@/components/features/algorithm-trainer/patter
 import { quickSortPattern } from "@/components/features/algorithm-trainer/patterns/sorting/quick-sort";
 import { radixSortPattern } from "@/components/features/algorithm-trainer/patterns/sorting/radix-sort";
 import { selectionSortPattern } from "@/components/features/algorithm-trainer/patterns/sorting/selection-sort";
+import { shellSortPattern } from "@/components/features/algorithm-trainer/patterns/sorting/shell-sort";
 import { stackSortPattern } from "@/components/features/algorithm-trainer/patterns/sorting/stack-sort";
 import { BasePattern, PatternCategory, PatternKey } from "@/lib/patterns/types";
 
@@ -19,6 +20,11 @@ export const sortingPatterns: Partial<Record<PatternKey, BasePattern>> = {
   },
   "Merge Sort": {
     ...mergeSortPattern,
+    category: "Sorting" as PatternCategory,
+    difficulty: "Medium",
+  },
+  "Shell Sort": {
+    ...shellSortPattern,
     category: "Sorting" as PatternCategory,
     difficulty: "Medium",
   },

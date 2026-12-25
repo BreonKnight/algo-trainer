@@ -91,6 +91,15 @@ const insertion = (r: Recorder) => {
   }
 };
 
+const shell = (r: Recorder) => {
+  for (let gap = Math.floor(r.arr.length / 2); gap > 0; gap = Math.floor(gap / 2)) {
+    for (let i = gap; i < r.arr.length; i++) {
+      for (let j = i; j >= gap && r.compare(j - gap, j) > 0; j -= gap) r.swap(j - gap, j);
+    }
+    r.snapshot(`Finished passes with a gap of ${gap}`);
+  }
+};
+
 const stack = (r: Recorder) => {
   for (let i = 1; i < r.arr.length; i++) {
     let top = i - 1;
@@ -234,6 +243,7 @@ export const sortingStepGenerators: Record<string, (r: Recorder) => void> = {
   "Merge Sort": merge,
   "Bubble Sort": bubble,
   "Insertion Sort": insertion,
+  "Shell Sort": shell,
   "Selection Sort": selection,
   "Heap Sort": heap,
   "Stack Sort": stack,

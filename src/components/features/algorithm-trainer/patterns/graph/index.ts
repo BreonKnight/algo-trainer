@@ -48,6 +48,7 @@ export const graphPatterns: Partial<Record<PatternKey, BasePattern>> = {
   },
   Bridges: { ...bridgesPattern, category: "Graph" as PatternCategory, difficulty: "Medium" },
   "DFS Graph": { ...graphDfsPattern, category: "Graph" as PatternCategory, difficulty: "Easy" },
+  DFS: { ...graphDfsPattern, category: "Graph" as PatternCategory, difficulty: "Easy" },
   "DFS (Binary Tree)": {
     ...dfsBinaryTreePattern,
     category: "Graph" as PatternCategory,
