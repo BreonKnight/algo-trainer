@@ -185,7 +185,7 @@ const AboutPage = () => {
       {/* Section Navigation */}
       <div
         className={cn(
-          "w-full flex justify-center gap-2 md:gap-6 py-4 px-2 md:px-0 mb-8",
+          "w-full flex flex-wrap justify-center gap-2 md:gap-6 py-4 px-2 md:px-0 mb-8",
           theme === "nord" ? "bg-[#2E3440]" : ""
         )}
       >
@@ -209,16 +209,7 @@ const AboutPage = () => {
       </div>
       <div
         className={cn("container mx-auto px-4 py-12 pb-24", theme === "snes" && "relative")}
-        style={
-          theme === "snes"
-            ? {
-                backgroundImage: "url('/snes-pixel-bg.png')",
-                backgroundSize: "cover",
-                backgroundRepeat: "repeat",
-                zIndex: 0,
-              }
-            : {}
-        }
+        style={theme === "snes" ? { zIndex: 0 } : {}}
       >
         {/* Hero Section */}
         <div
@@ -229,7 +220,7 @@ const AboutPage = () => {
               ? "bg-[#3B4252] border border-[#4C566A] text-[#ECEFF4]"
               : theme === "snes"
                 ? "bg-[#fffbe6] border-2 border-[#3498db] text-[#1a237e]"
-                : "bg-main/60 border-accent/40"
+                : "bg-background/60 border-accent/40"
           )}
         >
           {theme === "snes" && (
@@ -263,7 +254,7 @@ const AboutPage = () => {
               ? "bg-[#3B4252] border border-[#4C566A] text-[#ECEFF4]"
               : theme === "snes"
                 ? "bg-[#fffbe6] border-2 border-[#3498db] text-[#1a237e]"
-                : "bg-main/60 border-accent/40"
+                : "bg-background/60 border-accent/40"
           )}
         >
           <h2
@@ -311,7 +302,7 @@ const AboutPage = () => {
                     ? "border border-[#4C566A] text-[#ECEFF4] hover:bg-[#434C5E]"
                     : theme === "snes"
                       ? "bg-[#fffbe6] border-2 border-[#3498db] text-[#1a237e] hover:border-[#3498db] snes-glow"
-                      : "bg-main/60 border-accent/40"
+                      : "bg-background/60 border-accent/40"
                 )}
               >
                 <span
@@ -353,7 +344,7 @@ const AboutPage = () => {
                 ? "bg-gray-800/50 border-blue-400/30"
                 : theme === "nord"
                   ? "bg-[#3B4252] border-[#4C566A] text-[#ECEFF4] backdrop-blur-xl"
-                  : "bg-main/60 border-accent/40"
+                  : "bg-background/60 border-accent/40"
           )}
         >
           <h2
@@ -489,7 +480,7 @@ const AboutPage = () => {
               ? "bg-[#3B4252] border border-[#4C566A] text-[#ECEFF4]"
               : theme === "snes"
                 ? "bg-[#fffbe6] border-2 border-[#3498db] text-[#1a237e]"
-                : "bg-main/60 border-accent/40"
+                : "bg-background/60 border-accent/40"
           )}
         >
           <h2
@@ -512,7 +503,7 @@ const AboutPage = () => {
                     ? "border border-[#4C566A] text-[#ECEFF4] hover:bg-[#434C5E]"
                     : theme === "snes"
                       ? "bg-[#fffbe6] border-2 border-[#3498db] text-[#1a237e] hover:border-[#3498db] snes-glow"
-                      : "bg-main/60 border-accent/40"
+                      : "bg-background/60 border-accent/40"
                 )}
               >
                 <div className={cn("mb-4 text-primary", theme === "nord" ? "text-white" : "")}>
@@ -542,7 +533,7 @@ const AboutPage = () => {
               ? "bg-[#3B4252] border border-[#4C566A] text-[#ECEFF4]"
               : theme === "snes"
                 ? "bg-[#fffbe6] border-2 border-[#3498db] text-[#1a237e]"
-                : "bg-main/60 border-accent/40"
+                : "bg-background/60 border-accent/40"
           )}
         >
           <h2
@@ -565,7 +556,7 @@ const AboutPage = () => {
                     ? "border border-[#4C566A] text-[#ECEFF4] hover:bg-[#434C5E]"
                     : theme === "snes"
                       ? "bg-[#fffbe6] border-2 border-[#3498db] text-[#1a237e] hover:border-[#3498db] snes-glow"
-                      : "bg-main/60 border-accent/40"
+                      : "bg-background/60 border-accent/40"
                 )}
               >
                 <div className={cn("mb-4", getCardTextStyle(theme))}>{section.icon}</div>
@@ -596,7 +587,7 @@ const AboutPage = () => {
                 ? "bg-white/10 border-blue-400/30"
                 : theme === "nord"
                   ? "bg-[#3B4252] border border-[#4C566A] text-[#ECEFF4] backdrop-blur-xl"
-                  : "bg-main/60 border-accent/40"
+                  : "bg-background/60 border-accent/40"
           )}
         >
           {/* GameCube controller accent for Nord */}
