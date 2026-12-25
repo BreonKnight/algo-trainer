@@ -42,21 +42,14 @@ const ProgressView = memo(function ProgressView() {
     <Background>
       <div className="container mx-auto p-4">
         <div className="max-w-6xl mx-auto space-y-8">
-          {/* Header Section */}
-          <div className="flex items-center justify-between">
-            <div className="space-y-2 flex-1">
-              <AnimatedHeader
-                title="Progress Dashboard"
-                subtitle="Track your learning journey and achievements"
-                titleClassName="bg-gradient-to-r from-accent to-accent2 mb-0 md:mb-0"
-                subtitleClassName="text-base md:text-lg font-semibold text-accent tracking-wide drop-shadow-sm mt-1"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <Activity className="h-6 w-6 text-accent" />
-              <span className="text-sm font-medium text-accent">Level {stats.level}</span>
-            </div>
-          </div>
+          <header>
+            <AnimatedHeader
+              title="Progress Dashboard"
+              subtitle="Track your learning journey and achievements"
+              titleClassName="bg-gradient-to-r from-accent to-accent2 mb-2 md:mb-2"
+              subtitleClassName="text-base md:text-lg font-semibold text-accent tracking-wide"
+            />
+          </header>
 
           {/* Progress Cards */}
           <motion.div

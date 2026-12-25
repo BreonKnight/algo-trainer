@@ -85,3 +85,20 @@ describe("global element rules in index.css", () => {
     expect([...padded].sort()).toEqual(["animated-gradient-text", "bg-clip-text"]);
   });
 });
+
+describe("App.css", () => {
+  it("no longer carries the Vite starter rules that centered every paragraph", () => {
+    const root = postcss.parse(readFileSync(resolve("src/App.css"), "utf8"));
+    const selectors: string[] = [];
+    const textAlign: string[] = [];
+    root.walkRules((rule) => {
+      selectors.push(rule.selector);
+      rule.walkDecls("text-align", (decl) => {
+        textAlign.push(`${rule.selector} ${decl.value}`);
+      });
+    });
+
+    expect(textAlign).toEqual([]);
+    expect(selectors.filter((s) => /\.(logo|card|read-the-docs)\b/.test(s))).toEqual([]);
+  });
+});

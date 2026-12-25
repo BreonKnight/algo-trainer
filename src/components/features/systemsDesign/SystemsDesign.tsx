@@ -183,34 +183,33 @@ const SystemsDesign: React.FC<SystemsDesignProps> = ({
   return (
     <Background className="min-h-screen">
       <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8">
-        <div className="text-center mb-16 md:mb-24">
+        <header className="mb-10 text-center">
           <AnimatedHeader
             title="Designing Data-Intensive Applications"
             subtitle="A comprehensive guide to building reliable, scalable, and maintainable systems"
           />
-        </div>
-
-        <div className="max-w-5xl mx-auto space-y-16 md:space-y-24">
-          <div className="text-xs text-muted-foreground italic mb-4">
-            Portions of this content are adapted from Martin Kleppmann's "Designing Data-Intensive
-            Applications" and other sources. See footnotes for details.
-          </div>
+          <p className="mx-auto mt-4 max-w-2xl text-xs text-muted-foreground">
+            Portions of this content are adapted from Martin Kleppmann&apos;s &ldquo;Designing
+            Data-Intensive Applications&rdquo; and other sources. See footnotes for details.
+          </p>
           {monsterHunterMode && (
-            <div className="text-xs text-muted-foreground italic mb-4">
-              This project is an unofficial fan work inspired by Capcom's Monster Hunter series. All
-              Monster Hunter names, terms, and concepts are the property of Capcom. This project is
-              not affiliated with or endorsed by Capcom, and no original Monster Hunter assets are
-              used.
-            </div>
+            <p className="mx-auto mt-2 max-w-2xl text-xs text-muted-foreground">
+              This project is an unofficial fan work inspired by Capcom&apos;s Monster Hunter
+              series. All Monster Hunter names, terms, and concepts are the property of Capcom. This
+              project is not affiliated with or endorsed by Capcom, and no original Monster Hunter
+              assets are used.
+            </p>
           )}
-          <div className="flex justify-end max-w-7xl mx-auto mb-8">
+          <div className="mt-6 flex justify-center">
             <MonsterHunterToggle />
           </div>
+        </header>
+
+        <div className="max-w-5xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="max-w-7xl mx-auto"
           >
             <div className="space-y-4">
               {currentChapters.map((chapter) => (
