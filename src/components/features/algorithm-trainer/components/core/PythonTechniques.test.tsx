@@ -60,8 +60,8 @@ describe("PythonTechniques", () => {
     expect((screen.getByRole("button", { name: /Previous/ }) as HTMLButtonElement).disabled).toBe(
       true
     );
-    fireEvent.click(screen.getByRole("button", { name: /Next: Enumerate and Range/ }));
-    expect(topicTitle()).toBe("Enumerate and Range");
+    fireEvent.click(screen.getByRole("button", { name: /Next: Enumerate, Range and Zip/ }));
+    expect(topicTitle()).toBe("Enumerate, Range and Zip");
     fireEvent.click(screen.getByRole("button", { name: /Previous: Control Flow/ }));
     expect(topicTitle()).toBe("Control Flow and Error Handling");
   });
@@ -69,10 +69,10 @@ describe("PythonTechniques", () => {
   it("shows one numbered part of a long topic at a time", () => {
     renderAt();
     const parts = screen.getByRole("tablist", { name: "Parts" });
-    expect(within(parts).getAllByRole("tab")).toHaveLength(8);
-    expect(screen.queryByText(/^# 8\. Context managers/)).toBeNull();
+    expect(within(parts).getAllByRole("tab")).toHaveLength(6);
+    expect(screen.queryByText(/^# 6\. Context managers/)).toBeNull();
     fireEvent.click(within(parts).getByRole("tab", { name: /Context managers/ }));
-    expect(screen.getByText(/^# 8\. Context managers/)).toBeTruthy();
+    expect(screen.getByText(/^# 6\. Context managers/)).toBeTruthy();
     expect(
       within(parts)
         .getByRole("tab", { name: /Context managers/ })
@@ -80,9 +80,12 @@ describe("PythonTechniques", () => {
     ).toBe("true");
   });
 
-  it("has no part tabs for a short topic", () => {
-    renderAt("/python-techniques?topic=sets");
-    expect(screen.queryByRole("tablist", { name: "Parts" })).toBeNull();
+  it("starts a new topic at its first part", () => {
+    renderAt();
+    const parts = () => screen.getByRole("tablist", { name: "Parts" });
+    fireEvent.click(within(parts()).getAllByRole("tab")[3]);
+    fireEvent.click(screen.getByRole("button", { name: /Next:/ }));
+    expect(within(parts()).getAllByRole("tab")[0].getAttribute("aria-selected")).toBe("true");
   });
 });
 
