@@ -1,28 +1,10 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import React from "react";
 
-import { useTheme } from "@/components/theme/use-theme";
 import { Button } from "@/components/ui/button";
 import { ThemedButton } from "@/components/ui/themed-button";
-import { cn } from "@/lib/utils";
 
 export const HelpModal = React.forwardRef<HTMLButtonElement, {}>((_props, ref) => {
-  const { theme } = useTheme();
-
-  const buttonClass = (() => {
-    if (theme === "dracula")
-      return "bg-gradient-to-r from-[var(--accent2)] via-[var(--accent3)] to-[var(--accent)] text-main";
-    if (theme === "kingdom-hearts")
-      return "bg-gradient-to-r from-[var(--bg-main)] via-[var(--bg-secondary)] to-[var(--bg-main)] text-main border-2 border-[var(--accent)] shadow-md";
-    if (theme === "fortnite")
-      return "bg-gradient-to-r from-[var(--accent2)] via-[var(--accent)] via-[var(--accent3)] to-[var(--accent4)] text-main border-2 border-[var(--accent)] shadow-md";
-    if (theme === "light")
-      return "bg-gradient-to-r from-green-300 via-blue-300 to-purple-300 text-black";
-    if (theme === "solarized")
-      return "bg-gradient-to-r from-yellow-200 via-orange-200 to-pink-200 text-black";
-    return "bg-gradient-to-r from-gray-200 to-gray-400 text-black";
-  })();
-
   return (
     <Dialog.Root>
       <Dialog.Trigger asChild>
@@ -30,10 +12,7 @@ export const HelpModal = React.forwardRef<HTMLButtonElement, {}>((_props, ref) =
           ref={ref}
           variant="ghost"
           size="sm"
-          className={cn(
-            buttonClass,
-            "font-medium text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-white/20 hover:scale-105 hover:opacity-90 min-w-[100px]"
-          )}
+          className="h-8 px-3 rounded-md border border-border bg-transparent text-sm font-medium text-foreground shadow-none hover:bg-secondary"
         >
           <span className="font-medium whitespace-nowrap">How to Use</span>
         </ThemedButton>
