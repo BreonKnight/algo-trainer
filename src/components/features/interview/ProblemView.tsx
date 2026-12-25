@@ -156,7 +156,10 @@ const Workspace = ({ problem }: { problem: Problem }) => {
 
   return (
     <div className="grid gap-4 px-4 pb-8 text-left lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <article className="space-y-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card-bg)] p-5 text-[var(--text-main)]">
+      <article
+        data-label={`PROBLEM ${String(problems.indexOf(problem) + 1).padStart(2, "0")} / ${problems.length}`}
+        className="space-y-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card-bg)] p-5 text-[var(--text-main)]"
+      >
         <Link
           to="/interview"
           className="inline-flex items-center gap-1 text-sm text-[var(--text-secondary)] hover:underline"

@@ -7,7 +7,9 @@ import { NotFoundPage } from "@/app/NotFoundPage";
 import ErrorBoundary from "@/components/common/ErrorBoundary";
 import { ThemeProvider } from "@/components/common/ThemeProvider";
 import { TopBar } from "@/components/features/algorithm-trainer/components/layout/TopBar";
+import { useTheme } from "@/components/theme/use-theme";
 import { Navigation } from "@/components/ui/navigation";
+import { toasterTheme } from "@/lib/toaster-theme";
 
 // Lazy load components
 const AboutPage = lazy(() => import("@/app/AboutPage"));
@@ -45,6 +47,7 @@ const TutorialList = lazy(() =>
 //console.log("Categories:", Object.keys(tutorialsData));
 const AppContent = memo(function AppContent() {
   const { pathname } = useLocation();
+  const { theme } = useTheme();
   const isInterview = pathname === "/" || pathname.startsWith("/interview");
   const showTimer = pathname.startsWith("/algorithm-trainer") || pathname.startsWith("/practice");
   const routeElements = useMemo(
@@ -245,7 +248,7 @@ const AppContent = memo(function AppContent() {
         <TopBar compact={isInterview} showTimer={showTimer} />
         <main className={isInterview ? "pt-4 pb-24" : "pt-4"}>{routeElements}</main>
       </div>
-      <Toaster position="bottom-left" richColors theme="dark" />
+      <Toaster position="bottom-left" richColors theme={toasterTheme(theme)} />
     </div>
   );
 });

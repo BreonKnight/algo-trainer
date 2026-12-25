@@ -16,6 +16,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { problemsForPattern } from "@/lib/study-links";
 
+const patternCount = Object.values(monsterHunterPatternsByCategory).flat().length;
+
 const categoryOf = (pattern: PatternKey) =>
   Object.entries(monsterHunterPatternsByCategory).find(([, patterns]) =>
     (patterns as PatternKey[]).includes(pattern)
@@ -57,6 +59,7 @@ export default function AlgorithmTrainer() {
         <div className="w-full pb-10">
           <header
             aria-label="Pattern"
+            data-label={`PATTERN ${currentPatternIndex + 1} / ${patternCount}`}
             className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border bg-card px-5 py-4"
           >
             <div className="mr-auto min-w-0">
@@ -99,6 +102,7 @@ export default function AlgorithmTrainer() {
           <div className="grid gap-4 lg:grid-cols-2">
             <section
               aria-label="Study"
+              data-label="STUDY"
               className="flex h-[480px] flex-col rounded-xl border border-border bg-card p-4 lg:h-[640px]"
             >
               <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col">

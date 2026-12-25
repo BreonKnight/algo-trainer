@@ -1,6 +1,7 @@
 import "./index.css";
 import React from "react";
 import ReactDOM from "react-dom/client";
+import "@fontsource/michroma/latin-400.css";
 import { BrowserRouter } from "react-router-dom";
 
 import App from "@/App";

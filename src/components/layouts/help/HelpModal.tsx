@@ -58,51 +58,41 @@ export const HelpModal = React.forwardRef<HTMLButtonElement, {}>((_props, ref) =
               topics, practice with real code, and track your progress.
             </p>
             <div className="space-y-2">
-              <h3 className="font-medium text-accent3">Available Topics:</h3>
+              <h3 className="font-medium text-accent3">Pages:</h3>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <span className="text-accent2 font-medium">📚 Learning</span>
+                  <span className="text-accent2 font-medium">Practice</span>
                   <ul className="list-disc pl-4 space-y-0.5 mt-1 text-main">
+                    <li>Interview Practice</li>
                     <li>Algorithm Trainer</li>
-                    <li>Algorithm Guide</li>
-                    <li>Python Techniques</li>
-                    <li>Systems Design</li>
-                    <li>CS Math</li>
+                    <li>Progress</li>
                   </ul>
                 </div>
                 <div>
-                  <span className="text-accent2 font-medium">🎯 Practice</span>
+                  <span className="text-accent2 font-medium">Learn</span>
                   <ul className="list-disc pl-4 space-y-0.5 mt-1 text-main">
-                    <li>Interactive Practice</li>
-                    <li>Algorithm Comparison</li>
-                    <li>Progress Tracking</li>
                     <li>Tutorials</li>
+                    <li>Algo Guide</li>
+                    <li>Python Techniques</li>
+                    <li>CS Math</li>
+                    <li>Systems Design</li>
+                  </ul>
+                </div>
+                <div>
+                  <span className="text-accent2 font-medium">Extras</span>
+                  <ul className="list-disc pl-4 space-y-0.5 mt-1 text-main">
+                    <li>Sort Race</li>
+                    <li>Python Scratchpad</li>
                   </ul>
                 </div>
               </div>
             </div>
             <div className="space-y-2">
-              <h3 className="font-medium text-accent3">Features:</h3>
-              <div className="grid grid-cols-2 gap-3 text-sm">
-                <div>
-                  <span className="text-accent2 font-medium">🏆 Progress System</span>
-                  <ul className="list-disc pl-4 space-y-0.5 mt-1 text-main">
-                    <li>Track learning progress</li>
-                    <li>View achievements</li>
-                    <li>Daily practice streaks</li>
-                    <li>Pattern completion</li>
-                  </ul>
-                </div>
-                <div>
-                  <span className="text-accent2 font-medium">🎮 Learning Tools</span>
-                  <ul className="list-disc pl-4 space-y-0.5 mt-1 text-main">
-                    <li>Interactive Python REPL</li>
-                    <li>Focus timer</li>
-                    <li>Multiple themes</li>
-                    <li>Keyboard shortcuts</li>
-                  </ul>
-                </div>
-              </div>
+              <h3 className="font-medium text-accent3">Progress:</h3>
+              <p className="text-sm text-main">
+                Progress counts the problems you solved, the ones worth another try, and your
+                practice streak: days in a row with at least one attempt.
+              </p>
             </div>
             <div className="space-y-2">
               <h3 className="font-medium text-accent3">Editor Shortcuts:</h3>
