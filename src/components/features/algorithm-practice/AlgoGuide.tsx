@@ -765,7 +765,7 @@ def combinations(n, k):
       {
         name: "Sudoku Solver",
         what: "Recursively fill cells, backtrack on conflicts.",
-        why: "Real-world–style constraint satisfaction.",
+        why: "Constraint satisfaction, like many real world problems.",
         keywords: ["sudoku", "backtrack", "constraint", "fill", "recursion", "prune"],
         implementation: {
           explanation:
@@ -961,7 +961,7 @@ class FenwickTree:
       {
         name: "Dijkstra's Algorithm & A* Search",
         what: "Shortest paths with priority queues (and heuristics).",
-        why: "Graph weights / heuristics—common in 'hard' tier.",
+        why: "Graph weights and heuristics; common in the hard tier.",
         keywords: [
           "shortest path",
           "priority queue",
@@ -1224,7 +1224,7 @@ export default function AlgoGuide() {
           <header>
             <AnimatedHeader
               title="Algorithm Practice Guide"
-              subtitle="Master algorithms through structured practice and gamified learning"
+              subtitle="The patterns that come up most, and the words in a problem that give them away"
               titleClassName="bg-gradient-to-r from-accent to-accent2 mb-2 md:mb-2"
               subtitleClassName="text-base md:text-lg font-semibold text-accent tracking-wide"
             />
@@ -1270,10 +1270,7 @@ export default function AlgoGuide() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{userProgress.streak}</div>
-                  <div className="text-sm text-muted-foreground mt-1">Keep it up!</div>
-                  <div className="text-xs text-accent mt-1">
-                    🔥 {userProgress.streak} days strong
-                  </div>
+                  <div className="text-sm text-muted-foreground mt-1">days in a row</div>
                 </CardContent>
               </ThemedCard>
 
@@ -1292,9 +1289,6 @@ export default function AlgoGuide() {
                 <CardContent>
                   <div className="text-2xl font-bold">{userProgress.points}</div>
                   <div className="text-sm text-muted-foreground mt-1">Total earned</div>
-                  <div className="text-xs text-accent mt-1">
-                    ⭐ {userProgress.points} points collected
-                  </div>
                 </CardContent>
               </ThemedCard>
 
@@ -1318,7 +1312,6 @@ export default function AlgoGuide() {
                     Out of {categories.reduce((acc, cat) => acc + cat.algorithms.length, 0)}
                   </div>
                   <div className="text-xs text-accent mt-1">
-                    🏆{" "}
                     {Math.round(
                       (userProgress.completedAlgorithms.length /
                         categories.reduce((acc, cat) => acc + cat.algorithms.length, 0)) *
@@ -1700,9 +1693,6 @@ export default function AlgoGuide() {
                   <CardTitle className="text-3xl md:text-4xl font-extrabold tracking-tight">
                     How to Practice
                   </CardTitle>
-                  <p className="text-muted-foreground text-base md:text-lg">
-                    Follow these structured approaches to master algorithms effectively
-                  </p>
                 </div>
               </CardHeader>
               <CardContent>
@@ -1710,18 +1700,18 @@ export default function AlgoGuide() {
                   {[
                     {
                       icon: <Code2 className="h-7 w-7 md:h-9 md:w-9 text-accent" />,
-                      title: "Implement & Analyze",
-                      desc: "Master algorithms through hands-on implementation and analysis",
+                      title: "Write it yourself",
+                      desc: "Reading an answer is not the same as producing one.",
                       items: [
-                        "Code each algorithm in JavaScript; write down time/space complexity",
-                        "Add a brief Python snippet to your Anki deck so you see both flavors",
+                        "Code each algorithm from memory in Python or TypeScript, then write down its time and space complexity",
+                        "Put a short snippet in a flashcard deck so it comes back in a few days",
                       ],
                       accent: "bg-accent",
                     },
                     {
                       icon: <Brain className="h-7 w-7 md:h-9 md:w-9 text-accent2" />,
-                      title: "Pattern Matching",
-                      desc: "Develop the ability to recognize algorithm patterns in problems",
+                      title: "Spot the pattern",
+                      desc: "Most problems are a known pattern with a different story on top.",
                       items: [
                         'Tag LeetCode problems by algorithm: once you see "matrix + BFS," you\'ll know exactly which traversal to reach for',
                       ],
@@ -1729,18 +1719,18 @@ export default function AlgoGuide() {
                     },
                     {
                       icon: <ListChecks className="h-7 w-7 md:h-9 md:w-9 text-accent" />,
-                      title: "Flashcards & Quizzes",
-                      desc: "Reinforce your understanding through active recall",
+                      title: "Quiz yourself",
+                      desc: "Recalling something sticks better than rereading it.",
                       items: [
                         'For each algorithm, create flashcards with prompts like "Describe QuickSort\'s divide step"',
-                        'Answer with concise explanations like "Choose pivot, partition into pivot"',
+                        'Answer with concise explanations like "Pick a pivot, move smaller items left and larger items right"',
                       ],
                       accent: "bg-accent",
                     },
                     {
                       icon: <GraduationCap className="h-7 w-7 md:h-9 md:w-9 text-accent2" />,
-                      title: "Mock Interviews",
-                      desc: "Simulate real interview scenarios to build confidence",
+                      title: "Practice out loud",
+                      desc: "In an interview you have to explain your thinking while you code.",
                       items: [
                         "Walk through problems out loud, narrate your thought process",
                         "Practice with a friend or record yourself",

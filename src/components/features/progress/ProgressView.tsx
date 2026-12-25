@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { BarChart3, TrendingUp, Activity, Target, ChevronRight } from "lucide-react";
+import { BarChart3, TrendingUp } from "lucide-react";
 import { useEffect, useMemo, useState, memo } from "react";
 import { Link } from "react-router-dom";
 
@@ -45,7 +45,7 @@ const ProgressView = memo(function ProgressView() {
           <header>
             <AnimatedHeader
               title="Progress Dashboard"
-              subtitle="Track your learning journey and achievements"
+              subtitle="What you have solved and what to come back to"
               titleClassName="bg-gradient-to-r from-accent to-accent2 mb-2 md:mb-2"
               subtitleClassName="text-base md:text-lg font-semibold text-accent tracking-wide"
             />
@@ -185,117 +185,6 @@ const ProgressView = memo(function ProgressView() {
                     to see it here.
                   </p>
                 )}
-              </CardContent>
-            </ThemedCard>
-          </motion.div>
-
-          {/* Progress Tips */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-8 max-w-4xl mx-auto"
-          >
-            <ThemedCard
-              className={cn(
-                theme !== "snes" ? "rounded-2xl shadow-lg border-accent/10" : "rounded-2xl"
-              )}
-            >
-              <CardHeader>
-                <div className="space-y-1 text-center">
-                  <CardTitle className="text-3xl md:text-4xl font-extrabold tracking-tight">
-                    Progress Tips
-                  </CardTitle>
-                  <p className="text-muted-foreground text-base md:text-lg">
-                    Maximize your learning efficiency with these strategies
-                  </p>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-6 md:gap-8">
-                  {[
-                    {
-                      icon: <Target className="h-7 w-7 text-accent" />,
-                      title: "Set Daily Goals",
-                      desc: "Break down your learning into manageable daily targets",
-                      link: "https://todoist.com",
-                      linkText: "Try Todoist",
-                    },
-                    {
-                      icon: <Activity className="h-7 w-7 text-accent2" />,
-                      title: "Track Progress",
-                      desc: "Monitor your advancement and celebrate milestones",
-                      link: "https://notion.so",
-                      linkText: "Use Notion",
-                    },
-                    {
-                      icon: <ChevronRight className="h-7 w-7 text-accent" />,
-                      title: "Stay Consistent",
-                      desc: "Maintain a regular practice schedule for optimal results",
-                      link: "https://forestapp.cc",
-                      linkText: "Try Forest",
-                    },
-                    {
-                      icon: <Activity className="h-7 w-7 text-accent" />,
-                      title: "Exercise Regularly",
-                      desc: "Keep your mind sharp with regular physical activity",
-                      link: "https://www.strava.com",
-                      linkText: "Track with Strava",
-                    },
-                  ].map((tip, index) => (
-                    <motion.div
-                      key={index}
-                      className={cn(
-                        "flex items-start gap-4 p-4 rounded-lg border transition-all duration-200",
-                        theme === "snes"
-                          ? "bg-[var(--card-bg)] border-[var(--card-border)] hover:bg-[var(--card-hover)]"
-                          : "bg-background/90 border-accent/10 hover:bg-background/95"
-                      )}
-                      whileHover={{ scale: 1.02 }}
-                    >
-                      <div
-                        className={cn(
-                          "p-2 rounded-lg",
-                          theme === "snes" ? "bg-[var(--accent)]/10" : "bg-accent/10"
-                        )}
-                      >
-                        {tip.icon}
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="font-semibold mb-1 text-foreground">{tip.title}</h3>
-                        <p className="text-sm mb-2 text-muted-foreground">{tip.desc}</p>
-                        <a
-                          href={tip.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={cn(
-                            "text-sm transition-colors duration-200 flex items-center gap-1",
-                            theme === "snes"
-                              ? "text-[var(--accent)] hover:text-[var(--accent2)]"
-                              : "text-accent hover:text-accent2"
-                          )}
-                        >
-                          {tip.linkText}
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="h-4 w-4"
-                          >
-                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                            <polyline points="15 3 21 3 21 9" />
-                            <line x1="10" y1="14" x2="21" y2="3" />
-                          </svg>
-                        </a>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
               </CardContent>
             </ThemedCard>
           </motion.div>

@@ -186,7 +186,7 @@ const SystemsDesign: React.FC<SystemsDesignProps> = ({
         <header className="mb-10 text-center">
           <AnimatedHeader
             title="Designing Data-Intensive Applications"
-            subtitle="A comprehensive guide to building reliable, scalable, and maintainable systems"
+            subtitle="Notes on each chapter of the book, with the terms worth knowing for interviews"
           />
           <p className="mx-auto mt-4 max-w-2xl text-xs text-muted-foreground">
             Portions of this content are adapted from Martin Kleppmann&apos;s &ldquo;Designing

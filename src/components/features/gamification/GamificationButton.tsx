@@ -230,9 +230,7 @@ export function GamificationButton() {
       <ThemedDialog isOpen={showPanel} onClose={() => setShowPanel(false)} maxWidth="2xl">
         <ThemedDialogHeader>
           <ThemedDialogTitle>Your Progress</ThemedDialogTitle>
-          <ThemedDialogDescription>
-            View your learning progress, achievements, and algorithm mastery
-          </ThemedDialogDescription>
+          <ThemedDialogDescription>Your level, points and badges.</ThemedDialogDescription>
         </ThemedDialogHeader>
         <ThemedDialogBody>
           <div className="overflow-y-auto max-h-[calc(80vh-8rem)] pr-2 custom-scrollbar">

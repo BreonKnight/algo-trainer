@@ -154,7 +154,7 @@ const Practice = () => {
                   : "text-transparent bg-clip-text bg-gradient-to-r from-[var(--gradient-from)] to-[var(--gradient-to)]"
               )}
             >
-              Practice some Python 🐍
+              Python scratchpad
             </h1>
           </div>
 

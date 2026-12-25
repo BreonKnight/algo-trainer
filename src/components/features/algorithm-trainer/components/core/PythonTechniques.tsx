@@ -345,7 +345,7 @@ export default function PythonTechniques() {
     {
       title: "Control Flow and Error Handling",
       description:
-        "Control flow statements and error handling are fundamental to writing robust and logical code. Understanding these concepts helps create more reliable and maintainable programs.",
+        "if, elif and else, while loops, break and continue, and catching errors with try and except.",
       code: `# 1. Basic if-elif-else conditions
 monster_health = 75
 monster_state = "normal"
@@ -485,12 +485,11 @@ def start_hunt(monster_name):
             # Hunt logic here
             if monster_name == "Rathalos":
                 raise Exception("Rathalos escaped!")`,
-      emoji: "🔄",
     },
     {
       title: "Enumerate and Range",
       description:
-        "Enumerate and range are powerful tools for iterating over sequences with indices. Understanding when to use each is crucial for efficient and safe code.",
+        "Use enumerate when you need the index and the value, and range when you only need the index.",
       code: `# 1. Enumerate - When you need both index and value
 monster_parts = ['Scale+', 'Wing', 'Plate', 'Ruby']
 
@@ -573,11 +572,10 @@ for i in range(0, len(monster_parts), 3):
 # Iterate backwards with step
 for i in range(len(monster_parts) - 1, -1, -2):
     print(f"Backwards every other at {i}: {monster_parts[i]}")`,
-      emoji: "🔢",
     },
     {
       title: "Array Swapping",
-      description: "Python makes array swapping simple with multiple assignment.",
+      description: "Swap two items in one line with tuple assignment: a, b = b, a.",
       code: `# Swapping monster positions in a hunt
 monsters = ['Rathalos', 'Nargacuga', 'Zinogre']
 
@@ -595,12 +593,11 @@ while left < right:
     monsters[left], monsters[right] = monsters[right], monsters[left]
     left += 1
     right -= 1`,
-      emoji: "🔄",
     },
     {
       title: "Stacks and Queues",
       description:
-        "Stacks (LIFO) and queues (FIFO) are fundamental data structures for managing ordered data.",
+        "A list works as a stack with append and pop. For a queue, use collections.deque so taking from the front is O(1).",
       code: `# Using lists as stacks
 quest_stack = []
 quest_stack.append('Hunt Rathalos')    # Push
@@ -624,12 +621,10 @@ monster_states.append('Enraged')
 monster_states.append('Exhausted')
 current_state = monster_states.pop()   # Pop
 # current_state is 'Exhausted'`,
-      emoji: "📚",
     },
     {
       title: "Sets",
-      description:
-        "Sets are unordered collections of unique elements, perfect for tracking unique items or quick lookups.",
+      description: "Sets hold each item once and check membership in O(1) on average.",
       code: `# Unique monster parts from quests
 monster_parts = {'Rathalos Scale+', 'Rathalos Wing', 'Rathalos Plate'}
 rare_parts = {'Rathalos Plate', 'Rathalos Ruby'}
@@ -642,12 +637,10 @@ unique_to_quest = monster_parts - rare_parts  # Difference
 # Adding and removing
 monster_parts.add('Rathalos Tail')
 monster_parts.remove('Rathalos Wing')`,
-      emoji: "🎯",
     },
     {
       title: "Dictionaries",
-      description:
-        "Dictionaries store key-value pairs, ideal for mapping relationships and quick lookups.",
+      description: "Dictionaries map keys to values, with O(1) lookups on average.",
       code: `# Monster weakness mapping
 monster_weaknesses = {
     'Rathalos': {'dragon': 3, 'flash': 'weak'},
@@ -664,11 +657,11 @@ element_effectiveness = {
 
 # Get with default
 zinogre_water = monster_weaknesses.get('Zinogre', {}).get('water', 0)`,
-      emoji: "🗝️",
     },
     {
       title: "List Slicing",
-      description: "List slicing provides powerful ways to extract and manipulate sequences.",
+      description:
+        "seq[start:stop:step] returns part of a list or string without changing the original.",
       code: `# Quest rewards list
 rewards = ['Plate', 'Scale+', 'Wing', 'Ruby', 'Tail', 'Gem']
 
@@ -683,12 +676,11 @@ reversed_list = rewards[::-1]  # ['Gem', 'Tail', 'Ruby', 'Wing', 'Scale+', 'Plat
 
 # Copy list
 rewards_backup = rewards[:]`,
-      emoji: "✂️",
     },
     {
       title: "Collections Module",
       description:
-        "The collections module provides specialized container datatypes as alternatives to Python's built-in containers.",
+        "deque, Counter and defaultdict cover most of the queue and counting work in interview problems.",
       code: `from collections import deque, Counter, defaultdict
 
 # Deque for efficient queue operations
@@ -708,12 +700,11 @@ monster_locations['Ancient Forest'].append('Rathalos')
 monster_locations['Coral Highlands'].append('Legiana')
 # No KeyError if key doesn't exist
 print(monster_locations['Hoarfrost Reach'])  # []`,
-      emoji: "📦",
     },
     {
       title: "Heap Queue (heapq)",
       description:
-        "The heapq module provides implementation of the heap queue algorithm, useful for priority queues.",
+        "heapq keeps a list ordered as a min heap, so the smallest item is always at index 0. Push and pop are O(log n).",
       code: `import heapq
 
 # Priority queue for quest rewards
@@ -731,12 +722,10 @@ monsters = [(4, 'Rathalos'), (2, 'Jagras'), (5, 'Fatalis'),
            (3, 'Nargacuga'), (1, 'Kelbi')]
 weakest = heapq.nsmallest(2, monsters)  # First 2 weakest
 strongest = heapq.nlargest(2, monsters)  # First 2 strongest`,
-      emoji: "📊",
     },
     {
       title: "Classes and Objects",
-      description:
-        "Classes allow you to create custom data types with their own properties and methods.",
+      description: "A class groups data with the methods that work on it.",
       code: `class Monster:
     def __init__(self, name, element, weakness):
         self.name = name
@@ -778,7 +767,6 @@ class ElderDragon(Monster):
 
 fatalis = ElderDragon("Fatalis", "Fire", "Dragon", "Black Flame")
 fatalis.use_special_ability()  # Fatalis uses Black Flame!`,
-      emoji: "🏗️",
     },
   ];
 
@@ -980,12 +968,6 @@ fatalis.use_special_ability()  # Fatalis uses Black Flame!`,
                       "flex items-center gap-3"
                     )}
                   >
-                    <span
-                      className={getIconClass(theme) + " text-3xl select-none"}
-                      style={{ WebkitTextFillColor: "initial" }}
-                    >
-                      {section.emoji}
-                    </span>
                     <span
                       className={cn(
                         "bg-gradient-to-r from-accent to-accent2 bg-clip-text text-transparent",
