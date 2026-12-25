@@ -87,6 +87,10 @@ describe("PythonTechniques", () => {
     fireEvent.click(screen.getByRole("button", { name: /Next:/ }));
     expect(within(parts()).getAllByRole("tab")[0].getAttribute("aria-selected")).toBe("true");
   });
+  it("labels the topic with its number", () => {
+    renderAt("/python-techniques?topic=sets");
+    expect(screen.getByRole("article").getAttribute("data-label")).toBe("TOPIC 09 / 15");
+  });
 });
 
 describe("splitIntoParts", () => {

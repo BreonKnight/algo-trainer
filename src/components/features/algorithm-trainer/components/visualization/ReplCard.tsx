@@ -215,6 +215,7 @@ export function ReplCard({ userCode, runRequest = 0 }: ReplCardProps) {
   return (
     <section
       aria-label="Output"
+      data-label="OUTPUT"
       className="flex h-full flex-col rounded-xl border border-border bg-card p-4"
     >
       <div className="mb-3 flex items-center justify-between">

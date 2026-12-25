@@ -118,4 +118,15 @@ describe("AlgorithmTrainer", () => {
     const study = screen.getByRole("region", { name: "Study" });
     expect(within(study).getByText(patterns["Sliding Window"]!.description)).toBeTruthy();
   });
+
+  it("labels its panels with what they hold", () => {
+    renderPage("/algorithm-trainer?pattern=Hash%20Table");
+    expect(screen.getByRole("banner", { name: "Pattern" }).getAttribute("data-label")).toMatch(
+      /^PATTERN \d+ \/ \d+$/
+    );
+    expect(screen.getByRole("region", { name: "Study" }).getAttribute("data-label")).toBe("STUDY");
+    expect(screen.getByRole("region", { name: "Your code" }).getAttribute("data-label")).toBe(
+      "EDITOR / PY"
+    );
+  });
 });

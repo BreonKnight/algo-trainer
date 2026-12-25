@@ -135,8 +135,11 @@ export default function PythonTechniques() {
             </ol>
           </nav>
 
-          <article className="min-w-0 rounded-lg border border-border bg-card p-4 sm:p-6">
-            <p className="text-xs text-muted-foreground">
+          <article
+            className="min-w-0 rounded-lg border border-border bg-card p-4 sm:p-6"
+            data-label={`TOPIC ${String(index + 1).padStart(2, "0")} / ${pythonTechniques.length}`}
+          >
+            <p className="label-echo text-xs text-muted-foreground">
               Topic {index + 1} of {pythonTechniques.length}
             </p>
             <h2 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
