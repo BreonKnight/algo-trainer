@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { resolve } from "path";
@@ -17,6 +18,12 @@ export default defineConfig({
     }),
   ],
   base: "./",
+  worker: {
+    format: "es",
+  },
+  test: {
+    include: ["src/**/*.test.{ts,tsx}"],
+  },
   build: {
     outDir: "dist",
     emptyOutDir: true,
@@ -29,7 +36,7 @@ export default defineConfig({
   },
   optimizeDeps: {
     exclude: ["pyodide"],
-    include: ["monaco-editor"],
+    include: ["monaco-editor", "sucrase"],
   },
   resolve: {
     alias: {

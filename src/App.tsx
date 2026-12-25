@@ -16,6 +16,8 @@ import { Navigation } from "@/components/ui/navigation";
 const AlgorithmTrainer = lazy(
   () => import("@/components/features/algorithm-trainer/components/core/AlgorithmTrainer")
 );
+const InterviewList = lazy(() => import("@/components/features/interview/InterviewList"));
+const ProblemView = lazy(() => import("@/components/features/interview/ProblemView"));
 const AlgoGuide = lazy(() => import("@/components/features/algorithm-practice/AlgoGuide"));
 const SystemsDesign = lazy(() => import("@/components/features/systemsDesign/SystemsDesign"));
 const CSMath = lazy(() => import("@/components/features/CSMath/CSMath"));
@@ -44,7 +46,38 @@ const AppContent = memo(function AppContent() {
   const routeElements = useMemo(
     () => (
       <Routes>
-        <Route path="/" element={<AlgorithmTrainer />} />
+        <Route
+          path="/"
+          element={
+            <Suspense
+              fallback={<div className="flex items-center justify-center h-screen">Loading...</div>}
+            >
+              <InterviewList />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/interview"
+          element={
+            <Suspense
+              fallback={<div className="flex items-center justify-center h-screen">Loading...</div>}
+            >
+              <InterviewList />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/interview/:problemId"
+          element={
+            <Suspense
+              fallback={
+                <div className="flex items-center justify-center h-screen">Loading problem...</div>
+              }
+            >
+              <ProblemView />
+            </Suspense>
+          }
+        />
         <Route
           path="/progress"
           element={

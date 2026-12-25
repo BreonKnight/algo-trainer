@@ -10,6 +10,7 @@ import {
   Code,
   ListChecks,
   LucideIcon,
+  Timer,
 } from "lucide-react";
 import { memo, useState, useMemo, useCallback, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -201,6 +202,14 @@ export function Navigation() {
       {
         label: "Learn",
         items: [
+          {
+            path: "/interview",
+            label: "Interview Practice",
+            icon: Timer,
+            onClick: (e: React.MouseEvent) => handleNavClick("/interview", e),
+            onMouseEnter: () => preloadRoute("/interview"),
+            isLoading: loadingStates["/interview"],
+          },
           {
             path: "/algorithm-trainer",
             label: "Algorithm Trainer",
