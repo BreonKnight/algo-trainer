@@ -1,13 +1,26 @@
 import { useCallback, useState } from "react";
 
 import { PatternControls } from "@/components/features/algorithm-trainer/components/controls/PatternControls";
-import { PanelLayout } from "@/components/features/algorithm-trainer/components/layout/PanelLayout";
+import { AlgorithmSelector } from "@/components/features/algorithm-trainer/components/core/AlgorithmSelector";
+import { AnswerCard } from "@/components/features/algorithm-trainer/components/visualization/AnswerCard";
+import { CodeEditor } from "@/components/features/algorithm-trainer/components/visualization/CodeEditor";
+import { PatternCard } from "@/components/features/algorithm-trainer/components/visualization/PatternCard";
 import { ReplCard } from "@/components/features/algorithm-trainer/components/visualization/ReplCard";
+import { monsterHunterPatternsByCategory } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterPatternsCombined";
 import { usePatternManager } from "@/components/features/algorithm-trainer/hooks/usePatternManager";
+import { PatternKey } from "@/components/features/algorithm-trainer/types/types";
 import { Background } from "@/components/ui/background";
+import { MonsterHunterToggle } from "@/components/ui/MonsterHunterToggle";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
+const categoryOf = (pattern: PatternKey) =>
+  Object.entries(monsterHunterPatternsByCategory).find(([, patterns]) =>
+    (patterns as PatternKey[]).includes(pattern)
+  )?.[0] ?? "Other";
+
 export default function AlgorithmTrainer() {
+  const [tab, setTab] = useState("explanation");
   const [showAnswer, setShowAnswer] = useState(false);
   const [code, setCode] = useState("");
   const [runRequest, setRunRequest] = useState(0);
@@ -22,36 +35,78 @@ export default function AlgorithmTrainer() {
     currentPatternIndex,
   } = usePatternManager();
 
+  const toggleAnswer = useCallback(() => {
+    setShowAnswer((shown) => !shown);
+    setTab("answer");
+  }, []);
+
   return (
     <Background>
-      <div className="flex justify-center w-full">
-        <div className="w-full max-w-[100rem] px-6">
-          <TooltipProvider>
-            {/* Main content area */}
-            <div className="w-full flex-1">
-              <PanelLayout
-                selectedPattern={selectedPattern}
+      <TooltipProvider>
+        <div className="w-full pb-10">
+          <header
+            aria-label="Pattern"
+            className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border bg-card px-5 py-4"
+          >
+            <div className="mr-auto min-w-0">
+              <p className="text-xs font-medium text-muted-foreground">
+                {categoryOf(selectedPattern)} · #{currentPatternIndex + 1}
+              </p>
+              <h1 className="truncate text-2xl font-semibold text-foreground">{selectedPattern}</h1>
+            </div>
+            <div className="w-full sm:w-72">
+              <AlgorithmSelector
+                currentPattern={selectedPattern}
                 onPatternChange={handlePatternChange}
-                showAnswer={showAnswer}
-                setShowAnswer={setShowAnswer}
-                onNextPattern={nextPattern}
-                patternNumber={currentPatternIndex + 1}
-                userCode={code}
-                setUserCode={setCode}
-                onRunCode={requestRun}
-              />
-              <div className="mt-4">
-                <ReplCard userCode={code} runRequest={runRequest} />
-              </div>
-              <PatternControls
-                onPreviousPattern={previousPattern}
-                onNextPattern={nextPattern}
-                onRandomPattern={randomPattern}
               />
             </div>
-          </TooltipProvider>
+            <MonsterHunterToggle showNotice={false} />
+            <PatternControls
+              onPreviousPattern={previousPattern}
+              onNextPattern={nextPattern}
+              onRandomPattern={randomPattern}
+            />
+          </header>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <section
+              aria-label="Study"
+              className="flex h-[480px] flex-col rounded-xl border border-border bg-card p-4 lg:h-[640px]"
+            >
+              <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col">
+                <TabsList className="mb-4 self-start">
+                  <TabsTrigger value="explanation">Explanation</TabsTrigger>
+                  <TabsTrigger value="answer">Answer</TabsTrigger>
+                </TabsList>
+                <TabsContent value="explanation" className="mt-0 min-h-0 flex-1 overflow-y-auto">
+                  <PatternCard currentPattern={selectedPattern} />
+                </TabsContent>
+                <TabsContent value="answer" className="mt-0 min-h-0 flex-1">
+                  <AnswerCard
+                    currentPattern={selectedPattern}
+                    showAnswer={showAnswer}
+                    setShowAnswer={setShowAnswer}
+                  />
+                </TabsContent>
+              </Tabs>
+            </section>
+
+            <div className="flex flex-col gap-4 lg:h-[640px]">
+              <div className="h-[400px] lg:h-auto lg:min-h-0 lg:flex-[3]">
+                <CodeEditor
+                  userCode={code}
+                  setUserCode={setCode}
+                  onRunCode={requestRun}
+                  onShowAnswer={toggleAnswer}
+                />
+              </div>
+              <div className="h-[240px] lg:h-auto lg:min-h-0 lg:flex-[2]">
+                <ReplCard userCode={code} runRequest={runRequest} />
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      </TooltipProvider>
     </Background>
   );
 }

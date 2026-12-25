@@ -15,7 +15,6 @@ interface AlgorithmPatternProps {
 }
 
 export const AlgorithmPattern = ({
-  name,
   description,
   timeComplexity,
   pseudocode,
@@ -24,28 +23,7 @@ export const AlgorithmPattern = ({
   const { theme } = useTheme();
   return (
     <div className={theme === "snes" ? "text-[#f5f3e7]" : "text-foreground"}>
-      {/* Title and Meta */}
       <div className="mb-2 flex flex-col gap-1">
-        <span
-          className="text-2xl sm:text-3xl md:text-4xl font-extrabold uppercase tracking-wide break-words text-left"
-          style={
-            theme === "snes"
-              ? { color: "#4040e0", background: "none", backgroundColor: "transparent" }
-              : {
-                  color: "var(--text-main)",
-                  background: "var(--pseudocode-gradient)",
-                }
-          }
-        >
-          {name}
-        </span>
-        <div
-          className={
-            theme === "snes"
-              ? "h-1 rounded w-16 my-1 bg-[#4040e0]"
-              : "h-1 bg-primary rounded w-16 my-1"
-          }
-        />
         <div
           className={
             theme === "snes"

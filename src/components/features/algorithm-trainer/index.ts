@@ -6,8 +6,6 @@ export { default as PythonTechniques } from "./components/core/PythonTechniques"
 export { MonsterHunterGuide } from "./components/core/MonsterHunterGuide";
 
 // Layout Components
-export { PanelLayout } from "./components/layout/PanelLayout";
-export { SortablePanel } from "./components/layout/SortablePanel";
 export { TopBar } from "./components/layout/TopBar";
 export { CenterInformaticsWidget } from "./components/layout/CenterInformaticsWidget";
 

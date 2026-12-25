@@ -1,0 +1,92 @@
+// @vitest-environment jsdom
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { ThemeProvider } from "@/components/common/ThemeProvider";
+import AlgorithmTrainer from "@/components/features/algorithm-trainer/components/core/AlgorithmTrainer";
+import { useMonsterHunterStore } from "@/components/features/algorithm-trainer/hooks/useMonsterHunterMode";
+
+vi.mock("@monaco-editor/react", () => ({
+  default: ({ value, onChange }: { value?: string; onChange?: (v: string) => void }) => (
+    <textarea
+      data-testid="monaco"
+      value={value ?? ""}
+      onChange={(e) => onChange?.(e.target.value)}
+    />
+  ),
+}));
+
+vi.mock("@/components/features/algorithm-trainer/components/visualization/ReplCard", () => ({
+  ReplCard: () => <section aria-label="Output">Output</section>,
+}));
+
+const renderPage = () =>
+  render(
+    <ThemeProvider>
+      <MemoryRouter>
+        <AlgorithmTrainer />
+      </MemoryRouter>
+    </ThemeProvider>
+  );
+
+describe("AlgorithmTrainer", () => {
+  beforeEach(() => {
+    localStorage.setItem("selectedPattern", "Hash Table");
+    useMonsterHunterStore.setState({ enabled: false });
+  });
+
+  it("puts the pattern name, picker and navigation in one header", () => {
+    renderPage();
+
+    const header = screen.getByRole("banner", { name: "Pattern" });
+    const title = within(header).getByRole("heading", { level: 1 });
+    expect(title.textContent).toBe("Hash Table");
+    expect(title.className).not.toMatch(/\buppercase\b/);
+    expect(within(header).getByText(/Data Structures · #\d+/)).toBeTruthy();
+    for (const name of ["Previous problem", "Random problem", "Next problem"]) {
+      expect(within(header).getByRole("button", { name })).toBeTruthy();
+    }
+    expect(within(header).getByRole("switch")).toBeTruthy();
+    const study = screen.getByRole("region", { name: "Study" });
+    expect(within(study).queryByText("Hash Table")).toBeNull();
+  });
+
+  it("drops the layout menu, drag handles and collapse buttons", () => {
+    renderPage();
+
+    expect(screen.queryByRole("button", { name: /layout/i })).toBeNull();
+    expect(document.querySelector(".cursor-grab")).toBeNull();
+    expect(document.querySelector(".lucide-chevron-up")).toBeNull();
+  });
+
+  it("keeps the answer behind its own tab until asked for", () => {
+    renderPage();
+
+    expect(screen.getByRole("tab", { name: "Explanation", selected: true })).toBeTruthy();
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Answer" }));
+    const reveal = screen.getByRole("button", { name: "Show answer" });
+    expect(screen.queryByRole("button", { name: "Copy answer" })).toBeNull();
+
+    fireEvent.click(reveal);
+    expect(screen.getByRole("button", { name: "Copy answer" })).toBeTruthy();
+    expect(screen.getAllByTestId("monaco").length).toBe(2);
+  });
+
+  it("labels the editor tools and draws them in visible colors", () => {
+    renderPage();
+
+    const editor = screen.getByRole("region", { name: "Your code" });
+    for (const name of ["Copy code", "Smaller font", "Larger font", "Run code"]) {
+      expect(within(editor).getByRole("button", { name })).toBeTruthy();
+    }
+    expect(editor.querySelector(".text-background")).toBeNull();
+    expect(screen.getByRole("region", { name: "Output" })).toBeTruthy();
+  });
+
+  it("lines up with the study tools bar instead of a narrower column", () => {
+    const { container } = renderPage();
+
+    expect(container.querySelector(".max-w-7xl")).toBeNull();
+  });
+});
