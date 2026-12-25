@@ -4,20 +4,26 @@ import react from "@vitejs/plugin-react";
 import { resolve } from "path";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 
+const webOnly = Boolean(process.env.BASE_PATH);
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     react(),
-    viteStaticCopy({
-      targets: [
-        {
-          src: "node_modules/pyodide/**/*",
-          dest: "pyodide",
-        },
-      ],
-    }),
+    ...(webOnly
+      ? []
+      : [
+          viteStaticCopy({
+            targets: [
+              {
+                src: "node_modules/pyodide/**/*",
+                dest: "pyodide",
+              },
+            ],
+          }),
+        ]),
   ],
-  base: "./",
+  base: process.env.BASE_PATH ?? "./",
   worker: {
     format: "es",
   },
