@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { AlgorithmSelector } from "@/components/features/algorithm-trainer/components/core/AlgorithmSelector";
 import { MonsterHunterGuide } from "@/components/features/algorithm-trainer/components/core/MonsterHunterGuide";
 import { monsterHunterPatternsByCategory } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterPatternsCombined";
+import { useMonsterHunterMode } from "@/components/features/algorithm-trainer/hooks/useMonsterHunterMode";
 import { PatternKey } from "@/components/features/algorithm-trainer/types/types";
 import { useTheme } from "@/components/theme/use-theme";
 import { Button } from "@/components/ui/button";
@@ -61,7 +62,7 @@ interface PatternCardProps {
 }
 
 export function PatternCard({ currentPattern, onPatternChange, patternNumber }: PatternCardProps) {
-  const [showMonsterGuide, setShowMonsterGuide] = useState(false);
+  const { enabled: showMonsterGuide, toggle: toggleMonsterGuide } = useMonsterHunterMode();
   const [isExpanded, setIsExpanded] = useState(false);
   const category = getPatternCategory(currentPattern);
   const { theme } = useTheme();
@@ -230,7 +231,7 @@ export function PatternCard({ currentPattern, onPatternChange, patternNumber }: 
               size="icon"
               onClick={(e: React.MouseEvent) => {
                 e.stopPropagation();
-                setShowMonsterGuide((v) => !v);
+                toggleMonsterGuide();
               }}
               className="ml-2 p-0 flex items-center justify-center aspect-square"
               title={showMonsterGuide ? "Show Pseudocode" : "Show Monster Guide"}
@@ -401,7 +402,7 @@ export function PatternCard({ currentPattern, onPatternChange, patternNumber }: 
           size="icon"
           onClick={(e: React.MouseEvent) => {
             e.stopPropagation();
-            setShowMonsterGuide((v) => !v);
+            toggleMonsterGuide();
           }}
           className="ml-2 p-0 flex items-center justify-center aspect-square"
           title={showMonsterGuide ? "Show Pseudocode" : "Show Monster Guide"}
