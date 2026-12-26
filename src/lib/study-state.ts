@@ -2,7 +2,7 @@ import { guideEntries } from "@/components/features/algorithm-practice/guide";
 import { allConcepts } from "@/components/features/CSMath/concepts";
 import { loadAttempts, summarize } from "@/components/features/interview/history/attempts";
 import { problems } from "@/components/features/interview/problems";
-import { chapters } from "@/components/features/systemsDesign/chapters";
+import { topics } from "@/components/features/systemsDesign/topics";
 import { allTutorials, isTutorialDone } from "@/components/features/tutorials/catalog";
 import { problemsForTutorial, trainerPatternForTutorial } from "@/lib/study-links";
 import {
@@ -75,7 +75,7 @@ export const CHECK_PAGES = {
   "systems-design": {
     name: "Systems Design",
     path: "/systems-design",
-    title: titleFrom(chapters, (c) => c.title),
+    title: titleFrom(topics, (t) => t.title),
   },
 } satisfies Record<
   string,

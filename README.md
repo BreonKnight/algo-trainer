@@ -20,7 +20,7 @@ Timed coding interview practice that runs entirely in your browser. Pick a probl
 
 **Pattern library.** More than 120 algorithm write ups with complexity, pseudocode and a reference Python implementation. Monster Hunter themed explanations are available behind a toggle for anyone who likes their graph algorithms with a side of monster tracking.
 
-**Everything else.** A Python REPL, video tutorials, CS math and systems design notes, a timebox timer, and a background music player with J Dilla and Madlib instrumentals.
+**Everything else.** A Python REPL, video tutorials, CS math and systems design notes, a timebox timer, and a music player for YouTube songs you add yourself.
 
 ## How grading works
 

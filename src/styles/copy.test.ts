@@ -49,7 +49,7 @@ describe("page copy", () => {
 
   it("uses no en or em dashes in the study content", () => {
     for (const file of [
-      "src/components/features/systemsDesign/chapters.ts",
+      "src/components/features/systemsDesign/topics.ts",
       "src/components/features/algorithm-practice/AlgoGuide.tsx",
     ]) {
       expect(readFileSync(resolve(file), "utf8"), file).not.toMatch(/[\u2013\u2014]/);
@@ -57,10 +57,7 @@ describe("page copy", () => {
   });
 
   it("drops the filler line from the systems design notes", () => {
-    const notes = readFileSync(
-      resolve("src/components/features/systemsDesign/chapters.ts"),
-      "utf8"
-    );
+    const notes = readFileSync(resolve("src/components/features/systemsDesign/topics.ts"), "utf8");
     expect(notes).not.toMatch(/outside the box/);
   });
 });

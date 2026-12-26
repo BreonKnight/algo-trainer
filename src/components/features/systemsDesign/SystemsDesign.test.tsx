@@ -8,8 +8,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ThemeProvider } from "@/components/common/ThemeProvider";
 import { useMonsterHunterStore } from "@/components/features/algorithm-trainer/hooks/useMonsterHunterMode";
-import { chapters } from "@/components/features/systemsDesign/chapters";
 import SystemsDesign from "@/components/features/systemsDesign/SystemsDesign";
+import { TOPIC_GROUPS, topics } from "@/components/features/systemsDesign/topics";
 
 let currentSearch = "";
 function LocationProbe() {
@@ -27,8 +27,8 @@ const renderAt = (path = "/systems-design") =>
     </ThemeProvider>
   );
 
-const chapterTitle = () => screen.getByRole("heading", { level: 2 }).textContent;
-const chapter = (n: number) => chapters.find((c) => c.number === n)!;
+const topicTitle = () => screen.getByRole("heading", { level: 2 }).textContent;
+const topic = (slug: string) => topics.find((t) => t.slug === slug)!;
 
 beforeEach(() => {
   localStorage.clear();
@@ -42,15 +42,15 @@ describe("SystemsDesign", () => {
     fireEvent.click(screen.getByRole("button", { name: "Show answer" }));
     fireEvent.click(screen.getByRole("button", { name: "Got it" }));
     const saved = JSON.parse(localStorage.getItem("quiz.checks") ?? "{}");
-    expect(saved[`systems-design:${chapters[0].slug}`]).toMatchObject({ correct: 1, total: 1 });
+    expect(saved[`systems-design:${topics[0].slug}`]).toMatchObject({ correct: 1, total: 1 });
     const nav = screen.getByRole("navigation", { name: "Topics" });
     const studied = within(nav).getByRole("button", { name: /, studied$/ });
     expect(studied.getAttribute("aria-current")).toBe("page");
   });
 
-  it("opens on chapter 1 with every section visible", () => {
+  it("opens on the first topic with every section visible", () => {
     renderAt();
-    expect(chapterTitle()).toBe(chapter(1).title);
+    expect(topicTitle()).toBe(topics[0].title);
     for (const name of [
       "Key ideas",
       "Takeaways",
@@ -63,30 +63,28 @@ describe("SystemsDesign", () => {
     }
   });
 
-  it("lists the chapters in book order under the book's three parts", () => {
+  it("lists the topics under their groups, in study order", () => {
     renderAt();
     const nav = screen.getByRole("navigation", { name: "Topics" });
-    for (const part of ["Foundations of Data Systems", "Distributed Data", "Derived Data"]) {
-      expect(within(nav).getByText(part)).toBeTruthy();
-    }
+    for (const group of TOPIC_GROUPS) expect(within(nav).getByText(group)).toBeTruthy();
     const titles = within(nav)
       .getAllByRole("button")
       .map((b) => b.textContent);
-    expect(titles).toEqual([...chapters].sort((a, b) => a.number - b.number).map((c) => c.title));
+    expect(titles).toEqual(topics.map((t) => t.title));
   });
 
-  it("opens the chapter in the address and switches from the list", () => {
+  it("opens the topic in the address and switches from the list", () => {
     renderAt("/systems-design?topic=replication");
-    expect(chapterTitle()).toBe(chapter(5).title);
+    expect(topicTitle()).toBe(topic("replication").title);
     const nav = screen.getByRole("navigation", { name: "Topics" });
-    fireEvent.click(within(nav).getByRole("button", { name: chapter(7).title }));
-    expect(chapterTitle()).toBe(chapter(7).title);
-    expect(currentSearch).toBe(`?topic=${chapter(7).slug}`);
+    fireEvent.click(within(nav).getByRole("button", { name: topic("caching").title }));
+    expect(topicTitle()).toBe(topic("caching").title);
+    expect(currentSearch).toBe("?topic=caching");
   });
 
   it("hides the answer until it is revealed", () => {
     renderAt("/systems-design?topic=replication");
-    const { answer } = chapter(5).check;
+    const { answer } = topic("replication").check;
     expect(screen.queryByText(answer)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Show answer" }));
     expect(screen.getByText(answer)).toBeTruthy();
@@ -95,17 +93,20 @@ describe("SystemsDesign", () => {
   it("keeps the real notes in Monster Hunter mode and adds the analogy", () => {
     useMonsterHunterStore.setState({ enabled: true });
     renderAt();
-    const c = chapter(1);
-    expect(chapterTitle()).toBe(c.monsterHunter.title);
-    expect(screen.getByText(c.monsterHunter.summary)).toBeTruthy();
-    expect(screen.getByText(c.takeaways[0])).toBeTruthy();
+    const t = topics[0];
+    expect(topicTitle()).toBe(t.monsterHunter.title);
+    expect(screen.getByText(t.monsterHunter.summary)).toBeTruthy();
+    expect(screen.getByText(t.takeaways[0])).toBeTruthy();
   });
 
-  it("keeps the attribution and the Monster Hunter switch in the page header", () => {
+  it("presents its own notes, with books as further reading and the Monster Hunter switch in the header", () => {
     renderAt();
     const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
-    expect(header.textContent).toMatch(/adapted from Martin Kleppmann/);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Systems Design");
+    expect(header.textContent).not.toMatch(/adapted|Kleppmann/i);
     expect(header.querySelector("[role='switch']")).toBeTruthy();
+    expect(screen.getByText(/Further reading/)).toBeTruthy();
+    expect(screen.queryByText(/adapted from|chapter notes/i)).toBeNull();
   });
 
   it("styles itself from theme tokens, not per theme branches", () => {

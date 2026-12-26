@@ -1,2 +1,2 @@
 export { default as SystemsDesign } from "./SystemsDesign";
-export * from "./chapters";
+export * from "./topics";

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { guideEntries } from "@/components/features/algorithm-practice/guide";
 import { allConcepts } from "@/components/features/CSMath/concepts";
-import { chapters } from "@/components/features/systemsDesign/chapters";
+import { topics } from "@/components/features/systemsDesign/topics";
 import { dayKey } from "@/lib/study-plan";
 import {
   CHECK_PAGES,
@@ -35,7 +35,7 @@ describe("study storage", () => {
 
   it("knows the title of every page that has a check", () => {
     expect(CHECK_PAGES["algo-guide"].title(guideEntries[0].slug)).toBe(guideEntries[0].name);
-    expect(CHECK_PAGES["systems-design"].title(chapters[0].slug)).toBe(chapters[0].title);
+    expect(CHECK_PAGES["systems-design"].title(topics[0].slug)).toBe(topics[0].title);
     expect(CHECK_PAGES["cs-math"].title("no-such-topic")).toBeUndefined();
   });
 

@@ -36,7 +36,7 @@ const learning = [
   {
     to: "/systems-design",
     label: "Systems Design",
-    text: "Chapter notes for Designing Data-Intensive Applications.",
+    text: "Caching, replication, sharding, queues and the other building blocks of design interviews.",
   },
 ];
 
@@ -106,18 +106,18 @@ const AboutPage = () => (
             attempts and progress are saved in local storage, so they stay on your machine.
           </p>
           <p>
-            The bar at the top has a tip or fact, a timebox timer and a music player with some J
-            Dilla and Madlib instrumentals.
+            The bar at the top has a tip or fact, a timebox timer and a music player for YouTube
+            songs you add yourself. The video shows in a small card in the corner while it plays.
           </p>
         </section>
 
         <section className="space-y-4">
           <h2 className="text-2xl font-semibold">Credits</h2>
           <p className="text-muted-foreground">
-            The systems design notes are adapted from Martin Kleppmann&apos;s{" "}
-            <em>Designing Data-Intensive Applications</em>. Tutorial videos belong to their creators
-            and are embedded from YouTube. Monster Hunter mode is unofficial fan content and
-            isn&apos;t affiliated with Capcom.
+            The systems design notes are written for this site; Martin Kleppmann&apos;s{" "}
+            <em>Designing Data-Intensive Applications</em> is the book to read next. Tutorial videos
+            belong to their creators and are embedded from YouTube. Monster Hunter mode is
+            unofficial fan content and isn&apos;t affiliated with Capcom.
           </p>
           <p>
             The source is on{" "}
