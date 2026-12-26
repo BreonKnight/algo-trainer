@@ -57,7 +57,9 @@ const AppContent = memo(function AppContent() {
           path="/"
           element={
             <Suspense
-              fallback={<div className="flex items-center justify-center h-screen">Loading...</div>}
+              fallback={
+                <div className="flex min-h-[50vh] items-center justify-center">Loading...</div>
+              }
             >
               <InterviewList />
             </Suspense>
@@ -67,7 +69,9 @@ const AppContent = memo(function AppContent() {
           path="/interview"
           element={
             <Suspense
-              fallback={<div className="flex items-center justify-center h-screen">Loading...</div>}
+              fallback={
+                <div className="flex min-h-[50vh] items-center justify-center">Loading...</div>
+              }
             >
               <InterviewList />
             </Suspense>
@@ -78,7 +82,9 @@ const AppContent = memo(function AppContent() {
           element={
             <Suspense
               fallback={
-                <div className="flex items-center justify-center h-screen">Loading problem...</div>
+                <div className="flex min-h-[50vh] items-center justify-center">
+                  Loading problem...
+                </div>
               }
             >
               <ProblemView />
@@ -90,7 +96,7 @@ const AppContent = memo(function AppContent() {
           element={
             <Suspense
               fallback={
-                <div className="flex items-center justify-center h-screen">
+                <div className="flex min-h-[50vh] items-center justify-center">
                   Loading progress view...
                 </div>
               }
@@ -106,7 +112,7 @@ const AppContent = memo(function AppContent() {
           element={
             <Suspense
               fallback={
-                <div className="flex items-center justify-center h-screen">
+                <div className="flex min-h-[50vh] items-center justify-center">
                   Loading Python techniques...
                 </div>
               }
@@ -120,7 +126,7 @@ const AppContent = memo(function AppContent() {
           element={
             <Suspense
               fallback={
-                <div className="flex items-center justify-center h-screen">
+                <div className="flex min-h-[50vh] items-center justify-center">
                   Loading practice environment...
                 </div>
               }
@@ -134,7 +140,7 @@ const AppContent = memo(function AppContent() {
           element={
             <Suspense
               fallback={
-                <div className="flex items-center justify-center h-screen">
+                <div className="flex min-h-[50vh] items-center justify-center">
                   Loading systems design...
                 </div>
               }
@@ -148,7 +154,7 @@ const AppContent = memo(function AppContent() {
           element={
             <Suspense
               fallback={
-                <div className="flex items-center justify-center h-screen">
+                <div className="flex min-h-[50vh] items-center justify-center">
                   Loading algorithm trainer...
                 </div>
               }
@@ -162,7 +168,7 @@ const AppContent = memo(function AppContent() {
           element={
             <Suspense
               fallback={
-                <div className="flex items-center justify-center h-screen">
+                <div className="flex min-h-[50vh] items-center justify-center">
                   Loading algorithm guide...
                 </div>
               }
@@ -176,7 +182,7 @@ const AppContent = memo(function AppContent() {
           element={
             <Suspense
               fallback={
-                <div className="flex items-center justify-center h-screen">
+                <div className="flex min-h-[50vh] items-center justify-center">
                   Loading algorithm comparison...
                 </div>
               }
@@ -190,7 +196,9 @@ const AppContent = memo(function AppContent() {
           element={
             <Suspense
               fallback={
-                <div className="flex items-center justify-center h-screen">Loading CS Math...</div>
+                <div className="flex min-h-[50vh] items-center justify-center">
+                  Loading CS Math...
+                </div>
               }
             >
               <CSMath />
@@ -203,7 +211,7 @@ const AppContent = memo(function AppContent() {
             element={
               <Suspense
                 fallback={
-                  <div className="flex items-center justify-center h-screen">Loading...</div>
+                  <div className="flex min-h-[50vh] items-center justify-center">Loading...</div>
                 }
               >
                 <PatternManagement />
@@ -215,7 +223,9 @@ const AppContent = memo(function AppContent() {
           path="/about"
           element={
             <Suspense
-              fallback={<div className="flex items-center justify-center h-screen">Loading...</div>}
+              fallback={
+                <div className="flex min-h-[50vh] items-center justify-center">Loading...</div>
+              }
             >
               <AboutPage />
             </Suspense>
@@ -226,7 +236,7 @@ const AppContent = memo(function AppContent() {
           element={
             <Suspense
               fallback={
-                <div className="flex items-center justify-center h-screen">
+                <div className="flex min-h-[50vh] items-center justify-center">
                   Loading design system...
                 </div>
               }
@@ -242,11 +252,11 @@ const AppContent = memo(function AppContent() {
   );
 
   return (
-    <div className="min-h-screen w-full bg-main">
+    <div className="flex w-full flex-1 flex-col bg-main">
       <Navigation />
-      <div className="pt-16">
+      <div className="flex flex-1 flex-col pt-16">
         <TopBar compact={isInterview} showTimer={showTimer} />
-        <main className={isInterview ? "pt-4 pb-24" : "pt-4"}>{routeElements}</main>
+        <main className={isInterview ? "flex-1 pb-24 pt-4" : "flex-1 pt-4"}>{routeElements}</main>
       </div>
       <Toaster position="bottom-left" richColors theme={toasterTheme(theme)} />
     </div>
@@ -257,10 +267,10 @@ function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider>
-        <div className="min-h-screen bg-background">
-          <div className="container mx-auto">
+        <div className="flex min-h-screen flex-col bg-background">
+          <div className="container mx-auto flex flex-1 flex-col">
             <AppContent />
-            <div className="mt-4 text-center text-sm text-secondary flex-none">
+            <div className="flex-none py-3 text-center text-sm text-secondary">
               Created by{" "}
               <a
                 href="https://breon.xyz"
