@@ -1,5 +1,4 @@
-import { motion } from "framer-motion";
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link, useParams, Navigate } from "react-router-dom";
 
 import type { PatternKey } from "@/components/features/algorithm-trainer/types/types";
@@ -35,62 +34,53 @@ interface TutorialsByCategory {
   [category: string]: RawTutorial[];
 }
 
-const getThemeClasses = () => ({
-  container: "p-6 max-w-7xl mx-auto",
-  heading: "text-4xl sm:text-5xl font-bold mb-6 leading-[1.15] pb-2 text-[var(--card-text)]",
-  card:
-    "p-6 rounded-2xl shadow-lg border transition-all duration-300 transform hover:-translate-y-1 mb-8 " +
-    "bg-[var(--card-bg)] border-[var(--card-border)] text-[var(--card-text)] hover:shadow-xl",
-  notFoundCard:
-    "p-8 text-center rounded-2xl shadow-lg border max-w-xl mx-auto mt-16 " +
-    "bg-[var(--card-bg)] border-[var(--card-border)] text-[var(--card-text)]",
-  notFoundHeading: "text-2xl font-bold mb-4 text-[var(--card-text)]",
-  notFoundText: "mb-6 text-[var(--text-secondary)]",
-  notFoundButton:
-    "inline-block px-4 py-2 rounded transition-colors " +
-    "bg-[var(--button-bg)] text-[var(--button-text)] hover:bg-[var(--button-hover-bg)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]",
-});
+const CATEGORIES: [string, string][] = [
+  ["sorting", "Sorting"],
+  ["searching", "Searching"],
+  ["graph", "Graphs"],
+  ["dynamic-programming", "Dynamic Programming"],
+  ["string", "Strings"],
+  ["data-structures", "Data Structures"],
+];
 
 export function TutorialList() {
-  const themeClasses = getThemeClasses();
   const tutorials = tutorialsData as TutorialsByCategory;
-
-  const sortedCategories = useMemo(() => {
-    return Object.entries(tutorials).sort(([a], [b]) => a.localeCompare(b));
-  }, [tutorials]);
 
   return (
     <Background>
-      <div className={themeClasses.container}>
-        <motion.h1
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-4xl sm:text-5xl font-bold mb-6 leading-[1.15] pb-2 text-[var(--card-text)] text-center"
-        >
-          Tutorials
-        </motion.h1>
-        <div className="mx-auto mb-10 w-32 h-2 rounded-full bg-gradient-to-r from-[var(--accent)] via-[var(--accent2)] to-[var(--accent3)] opacity-80 animate-gradient-x"></div>
+      <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-2 sm:px-6">
+        <header className="mb-8">
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground">Tutorials</h1>
+          <p className="mt-1 max-w-prose text-sm text-muted-foreground">
+            One page per algorithm: how it works, code in Python and JavaScript, and a short quiz.
+          </p>
+        </header>
 
-        {sortedCategories.map(([category, categoryTutorials]) => (
-          <div key={category} className={themeClasses.card}>
-            <h2 className="text-xl font-semibold mb-4 capitalize text-[var(--card-text)] border-b border-[var(--card-border)] pb-2">
-              {category.replace("-", " ")}
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {categoryTutorials.map((tutorial) => (
-                <TutorialListItem key={tutorial.id} tutorial={tutorial} />
-              ))}
-            </div>
-          </div>
-        ))}
+        <div className="space-y-10">
+          {CATEGORIES.filter(([key]) => tutorials[key]?.length).map(([key, name]) => (
+            <section key={key} aria-labelledby={`tutorials-${key}`}>
+              <div className="mb-3 flex items-baseline gap-2 border-b border-border pb-2">
+                <h2 id={`tutorials-${key}`} className="text-lg font-semibold text-foreground">
+                  {name}
+                </h2>
+                <span className="text-xs text-muted-foreground">{tutorials[key].length}</span>
+              </div>
+              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {tutorials[key].map((tutorial) => (
+                  <li key={tutorial.id}>
+                    <TutorialListItem tutorial={tutorial} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       </div>
     </Background>
   );
 }
 
 export function TutorialRoute() {
-  const themeClasses = getThemeClasses();
   const { algorithm } = useParams();
   const [tutorials, setTutorials] = useState<Tutorial[]>([]);
 
@@ -126,13 +116,16 @@ export function TutorialRoute() {
   if (tutorials.length === 0) {
     return (
       <Background>
-        <div className={themeClasses.notFoundCard}>
-          <h1 className={themeClasses.notFoundHeading}>Tutorial Not Found</h1>
-          <p className={themeClasses.notFoundText}>
+        <div className="mx-auto mt-16 max-w-xl rounded-xl border border-border bg-card p-8 text-center">
+          <h1 className="mb-3 text-2xl font-semibold text-foreground">Tutorial Not Found</h1>
+          <p className="mb-6 text-muted-foreground">
             We couldn't find a tutorial for "{algorithm}". Please check the spelling or browse our
             available tutorials.
           </p>
-          <Link to="/tutorials" className={themeClasses.notFoundButton}>
+          <Link
+            to="/tutorials"
+            className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             Browse Tutorials
           </Link>
         </div>

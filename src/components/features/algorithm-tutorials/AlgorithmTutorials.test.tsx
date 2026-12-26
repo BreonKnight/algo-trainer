@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -33,6 +36,39 @@ describe("tutorials pages", () => {
     expect(screen.getAllByRole("link", { name: /Fenwick Tree/ })).toHaveLength(1);
     expect(screen.queryByText(/Binary Indexed Tree$/)).toBeNull();
     expect(screen.getAllByRole("link", { name: /Union Find/ })).toHaveLength(1);
+  });
+
+  it("groups topics in the order they are usually learned", () => {
+    renderAt("/tutorials");
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(headings).toEqual([
+      "Sorting",
+      "Searching",
+      "Graphs",
+      "Dynamic Programming",
+      "Strings",
+      "Data Structures",
+    ]);
+  });
+
+  it("shows the level and length on each topic", () => {
+    renderAt("/tutorials");
+    const card = screen.getByRole("link", { name: /Binary Search/ });
+    expect(card.getAttribute("href")).toBe("/tutorials/binary-search");
+    expect(within(card).getByText("Beginner · 10 min")).toBeTruthy();
+    expect(within(card).getByRole("heading", { level: 3 }).textContent).toBe("Binary Search");
+  });
+
+  it("styles the list from theme tokens, not per theme colors", () => {
+    for (const file of ["AlgorithmTutorials.tsx", "TutorialListItem.tsx"]) {
+      const source = readFileSync(
+        resolve("src/components/features/algorithm-tutorials", file),
+        "utf8"
+      );
+      expect(source).not.toMatch(/theme ===/);
+      expect(source).not.toMatch(/framer-motion/);
+      expect(source).not.toMatch(/#[0-9a-fA-F]{3,6}\b/);
+    }
   });
 
   it("opens a tutorial whose prerequisites are not done, and links to them", () => {
