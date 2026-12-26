@@ -1,17 +1,17 @@
-import { CalendarClock, Download, Route, Upload } from "lucide-react";
+import { BookOpen, CalendarClock, Download, Route, Upload } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ThemedCard } from "@/components/ui/themed-card";
+import { tutorialCategories } from "@/components/features/tutorials/catalog";
+import { Progress } from "@/components/ui/progress";
 import { exportProgress, importProgress, parseProgressFile } from "@/lib/progress-file";
-import { type StudyStep, dueReviews } from "@/lib/study-plan";
-import type { StudyState } from "@/lib/study-plan";
+import { type QuizResult, type StudyState, type StudyStep, dueItems } from "@/lib/study-plan";
 import { studyCatalog } from "@/lib/study-state";
 
 const STEP_NAME: Record<StudyStep["kind"], string> = {
   review: "Review",
   quiz: "Take the quiz",
+  trainer: "Practice in the trainer",
   practice: "Solve",
   learn: "Learn",
 };
@@ -19,7 +19,7 @@ const STEP_NAME: Record<StudyStep["kind"], string> = {
 const rowLink =
   "flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2 text-sm text-foreground transition-colors hover:border-primary/60 hover:bg-primary/10";
 
-function Panel({
+export function Panel({
   title,
   description,
   icon: Icon,
@@ -32,19 +32,17 @@ function Panel({
 }) {
   const id = useId();
   return (
-    <section aria-labelledby={id}>
-      <ThemedCard className="h-full">
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <Icon className="h-5 w-5 text-accent" aria-hidden="true" />
-            <CardTitle id={id} className="text-lg">
-              {title}
-            </CardTitle>
-          </div>
-          <CardDescription>{description}</CardDescription>
-        </CardHeader>
-        <CardContent>{children}</CardContent>
-      </ThemedCard>
+    <section aria-labelledby={id} className="h-full">
+      <div className="h-full rounded-lg border border-border bg-card p-5">
+        <div className="flex items-center gap-2">
+          <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+          <h2 id={id} className="text-base font-semibold text-foreground">
+            {title}
+          </h2>
+        </div>
+        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+        <div className="mt-4">{children}</div>
+      </div>
     </section>
   );
 }
@@ -59,7 +57,7 @@ export function UpNext({ steps }: { steps: StudyStep[] }) {
       {steps.length ? (
         <ul className="space-y-2">
           {steps.map((step) => (
-            <li key={`${step.kind}-${step.tutorialId}`}>
+            <li key={`${step.kind}-${step.key}`}>
               <Link to={step.to} className={rowLink}>
                 <span className="font-medium">{step.label}</span>
                 <span className="text-xs text-muted-foreground">{STEP_NAME[step.kind]}</span>
@@ -76,23 +74,29 @@ export function UpNext({ steps }: { steps: StudyStep[] }) {
   );
 }
 
+const lastTime = (result: QuizResult) =>
+  result.total === 1
+    ? result.correct
+      ? "right last time"
+      : "missed last time"
+    : `${result.correct} of ${result.total} last time`;
+
 export function DueForReview({ state, now }: { state: StudyState; now: number }) {
-  const titles = new Map(studyCatalog.tutorials.map((t) => [t.id, t.title]));
-  const due = dueReviews(state.quiz, now).filter(({ tutorialId }) => titles.has(tutorialId));
+  const due = dueItems(state, studyCatalog, now);
   return (
     <Panel
       title="Due for review"
-      description="Quizzes come back after 1 day, then 3, 7, 14 and 30 while you keep getting them right."
+      description="Quizzes, checks and missed problems come back after 1 day, then 3, 7, 14 and 30 while you keep getting them right."
       icon={CalendarClock}
     >
       {due.length ? (
         <ul className="space-y-2">
-          {due.map(({ tutorialId, result }) => (
-            <li key={tutorialId}>
-              <Link to={`/tutorials/${tutorialId}#quiz`} className={rowLink}>
-                <span className="font-medium">{titles.get(tutorialId)}</span>
-                <span className="text-xs text-muted-foreground">
-                  {result.correct} of {result.total} last time
+          {due.map((item) => (
+            <li key={item.key}>
+              <Link to={item.to} className={rowLink}>
+                <span className="font-medium">{item.label}</span>
+                <span className="text-right text-xs text-muted-foreground">
+                  {item.source} · {lastTime(item.result)}
                 </span>
               </Link>
             </li>
@@ -100,9 +104,39 @@ export function DueForReview({ state, now }: { state: StudyState; now: number })
         </ul>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Nothing is due. Take a tutorial quiz and it will show up here when it is time to review.
+          Nothing is due. Quizzes, checks and missed problems show up here when it is time to review
+          them.
         </p>
       )}
+    </Panel>
+  );
+}
+
+export function TutorialsByCategory({ state }: { state: StudyState }) {
+  return (
+    <Panel
+      title="Tutorials"
+      description="How far you are through each group of tutorials."
+      icon={BookOpen}
+    >
+      <ul className="space-y-3">
+        {tutorialCategories.map((category) => {
+          const ids = category.tutorials.map((t) => t.id);
+          const done = ids.filter((id) => state.done.has(id)).length;
+          const quizzed = ids.filter((id) => state.quiz[id]).length;
+          return (
+            <li key={category.key} aria-label={category.name} className="space-y-1.5">
+              <div className="flex items-baseline justify-between gap-2 text-sm">
+                <span className="font-medium text-foreground">{category.name}</span>
+                <span className="text-xs text-muted-foreground">
+                  {done} of {ids.length} done · {quizzed} quizzed
+                </span>
+              </div>
+              <Progress value={Math.round((done / ids.length) * 100)} className="h-1.5" />
+            </li>
+          );
+        })}
+      </ul>
     </Panel>
   );
 }
