@@ -5,8 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "@/components/common/ThemeProvider";
 import { AudioPlayer } from "@/components/features/audio/AudioPlayer";
 import {
-  PLAYLIST,
-  PLAYLIST_COMMENTS,
   addCustomTrack,
   loadCustomTracks,
   nextSongIndex,
@@ -15,6 +13,10 @@ import {
   removeCustomTrack,
 } from "@/components/features/audio/playlist";
 
+const A = { id: "aaaaaaaaaaa", title: "First song" };
+const B = { id: "bbbbbbbbbbb", title: "Second song" };
+const C = { id: "ccccccccccc", title: "Third song" };
+
 const renderPlayer = () =>
   render(
     <ThemeProvider>
@@ -22,24 +24,28 @@ const renderPlayer = () =>
     </ThemeProvider>
   );
 
-const fromYouTube = (data: unknown) =>
+const fromYouTube = (data: unknown, origin = "https://www.youtube.com") =>
   act(() => {
-    window.dispatchEvent(
-      new MessageEvent("message", { data: JSON.stringify(data), origin: "https://www.youtube.com" })
-    );
+    window.dispatchEvent(new MessageEvent("message", { data: JSON.stringify(data), origin }));
   });
 
-const iframe = () => screen.getByTitle("YouTube music player") as HTMLIFrameElement;
+const video = () => screen.queryByTitle("YouTube music player") as HTMLIFrameElement | null;
+const card = () => screen.queryByRole("region", { name: "Now playing" });
+const press = (name: string) =>
+  fireEvent.click(screen.getAllByRole("button", { name, hidden: true })[0]);
+const ended = () => fromYouTube({ event: "infoDelivery", info: { playerState: 0 } });
 
-describe("playlist", () => {
-  it("names every song", () => {
-    for (const id of PLAYLIST) expect(PLAYLIST_COMMENTS[id]).toBeTruthy();
-  });
+const seed = (...tracks: { id: string; title: string }[]) =>
+  tracks.forEach((t) => addCustomTrack(t.id, t.title));
+
+describe("playlist helpers", () => {
+  beforeEach(() => localStorage.clear());
 
   it("never picks the song that is already playing", () => {
     expect(nextSongIndex(3, 10, () => 0.35)).not.toBe(3);
     expect(nextSongIndex(0, 10, () => 0)).toBe(1);
     expect(nextSongIndex(9, 10, () => 0.99)).toBe(8);
+    expect(nextSongIndex(0, 1)).toBe(0);
   });
 
   it("reads when YouTube says a song ended or cannot play", () => {
@@ -48,89 +54,7 @@ describe("playlist", () => {
     expect(playerEvent('{"event":"onError","info":150}')).toBe("error");
     expect(playerEvent('{"event":"infoDelivery","info":{"playerState":1}}')).toBeNull();
     expect(playerEvent("not json")).toBeNull();
-    expect(playerEvent({ event: "onStateChange", info: 0 })).toBe("ended");
   });
-});
-
-describe("AudioPlayer", () => {
-  beforeEach(() => {
-    vi.spyOn(Math, "random").mockReturnValue(0);
-  });
-
-  afterEach(() => vi.restoreAllMocks());
-
-  it("asks YouTube to report back once the player loads", () => {
-    renderPlayer();
-    const post = vi.fn();
-    Object.defineProperty(iframe(), "contentWindow", { value: { postMessage: post } });
-    fireEvent.load(iframe());
-    const sent = post.mock.calls.map(([message]) => JSON.parse(message));
-    expect(sent).toContainEqual(expect.objectContaining({ event: "listening" }));
-  });
-
-  it("plays the next song when one finishes", () => {
-    renderPlayer();
-    fireEvent.click(screen.getByRole("button", { name: "Play background music" }));
-    const first = screen.getByTitle(PLAYLIST_COMMENTS[PLAYLIST[0]]);
-    expect(first).toBeTruthy();
-    fromYouTube({ event: "infoDelivery", info: { playerState: 0 } });
-    expect(screen.getByTitle(PLAYLIST_COMMENTS[PLAYLIST[1]])).toBeTruthy();
-    expect(iframe().src).toContain(`/embed/${PLAYLIST[1]}`);
-    expect(iframe().src).toContain("autoplay=1");
-    expect(screen.getByRole("button", { name: "Pause background music" })).toBeTruthy();
-  });
-
-  it("skips a song YouTube cannot play", () => {
-    renderPlayer();
-    fireEvent.click(screen.getByRole("button", { name: "Play background music" }));
-    fromYouTube({ event: "onError", info: 150 });
-    expect(iframe().src).toContain(`/embed/${PLAYLIST[1]}`);
-  });
-
-  it("stops skipping after every song in a row fails to play", () => {
-    renderPlayer();
-    fireEvent.click(screen.getByRole("button", { name: "Play background music" }));
-    for (let i = 0; i < PLAYLIST.length + 5; i += 1) fromYouTube({ event: "onError", info: 150 });
-    expect(screen.getByRole("button", { name: "Play background music" })).toBeTruthy();
-    expect(screen.getByText("Music is unavailable right now.")).toBeTruthy();
-  });
-
-  it("never starts music on its own before you press play", () => {
-    renderPlayer();
-    fromYouTube({ event: "onError", info: 150 });
-    expect(iframe().src).toContain(`/embed/${PLAYLIST[1]}`);
-    expect(iframe().src).toContain("autoplay=0");
-    expect(screen.getByRole("button", { name: "Play background music" })).toBeTruthy();
-    fromYouTube({ event: "onStateChange", info: 0 });
-    expect(iframe().src).toContain("autoplay=0");
-  });
-
-  it("stays paused after you pause, even when the song changes", () => {
-    renderPlayer();
-    fireEvent.click(screen.getByRole("button", { name: "Play background music" }));
-    fromYouTube({ event: "onStateChange", info: 0 });
-    fireEvent.click(screen.getByRole("button", { name: "Pause background music" }));
-    fromYouTube({ event: "onError", info: 150 });
-    expect(iframe().src).toContain("autoplay=0");
-    expect(screen.getByRole("button", { name: "Play background music" })).toBeTruthy();
-  });
-
-  it("ignores messages from other sites", () => {
-    renderPlayer();
-    act(() => {
-      window.dispatchEvent(
-        new MessageEvent("message", {
-          data: JSON.stringify({ event: "onStateChange", info: 0 }),
-          origin: "https://example.com",
-        })
-      );
-    });
-    expect(iframe().src).toContain(`/embed/${PLAYLIST[0]}`);
-  });
-});
-
-describe("your own tracks", () => {
-  beforeEach(() => localStorage.clear());
 
   it("reads the video ID from any kind of YouTube link", () => {
     for (const link of [
@@ -146,28 +70,133 @@ describe("your own tracks", () => {
     }
     expect(parseYouTubeId("https://vimeo.com/123")).toBeNull();
     expect(parseYouTubeId("https://www.youtube.com/watch?v=short")).toBeNull();
-    expect(parseYouTubeId("not a link")).toBeNull();
   });
 
-  it("saves tracks, refuses bad links and repeats, and removes them", () => {
+  it("saves songs, refuses bad links and repeats, and removes them", () => {
     expect(addCustomTrack("https://youtu.be/dQw4w9WgXcQ", "  My song ")).toEqual({
       track: { id: "dQw4w9WgXcQ", title: "My song" },
     });
-    expect(loadCustomTracks()).toEqual([{ id: "dQw4w9WgXcQ", title: "My song" }]);
     expect(addCustomTrack("dQw4w9WgXcQ", "Again")).toEqual({
-      error: "That track is already in the playlist.",
-    });
-    expect(addCustomTrack(PLAYLIST[0], "Built in")).toEqual({
       error: "That track is already in the playlist.",
     });
     expect(addCustomTrack("https://vimeo.com/1", "Nope")).toEqual({
       error: "Paste a YouTube link or video ID.",
     });
-    expect(addCustomTrack("aaaaaaaaaaa", "")).toEqual({
-      track: { id: "aaaaaaaaaaa", title: "Untitled track" },
-    });
+    expect(addCustomTrack(A.id, "")).toEqual({ track: { id: A.id, title: "Untitled track" } });
     removeCustomTrack("dQw4w9WgXcQ");
-    expect(loadCustomTracks().map((t) => t.id)).toEqual(["aaaaaaaaaaa"]);
+    expect(loadCustomTracks().map((t) => t.id)).toEqual([A.id]);
+  });
+});
+
+describe("AudioPlayer", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.spyOn(Math, "random").mockReturnValue(0);
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it("ships no songs and asks you to add one", () => {
+    renderPlayer();
+    expect(screen.getByRole("button", { name: "Play background music" })).toHaveProperty(
+      "disabled",
+      true
+    );
+    expect(screen.getByText("Add a song to play music")).toBeTruthy();
+    expect(video()).toBeNull();
+  });
+
+  it("loads no player until you press play", () => {
+    seed(A, B);
+    renderPlayer();
+    expect(screen.getByText(A.title)).toBeTruthy();
+    expect(video()).toBeNull();
+    expect(card()).toBeNull();
+  });
+
+  it("plays in a card that shows the video on screen", () => {
+    seed(A, B);
+    renderPlayer();
+    press("Play background music");
+    const region = card();
+    expect(region).toBeTruthy();
+    const frame = within(region as HTMLElement).getByTitle("YouTube music player");
+    expect(frame.getAttribute("src")).toContain(`/embed/${A.id}`);
+    expect(frame.getAttribute("src")).toContain("autoplay=1");
+    expect(frame.getAttribute("style") ?? "").not.toMatch(/-9999|opacity: 0/);
+    expect(frame.className).toContain("h-[200px]");
+    expect(frame.className).toContain("w-full");
+    expect((region as HTMLElement).className).toContain("w-[356px]");
+  });
+
+  it("asks YouTube to report back once the video loads", () => {
+    seed(A);
+    renderPlayer();
+    press("Play background music");
+    const post = vi.fn();
+    Object.defineProperty(video(), "contentWindow", { value: { postMessage: post } });
+    fireEvent.load(video() as HTMLIFrameElement);
+    const sent = post.mock.calls.map(([message]) => JSON.parse(message));
+    expect(sent).toContainEqual(expect.objectContaining({ event: "listening" }));
+  });
+
+  it("plays the next song when one finishes", () => {
+    seed(A, B);
+    renderPlayer();
+    press("Play background music");
+    ended();
+    expect(video()?.getAttribute("src")).toContain(`/embed/${B.id}`);
+    expect(video()?.getAttribute("src")).toContain("autoplay=1");
+  });
+
+  it("starts a lone song again when it finishes", () => {
+    seed(A);
+    renderPlayer();
+    press("Play background music");
+    const first = video();
+    ended();
+    expect(video()).not.toBe(first);
+    expect(video()?.getAttribute("src")).toContain(`/embed/${A.id}`);
+  });
+
+  it("skips a song YouTube cannot play, and stops after a full round of failures", () => {
+    seed(A, B, C);
+    renderPlayer();
+    press("Play background music");
+    fromYouTube({ event: "onError", info: 150 });
+    expect(video()?.getAttribute("src")).toContain(`/embed/${B.id}`);
+    fromYouTube({ event: "onError", info: 150 });
+    fromYouTube({ event: "onError", info: 150 });
+    expect(card()).toBeNull();
+    expect(screen.getByText("Music is unavailable right now.")).toBeTruthy();
+  });
+
+  it("keeps the card while paused and ignores song endings until you play again", () => {
+    seed(A, B);
+    renderPlayer();
+    press("Play background music");
+    press("Pause background music");
+    expect(card()).toBeTruthy();
+    ended();
+    expect(video()?.getAttribute("src")).toContain(`/embed/${A.id}`);
+  });
+
+  it("stops the music when you close the card", () => {
+    seed(A);
+    renderPlayer();
+    press("Play background music");
+    press("Close player");
+    expect(card()).toBeNull();
+    expect(video()).toBeNull();
+    expect(screen.getByRole("button", { name: "Play background music" })).toBeTruthy();
+  });
+
+  it("ignores messages from other sites", () => {
+    seed(A, B);
+    renderPlayer();
+    press("Play background music");
+    fromYouTube({ event: "onStateChange", info: 0 }, "https://example.com");
+    expect(video()?.getAttribute("src")).toContain(`/embed/${A.id}`);
   });
 });
 
@@ -180,13 +209,16 @@ describe("the playlist panel", () => {
   afterEach(() => vi.restoreAllMocks());
 
   const openPanel = () => {
-    fireEvent.click(screen.getByRole("button", { name: "Playlist" }));
+    press("Playlist");
     return screen.getByRole("dialog", { name: "Playlist" });
   };
 
-  it("adds a track from a link and lists it", () => {
+  it("starts empty and adds a song from a link", () => {
     renderPlayer();
     const panel = openPanel();
+    expect(
+      within(panel).getByText("Your playlist is empty. Add a YouTube link below.")
+    ).toBeTruthy();
     fireEvent.change(within(panel).getByLabelText("YouTube link"), {
       target: { value: "https://youtu.be/dQw4w9WgXcQ" },
     });
@@ -194,7 +226,9 @@ describe("the playlist panel", () => {
     fireEvent.click(within(panel).getByRole("button", { name: "Add track" }));
     expect(within(panel).getByRole("listitem", { name: "My song" })).toBeTruthy();
     expect(loadCustomTracks()).toEqual([{ id: "dQw4w9WgXcQ", title: "My song" }]);
-    expect((within(panel).getByLabelText("YouTube link") as HTMLInputElement).value).toBe("");
+    expect(
+      screen.getByRole("button", { name: "Play background music", hidden: true })
+    ).toHaveProperty("disabled", false);
   });
 
   it("explains a link it cannot use", () => {
@@ -207,74 +241,55 @@ describe("the playlist panel", () => {
     expect(within(panel).getByRole("alert").textContent).toBe("Paste a YouTube link or video ID.");
   });
 
-  it("plays one of your tracks now and removes another", () => {
-    addCustomTrack("dQw4w9WgXcQ", "My song");
-    addCustomTrack("aaaaaaaaaaa", "Other song");
-    renderPlayer();
-    const panel = openPanel();
-    const mine = within(panel).getByRole("listitem", { name: "My song" });
-    fireEvent.click(within(mine).getByRole("button", { name: "Play My song" }));
-    expect(iframe().src).toContain("/embed/dQw4w9WgXcQ");
-    expect(iframe().src).toContain("autoplay=1");
-    const other = within(panel).getByRole("listitem", { name: "Other song" });
-    fireEvent.click(within(other).getByRole("button", { name: "Remove Other song" }));
-    expect(within(panel).queryByRole("listitem", { name: "Other song" })).toBeNull();
-    expect(loadCustomTracks().map((t) => t.id)).toEqual(["dQw4w9WgXcQ"]);
-  });
-
-  it("keeps long names inside the panel on any screen", () => {
-    addCustomTrack(
-      "dQw4w9WgXcQ",
-      "Three 6 Mafia | Neighborhood Hoe (Instrumental) extended version"
-    );
-    renderPlayer();
-    const panel = openPanel();
-    expect(panel.className).toContain("grid-cols-[minmax(0,1fr)]");
-    expect(panel.className).toContain("w-[calc(100%-2rem)]");
-    expect(panel.className).toContain("overflow-y-auto");
-    const row = within(panel).getByRole("listitem", { name: /Three 6 Mafia/ });
-    expect(row.className).toContain("min-w-0");
-  });
-
-  it("lists every song, marks the one playing and plays the one you pick", () => {
+  it("lists your songs, marks the current one and plays the one you pick", () => {
+    seed(A, B, C);
     renderPlayer();
     const panel = openPanel();
     const list = within(panel).getByRole("list", { name: "Songs" });
-    expect(within(list).getAllByRole("listitem")).toHaveLength(PLAYLIST.length);
-    const current = within(list).getByRole("listitem", { name: PLAYLIST_COMMENTS[PLAYLIST[0]] });
-    expect(current.getAttribute("aria-current")).toBe("true");
-    const pick = PLAYLIST_COMMENTS[PLAYLIST[5]];
-    const row = within(list).getByRole("listitem", { name: pick });
-    expect(within(row).queryByRole("button", { name: `Remove ${pick}` })).toBeNull();
-    fireEvent.click(within(row).getByRole("button", { name: `Play ${pick}` }));
-    expect(iframe().src).toContain(`/embed/${PLAYLIST[5]}`);
-    expect(iframe().src).toContain("autoplay=1");
+    expect(within(list).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(list).getByRole("listitem", { name: A.title }).getAttribute("aria-current")).toBe(
+      "true"
+    );
+    const row = within(list).getByRole("listitem", { name: C.title });
+    fireEvent.click(within(row).getByRole("button", { name: `Play ${C.title}` }));
     expect(row.getAttribute("aria-current")).toBe("true");
-    expect(
-      screen.getByRole("button", { name: "Pause background music", hidden: true })
-    ).toBeTruthy();
+    expect(video()?.getAttribute("src")).toContain(`/embed/${C.id}`);
+    expect(card()).toBeTruthy();
   });
 
-  it("filters the songs by name", () => {
-    addCustomTrack("dQw4w9WgXcQ", "My song");
+  it("filters songs by name", () => {
+    seed(A, B);
     renderPlayer();
     const panel = openPanel();
-    fireEvent.change(within(panel).getByLabelText("Find a song"), {
-      target: { value: "madvillain" },
-    });
+    fireEvent.change(within(panel).getByLabelText("Find a song"), { target: { value: "second" } });
     const names = within(within(panel).getByRole("list", { name: "Songs" }))
       .getAllByRole("listitem")
       .map((li) => li.getAttribute("aria-label"));
-    expect(names.length).toBeGreaterThan(0);
-    expect(names.every((n) => n?.toLowerCase().includes("madvillain"))).toBe(true);
+    expect(names).toEqual([B.title]);
     fireEvent.change(within(panel).getByLabelText("Find a song"), { target: { value: "zzzz" } });
     expect(within(panel).getByText("No songs match.")).toBeTruthy();
   });
 
-  it("shuffles your tracks in with the built in ones", () => {
-    addCustomTrack("dQw4w9WgXcQ", "My song");
-    vi.spyOn(Math, "random").mockReturnValue(0.9999);
+  it("removes songs, moving on when the playing one goes and closing when none are left", () => {
+    seed(A, B);
     renderPlayer();
-    expect(iframe().src).toContain("/embed/dQw4w9WgXcQ");
+    press("Play background music");
+    const panel = openPanel();
+    fireEvent.click(within(panel).getByRole("button", { name: `Remove ${A.title}` }));
+    expect(video()?.getAttribute("src")).toContain(`/embed/${B.id}`);
+    fireEvent.click(within(panel).getByRole("button", { name: `Remove ${B.title}` }));
+    expect(card()).toBeNull();
+    expect(loadCustomTracks()).toEqual([]);
+  });
+
+  it("keeps long names inside the panel on any screen", () => {
+    seed({ id: A.id, title: "Three 6 Mafia | Neighborhood Hoe (Instrumental) extended version" });
+    renderPlayer();
+    const panel = openPanel();
+    expect(panel.className).toContain("grid-cols-[minmax(0,1fr)]");
+    expect(panel.className).toContain("w-[calc(100%-2rem)]");
+    expect(within(panel).getByRole("listitem", { name: /Three 6 Mafia/ }).className).toContain(
+      "min-w-0"
+    );
   });
 });

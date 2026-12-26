@@ -30,7 +30,6 @@ describe("TopBar", () => {
     expect(screen.queryByText("Informatics Bar")).toBeNull();
     expect(screen.queryByText("Notation")).toBeNull();
     expect(screen.queryByText("Session Progress")).toBeNull();
-    expect(screen.queryByText("Background Music")?.closest(".hidden")).toBeTruthy();
     expect(toolbar.className).toMatch(/\brelative\b/);
     expect(toolbar.className).toMatch(/\bz-10\b/);
   });
@@ -59,7 +58,9 @@ describe("TopBar", () => {
   });
 
   it("keeps the same music player frame when switching to the floating player", () => {
+    localStorage.setItem("music.tracks", JSON.stringify([{ id: "aaaaaaaaaaa", title: "A song" }]));
     const { rerender } = render(tree(false));
+    fireEvent.click(screen.getAllByRole("button", { name: "Play background music" })[0]);
     const playerFrame = screen.getByTitle("YouTube music player");
 
     rerender(tree(true));

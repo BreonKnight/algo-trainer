@@ -1,10 +1,9 @@
 import * as Slider from "@radix-ui/react-slider";
-import { Play, Pause, Volume2, SkipForward } from "lucide-react";
-import { useState, useRef, useEffect, useCallback, memo } from "react";
-import React from "react";
+import { Pause, Play, SkipForward, Volume2, X } from "lucide-react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import {
-  BUILT_IN_TRACKS,
   type Track,
   YOUTUBE_ORIGIN,
   addCustomTrack,
@@ -14,470 +13,268 @@ import {
   removeCustomTrack,
 } from "@/components/features/audio/playlist";
 import { PlaylistDialog } from "@/components/features/audio/PlaylistDialog";
-import { useTheme } from "@/components/theme/use-theme";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-interface YouTubePlayer {
-  playVideo: () => void;
-  pauseVideo: () => void;
-  setVolume: (volume: number) => void;
-  loadVideoById: (videoId: string) => void;
-  unMute: () => void;
-  destroy: () => void;
-}
+const embedUrl = (id: string) =>
+  `https://www.youtube.com/embed/${id}?enablejsapi=1&autoplay=1&playsinline=1&rel=0&origin=${encodeURIComponent(
+    window.location.origin
+  )}`;
 
-interface YouTubeEvent {
-  target: YouTubePlayer;
-  data: number;
-}
+const controlClass =
+  "h-8 w-8 min-w-[32px] p-0 rounded-md flex-shrink-0 border border-border disabled:opacity-40";
 
-declare global {
-  interface Window {
-    YT: {
-      Player: new (
-        elementId: string,
-        config: {
-          height: string | number;
-          width: string | number;
-          videoId: string;
-          playerVars: {
-            autoplay: number;
-            controls: number;
-            modestbranding: number;
-            rel: number;
-            showinfo: number;
-            enablejsapi?: number;
-            origin?: string;
-            playsinline?: number;
-            fs?: number;
-            iv_load_policy?: number;
-          };
-          events: {
-            onReady: (event: YouTubeEvent) => void;
-            onStateChange: (event: YouTubeEvent) => void;
-            onError: (event: YouTubeEvent) => void;
-          };
-        }
-      ) => YouTubePlayer;
-      PlayerState: {
-        ENDED: number;
-      };
-      ready: (callback: () => void) => void;
-    };
-    onYouTubeIframeAPIReady: () => void;
-  }
-}
-
-// Error boundary component for the AudioPlayer
-class AudioPlayerErrorBoundary extends React.Component<
-  { children: React.ReactNode },
-  { hasError: boolean; error: Error | null }
-> {
-  constructor(props: { children: React.ReactNode }) {
-    super(props);
-    this.state = { hasError: false, error: null };
-  }
-
-  static getDerivedStateFromError(error: Error) {
-    return { hasError: true, error };
-  }
-
-  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error("AudioPlayer error:", error, errorInfo);
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div className="flex flex-col items-center gap-1 w-full max-w-[300px] md:max-w-full">
-          <div className="text-xs text-secondary font-medium mb-1">Background Music</div>
-          <div className="flex flex-col items-center justify-center gap-2 p-4 bg-secondary/20 rounded-lg border border-secondary/40">
-            <p className="text-sm text-error">Audio player encountered an error</p>
-            <Button
-              onClick={() => this.setState({ hasError: false, error: null })}
-              variant="outline"
-              size="sm"
-              className="text-xs"
-            >
-              Try Again
-            </Button>
-          </div>
-        </div>
-      );
-    }
-
-    return this.props.children;
-  }
-}
-
-// Function to create YouTube embed URL
-const createYouTubeEmbedURL = (videoId: string, shouldAutoplay: boolean = false) => {
-  return `https://www.youtube.com/embed/${videoId}?enablejsapi=1&autoplay=${
-    shouldAutoplay ? 1 : 0
-  }&controls=0&modestbranding=1&rel=0&showinfo=0&origin=${window.location.origin}`;
-};
-
-// Add prop type for onPlayStateChange
 interface AudioPlayerProps {
   onPlayStateChange?: (isPlaying: boolean) => void;
-  compact?: boolean;
 }
 
-const getThemeGradient = (theme: string) => {
-  switch (theme) {
-    case "snes":
-      return "linear-gradient(45deg, #ff0000 0%, #ffa500 25%, #ffff00 50%, #00ff00 75%, #008000 100%)";
-    case "ps2":
-      return "linear-gradient(45deg, #000000 0%, #1a1a1a 25%, #333333 50%, #4d4d4d 75%, #666666 100%)";
-    case "re2":
-      return "linear-gradient(45deg, #8b0000 0%, #a52a2a 25%, #b22222 50%, #dc143c 75%, #ff0000 100%)";
-    case "mh":
-      return "linear-gradient(45deg, #2c3e50 0%, #34495e 25%, #3498db 50%, #2980b9 75%, #1abc9c 100%)";
-    case "kingdom-hearts":
-      return "linear-gradient(45deg, #1e90ff 0%, #4169e1 25%, #0000cd 50%, #000080 75%, #00008b 100%)";
-    case "fortnite":
-      return "linear-gradient(45deg, #ffd700 0%, #ffa500 25%, #ff8c00 50%, #ff4500 75%, #ff0000 100%)";
-    case "nord":
-      return "linear-gradient(45deg, #2e3440 0%, #3b4252 25%, #434c5e 50%, #4c566a 75%, #5e81ac 100%)";
-    case "dracula":
-      return "linear-gradient(45deg, #ff79c6 0%, #bd93f9 25%, #6272a4 50%, #44475a 75%, #282a36 100%)";
-    case "solarized":
-      return "linear-gradient(45deg, #fdf6e3 0%, #eee8d5 25%, #93a1a1 50%, #586e75 75%, #073642 100%)";
-    default: // light theme
-      return "linear-gradient(45deg, #ffffff 0%, #f0f0f0 25%, #e0e0e0 50%, #d0d0d0 75%, #c0c0c0 100%)";
-  }
-};
-
-// Memoized AudioPlayer component
-export const AudioPlayer = memo(function AudioPlayer({
-  onPlayStateChange,
-  compact = false,
-}: AudioPlayerProps) {
-  const { theme } = useTheme();
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [volume, setVolume] = useState(50);
-  const [customTracks, setCustomTracks] = useState<Track[]>(loadCustomTracks);
-  const tracks = [...BUILT_IN_TRACKS, ...customTracks];
-  const tracksRef = useRef(tracks);
-  tracksRef.current = tracks;
-  const [currentVideoId, setCurrentVideoId] = useState(
-    () => tracks[Math.floor(Math.random() * tracks.length)].id
+export const AudioPlayer = memo(function AudioPlayer({ onPlayStateChange }: AudioPlayerProps) {
+  const [tracks, setTracks] = useState<Track[]>(loadCustomTracks);
+  const [currentId, setCurrentId] = useState<string | null>(() =>
+    tracks.length ? tracks[Math.floor(Math.random() * tracks.length)].id : null
   );
-  const [autoplay, setAutoplay] = useState(false);
-  const currentSongName = tracks.find((t) => t.id === currentVideoId)?.title ?? "Unknown Song";
+  const [open, setOpen] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [loads, setLoads] = useState(0);
+  const [volume, setVolume] = useState(50);
+  const [unavailable, setUnavailable] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const failures = useRef(0);
-  const playing = useRef(false);
-  playing.current = isPlaying;
-  const [unavailable, setUnavailable] = useState(false);
+  const live = useRef({ tracks, currentId, open, isPlaying });
+  live.current = { tracks, currentId, open, isPlaying };
 
-  // Function to send commands to YouTube iframe
-  const sendCommand = useCallback((command: string, value?: number) => {
-    if (iframeRef.current && iframeRef.current.contentWindow) {
-      const message = {
-        event: "command",
-        func: command,
-        args: value !== undefined ? [value] : [],
-      };
-      iframeRef.current.contentWindow.postMessage(JSON.stringify(message), "*");
-    }
+  const current = tracks.find((t) => t.id === currentId) ?? null;
+
+  const sendCommand = useCallback((func: string, value?: number) => {
+    iframeRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: "command", func, args: value === undefined ? [] : [value] }),
+      "*"
+    );
   }, []);
 
-  // Handle volume changes
-  const handleVolumeChange = useCallback(
-    (newVolume: number[]) => {
-      const volumeValue = newVolume[0];
-      setVolume(volumeValue);
-      sendCommand("setVolume", volumeValue);
-    },
-    [sendCommand]
-  );
+  const load = useCallback((id: string) => {
+    setUnavailable(false);
+    setCurrentId(id);
+    setLoads((n) => n + 1);
+    setOpen(true);
+    setIsPlaying(true);
+  }, []);
 
-  // Set initial volume when iframe loads
+  const nextId = useCallback((fromId: string | null) => {
+    const list = live.current.tracks;
+    if (!list.length) return null;
+    const index = Math.max(
+      list.findIndex((t) => t.id === fromId),
+      0
+    );
+    return list[nextSongIndex(index, list.length)].id;
+  }, []);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    setIsPlaying(false);
+  }, []);
+
   useEffect(() => {
-    const iframe = iframeRef.current;
-    const handleIframeLoad = () => {
-      iframe?.contentWindow?.postMessage(
-        JSON.stringify({ event: "listening", id: "algo-trainer-music", channel: "widget" }),
-        "*"
-      );
-      sendCommand("setVolume", volume);
-    };
-
-    if (iframe) {
-      iframe.addEventListener("load", handleIframeLoad);
-    }
-
-    return () => {
-      if (iframe) {
-        iframe.removeEventListener("load", handleIframeLoad);
-      }
-    };
-  }, [sendCommand, volume]);
-
-  // Notify parent when play state changes
-  useEffect(() => {
-    if (onPlayStateChange) onPlayStateChange(isPlaying);
+    onPlayStateChange?.(isPlaying);
   }, [isPlaying, onPlayStateChange]);
-
-  const togglePlay = () => {
-    console.log("Play button clicked, current state:", isPlaying);
-    if (iframeRef.current) {
-      try {
-        if (isPlaying) {
-          // Pause by sending pause command
-          sendCommand("pauseVideo");
-          setIsPlaying(false);
-          setAutoplay(false);
-        } else {
-          failures.current = 0;
-          setUnavailable(false);
-          sendCommand("playVideo");
-          setIsPlaying(true);
-        }
-      } catch (error) {
-        console.error("Error toggling play state:", error);
-        setIsPlaying(false);
-      }
-    }
-  };
-
-  const skipSong = useCallback(() => {
-    setCurrentVideoId((id) => {
-      const list = tracksRef.current;
-      const index = Math.max(
-        list.findIndex((t) => t.id === id),
-        0
-      );
-      return list[nextSongIndex(index, list.length)].id;
-    });
-  }, []);
-
-  const playNextVideo = useCallback(() => {
-    setUnavailable(false);
-    skipSong();
-    setAutoplay(true);
-    setIsPlaying(true);
-  }, [skipSong]);
-
-  const playTrack = (id: string) => {
-    failures.current = 0;
-    setUnavailable(false);
-    setCurrentVideoId(id);
-    setAutoplay(true);
-    setIsPlaying(true);
-  };
-
-  const addTrack = (link: string, name: string) => {
-    const result = addCustomTrack(link, name);
-    if ("error" in result) return result.error;
-    setCustomTracks(loadCustomTracks());
-    return undefined;
-  };
-
-  const removeTrack = (id: string) => {
-    removeCustomTrack(id);
-    setCustomTracks(loadCustomTracks());
-    if (id === currentVideoId) {
-      if (!isPlaying) setAutoplay(false);
-      skipSong();
-    }
-  };
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== YOUTUBE_ORIGIN) return;
       const kind = playerEvent(event.data);
-      if (!kind) return;
-      if (!playing.current) {
-        if (kind === "error") {
-          setAutoplay(false);
-          skipSong();
-        }
-        return;
-      }
+      const { open, isPlaying, tracks, currentId } = live.current;
+      if (!kind || !open || !isPlaying) return;
       failures.current = kind === "error" ? failures.current + 1 : 0;
-      if (failures.current >= tracksRef.current.length) {
-        sendCommand("pauseVideo");
-        setIsPlaying(false);
-        setAutoplay(false);
+      if (failures.current >= tracks.length) {
+        failures.current = 0;
+        close();
         setUnavailable(true);
         return;
       }
-      playNextVideo();
+      const id = nextId(currentId);
+      if (id) load(id);
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [playNextVideo, sendCommand, skipSong]);
+  }, [close, load, nextId]);
+
+  const togglePlay = () => {
+    if (!current) return;
+    if (!open) {
+      failures.current = 0;
+      load(current.id);
+    } else if (isPlaying) {
+      sendCommand("pauseVideo");
+      setIsPlaying(false);
+    } else {
+      sendCommand("playVideo");
+      setIsPlaying(true);
+    }
+  };
+
+  const skip = () => {
+    const id = nextId(currentId);
+    if (!id) return;
+    failures.current = 0;
+    if (open) load(id);
+    else setCurrentId(id);
+  };
+
+  const playTrack = (id: string) => {
+    failures.current = 0;
+    load(id);
+  };
+
+  const addTrack = (link: string, name: string) => {
+    const result = addCustomTrack(link, name);
+    if ("error" in result) return result.error;
+    setTracks(loadCustomTracks());
+    setUnavailable(false);
+    if (!currentId) setCurrentId(result.track.id);
+    return undefined;
+  };
+
+  const removeTrack = (id: string) => {
+    const index = tracks.findIndex((t) => t.id === id);
+    removeCustomTrack(id);
+    const list = loadCustomTracks();
+    setTracks(list);
+    live.current.tracks = list;
+    if (id !== currentId) return;
+    if (!list.length) {
+      setCurrentId(null);
+      close();
+      return;
+    }
+    const next = list[Math.min(Math.max(index, 0), list.length - 1)].id;
+    if (open) load(next);
+    else setCurrentId(next);
+  };
+
+  const onVideoLoad = () => {
+    iframeRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: "listening", id: "algo-trainer-music", channel: "widget" }),
+      "*"
+    );
+    sendCommand("setVolume", volume);
+  };
+
+  const changeVolume = (value: number[]) => {
+    setVolume(value[0]);
+    sendCommand("setVolume", value[0]);
+  };
+
+  const playLabel = isPlaying ? "Pause background music" : "Play background music";
+  const PlayIcon = isPlaying ? Pause : Play;
 
   return (
-    <AudioPlayerErrorBoundary>
-      <div
-        className={cn("relative", !compact && "p-[2px] rounded-2xl shadow-2xl")}
-        style={
-          compact
-            ? undefined
-            : {
-                background:
-                  theme === "snes"
-                    ? "rgb(212, 212, 212)"
-                    : theme === "light" || theme === "solarized"
-                      ? "linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(56,189,248,0.08) 100%)"
-                      : "linear-gradient(135deg, var(--background) 0%, rgba(56,189,248,0.08) 100%)",
-              }
-        }
-      >
-        {!compact && (
-          <div
-            className="absolute inset-0 rounded-2xl p-[2px]"
-            style={{
-              background: getThemeGradient(theme),
-              WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-              WebkitMaskComposite: "xor",
-              maskComposite: "exclude",
-            }}
-          />
-        )}
-        <div
-          className={cn(
-            "mx-auto flex items-center w-full",
-            compact
-              ? "flex-row gap-3"
-              : "bg-white/90 dark:bg-background rounded-2xl shadow-xl flex-col p-4 max-w-xs"
-          )}
-          style={
-            compact
-              ? undefined
-              : {
-                  background:
-                    theme === "snes"
-                      ? "rgb(212, 212, 212)"
-                      : theme === "light" || theme === "solarized"
-                        ? "linear-gradient(135deg, rgba(255,255,255,0.95) 60%, rgba(56,189,248,0.08) 100%)"
-                        : "linear-gradient(135deg, var(--background) 60%, rgba(56,189,248,0.08) 100%)",
-                }
-          }
+    <div className="flex flex-row items-center gap-3">
+      <div className="flex flex-row gap-2">
+        <Button
+          onClick={togglePlay}
+          disabled={!current}
+          variant="ghost"
+          size="sm"
+          className={controlClass}
+          title={isPlaying ? "Pause" : "Play"}
+          aria-label={playLabel}
         >
-          <div className={cn("text-[10px] text-secondary font-medium mb-0.5", compact && "hidden")}>
-            Background Music
-          </div>
-          <div
-            className={cn("flex flex-row justify-center", compact ? "gap-2" : "gap-4 mb-1 mt-2")}
+          <PlayIcon size={16} />
+        </Button>
+        <Button
+          onClick={skip}
+          disabled={tracks.length < 2}
+          variant="ghost"
+          size="sm"
+          className={controlClass}
+          title="Skip to next song"
+          aria-label="Skip to next song"
+        >
+          <SkipForward size={16} />
+        </Button>
+        <PlaylistDialog
+          tracks={tracks}
+          currentId={currentId}
+          onAdd={addTrack}
+          onPlay={playTrack}
+          onRemove={removeTrack}
+        />
+      </div>
+      <div className="flex items-center gap-1">
+        <Volume2 size={12} className="text-accent flex-shrink-0" />
+        <Slider.Root
+          className="relative flex items-center select-none touch-none w-[80px] h-4 flex-shrink-0"
+          value={[volume]}
+          onValueChange={changeVolume}
+          max={100}
+          step={1}
+          aria-label="Volume"
+        >
+          <Slider.Track className="bg-secondary/70 relative grow rounded-full h-[3px]">
+            <Slider.Range className="absolute bg-accent rounded-full h-full" />
+          </Slider.Track>
+          <Slider.Thumb className="block w-3 h-3 bg-accent rounded-full focus:outline-none shadow-md ring-2 ring-accent/50" />
+        </Slider.Root>
+      </div>
+      <p className="w-40 truncate text-left text-xs text-muted-foreground" title={current?.title}>
+        {unavailable
+          ? "Music is unavailable right now."
+          : (current?.title ?? "Add a song to play music")}
+      </p>
+      {open &&
+        current &&
+        createPortal(
+          <section
+            aria-label="Now playing"
+            className="fixed bottom-4 right-4 z-[10000] w-[356px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-xl"
           >
-            <div className="relative flex flex-col items-center">
+            <iframe
+              key={`${current.id}-${loads}`}
+              ref={iframeRef}
+              src={embedUrl(current.id)}
+              onLoad={onVideoLoad}
+              title="YouTube music player"
+              className="block h-[200px] w-full"
+              allow="autoplay; encrypted-media; picture-in-picture"
+            />
+            <div className="flex items-center gap-2 p-2">
+              <p className="min-w-0 flex-1 truncate text-sm" title={current.title}>
+                {current.title}
+              </p>
               <Button
                 onClick={togglePlay}
                 variant="ghost"
                 size="sm"
-                className={cn(
-                  "h-8 w-8 min-w-[32px] min-h-[32px] p-0 rounded-md flex-shrink-0 transition-transform duration-200 group border",
-                  theme === "light" || theme === "solarized"
-                    ? "bg-white border-accent text-accent shadow hover:bg-accent/10"
-                    : "bg-secondary text-main hover:bg-accent2 hover:scale-105 active:scale-95 focus:ring-2 focus:ring-accent2/50 border-none"
-                )}
-                title={isPlaying ? "Pause" : "Play"}
-                aria-label={isPlaying ? "Pause background music" : "Play background music"}
+                className={cn(controlClass, "border-none")}
+                aria-label={playLabel}
               >
-                <span className="transition-transform duration-200 ease-in-out transform group-hover:scale-110">
-                  {isPlaying ? (
-                    <Pause size={16} className="transition-all duration-200" />
-                  ) : (
-                    <Play size={16} className="transition-all duration-200" />
-                  )}
-                </span>
+                <PlayIcon size={16} />
               </Button>
-              {isPlaying && !compact && (
-                <span className="mt-1 flex items-center gap-1 text-accent2 text-[10px] font-normal bg-[rgba(40,42,54,0.95)] px-1 py-0.5 rounded-full shadow-md pointer-events-none whitespace-nowrap border border-secondary/20">
-                  <span className="text-[12px] leading-none text-accent">•</span>
-                  Playing
-                </span>
-              )}
-            </div>
-            <div className="relative flex flex-col items-center">
               <Button
-                onClick={playNextVideo}
+                onClick={skip}
+                disabled={tracks.length < 2}
                 variant="ghost"
                 size="sm"
-                className={cn(
-                  "h-8 w-8 min-w-[32px] min-h-[32px] p-0 rounded-md flex-shrink-0 transition-transform duration-200 border",
-                  theme === "light" || theme === "solarized"
-                    ? "bg-white border-accent text-accent shadow hover:bg-accent/10"
-                    : "bg-secondary text-main hover:bg-accent2 hover:scale-105 active:scale-95 focus:ring-2 focus:ring-accent2/50 border-none"
-                )}
-                title="Skip to next song"
+                className={cn(controlClass, "border-none")}
                 aria-label="Skip to next song"
               >
                 <SkipForward size={16} />
               </Button>
-            </div>
-            <PlaylistDialog
-              builtIn={BUILT_IN_TRACKS}
-              custom={customTracks}
-              currentId={currentVideoId}
-              onAdd={addTrack}
-              onPlay={playTrack}
-              onRemove={removeTrack}
-            />
-          </div>
-          <div className={cn("flex flex-row gap-4 justify-center mb-4", compact && "hidden")}>
-            <span className="text-xs text-secondary text-center w-12">Play</span>
-            <span className="text-xs text-secondary text-center w-12">Skip</span>
-          </div>
-          {/* Volume and song info below */}
-          <div className={cn("flex items-center gap-2", compact ? "flex-row" : "flex-col w-full")}>
-            <div className={cn("flex items-center gap-1 justify-center", !compact && "w-full")}>
-              <Volume2 size={12} className="text-accent flex-shrink-0" />
-              <Slider.Root
-                className="relative flex items-center select-none touch-none w-[80px] h-4 flex-shrink-0"
-                value={[volume]}
-                onValueChange={handleVolumeChange}
-                max={100}
-                step={1}
-                aria-label="Volume"
+              <Button
+                onClick={close}
+                variant="ghost"
+                size="sm"
+                className={cn(controlClass, "border-none")}
+                aria-label="Close player"
+                title="Close player (stops the music)"
               >
-                <Slider.Track className="bg-secondary/70 relative grow rounded-full h-[3px]">
-                  <Slider.Range className="absolute bg-accent rounded-full h-full" />
-                </Slider.Track>
-                <Slider.Thumb className="block w-3 h-3 bg-accent rounded-full hover:bg-accent2 focus:outline-none shadow-md ring-2 ring-accent/50 transition-all duration-200 hover:scale-110 active:scale-95" />
-              </Slider.Root>
+                <X size={16} />
+              </Button>
             </div>
-            <div
-              className={cn(
-                "truncate text-center",
-                compact
-                  ? "w-40 text-left text-xs text-muted-foreground"
-                  : "w-full text-[10px] text-secondary"
-              )}
-            >
-              <span
-                tabIndex={0}
-                className="focus:outline-none focus:ring-2 focus:ring-accent2/50 px-1 py-0.5 rounded-md inline-block truncate w-full"
-                title={currentSongName}
-              >
-                {unavailable ? "Music is unavailable right now." : currentSongName}
-              </span>
-            </div>
-          </div>
-          <iframe
-            ref={iframeRef}
-            src={createYouTubeEmbedURL(currentVideoId, autoplay)}
-            width="1"
-            height="1"
-            style={{
-              position: "absolute",
-              left: -9999,
-              top: "auto",
-              opacity: 0,
-              pointerEvents: "none",
-            }}
-            title="YouTube music player"
-            frameBorder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          />
-        </div>
-      </div>
-    </AudioPlayerErrorBoundary>
+          </section>,
+          document.body
+        )}
+    </div>
   );
 });

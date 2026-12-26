@@ -16,17 +16,15 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 interface PlaylistDialogProps {
-  builtIn: Track[];
-  custom: Track[];
-  currentId: string;
+  tracks: Track[];
+  currentId: string | null;
   onAdd: (link: string, name: string) => string | undefined;
   onPlay: (id: string) => void;
   onRemove: (id: string) => void;
 }
 
 export function PlaylistDialog({
-  builtIn,
-  custom,
+  tracks,
   currentId,
   onAdd,
   onPlay,
@@ -38,9 +36,8 @@ export function PlaylistDialog({
   const [name, setName] = useState("");
   const [error, setError] = useState("");
 
-  const customIds = new Set(custom.map((t) => t.id));
   const needle = query.trim().toLowerCase();
-  const songs = [...custom, ...builtIn].filter((t) => t.title.toLowerCase().includes(needle));
+  const songs = tracks.filter((t) => t.title.toLowerCase().includes(needle));
 
   const currentRow = useCallback((row: HTMLLIElement | null) => {
     row?.scrollIntoView?.({ block: "nearest" });
@@ -75,8 +72,8 @@ export function PlaylistDialog({
         <DialogHeader className="text-left">
           <DialogTitle>Playlist</DialogTitle>
           <DialogDescription className="text-muted-foreground">
-            Pick a song to play it now. Songs you add are saved in this browser and included when
-            you export your progress.
+            Pick a song to play it. Songs are saved in this browser and included when you export
+            your progress. The video shows in the corner while it plays.
           </DialogDescription>
         </DialogHeader>
 
@@ -91,7 +88,11 @@ export function PlaylistDialog({
             placeholder="Find a song"
             autoComplete="off"
           />
-          {songs.length === 0 ? (
+          {tracks.length === 0 ? (
+            <p className="px-1 py-2 text-sm text-muted-foreground">
+              Your playlist is empty. Add a YouTube link below.
+            </p>
+          ) : songs.length === 0 ? (
             <p className="px-1 py-2 text-sm text-muted-foreground">No songs match.</p>
           ) : (
             <ul
@@ -100,7 +101,6 @@ export function PlaylistDialog({
             >
               {songs.map((track) => {
                 const current = track.id === currentId;
-                const mine = customIds.has(track.id);
                 return (
                   <li
                     key={track.id}
@@ -129,26 +129,20 @@ export function PlaylistDialog({
                         <span className="block truncate" title={track.title}>
                           {track.title}
                         </span>
-                        {(current || mine) && (
-                          <span className="block text-xs text-muted-foreground">
-                            {[current && "Now playing", mine && "Added by you"]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </span>
+                        {current && (
+                          <span className="block text-xs text-muted-foreground">Now playing</span>
                         )}
                       </span>
                     </button>
-                    {mine && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 w-8 shrink-0 p-0 hover:text-destructive"
-                        aria-label={`Remove ${track.title}`}
-                        onClick={() => onRemove(track.id)}
-                      >
-                        <Trash2 size={14} />
-                      </Button>
-                    )}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 w-8 shrink-0 p-0 hover:text-destructive"
+                      aria-label={`Remove ${track.title}`}
+                      onClick={() => onRemove(track.id)}
+                    >
+                      <Trash2 size={14} />
+                    </Button>
                   </li>
                 );
               })}

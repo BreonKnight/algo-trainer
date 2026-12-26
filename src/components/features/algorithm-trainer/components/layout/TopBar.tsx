@@ -63,7 +63,7 @@ export function TopBar({ className, compact = false, showTimer = true }: TopBarP
         >
           {item.id === "informatics" && <CenterInformaticsWidget />}
           {item.id === "timer" && <Timer />}
-          {item.id === "audio" && <AudioPlayer compact />}
+          {item.id === "audio" && <AudioPlayer />}
           {item.id === "controls" && <RightControls />}
         </div>
       ))}
