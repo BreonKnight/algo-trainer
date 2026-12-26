@@ -19,7 +19,13 @@ vi.mock("@monaco-editor/react", () => ({
 }));
 
 vi.mock("@/components/features/algorithm-trainer/components/visualization/ReplCard", () => ({
-  ReplCard: () => <section aria-label="Output">Output</section>,
+  ReplCard: ({ onRunComplete }: { onRunComplete?: () => void }) => (
+    <section aria-label="Output">
+      <button type="button" onClick={onRunComplete}>
+        Finish run
+      </button>
+    </section>
+  ),
 }));
 
 const renderPage = (path = "/algorithm-trainer") =>
@@ -51,6 +57,14 @@ describe("AlgorithmTrainer", () => {
     expect(within(header).getByRole("switch")).toBeTruthy();
     const study = screen.getByRole("region", { name: "Study" });
     expect(within(study).queryByText("Hash Table")).toBeNull();
+  });
+
+  it("records a clean run for the current pattern", () => {
+    localStorage.removeItem("quiz.trainer");
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "Finish run" }));
+    const runs = JSON.parse(localStorage.getItem("quiz.trainer") ?? "{}");
+    expect(Object.keys(runs)).toEqual(["Hash Table"]);
   });
 
   it("drops the layout menu, drag handles and collapse buttons", () => {

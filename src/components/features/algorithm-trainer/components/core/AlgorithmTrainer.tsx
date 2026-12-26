@@ -15,6 +15,7 @@ import { MonsterHunterToggle } from "@/components/ui/MonsterHunterToggle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { problemsForPattern } from "@/lib/study-links";
+import { recordTrainerRun } from "@/lib/study-state";
 
 const patternCount = Object.values(monsterHunterPatternsByCategory).flat().length;
 
@@ -133,7 +134,11 @@ export default function AlgorithmTrainer() {
                 />
               </div>
               <div className="h-[240px] lg:h-auto lg:min-h-0 lg:flex-[2]">
-                <ReplCard userCode={code} runRequest={runRequest} />
+                <ReplCard
+                  userCode={code}
+                  runRequest={runRequest}
+                  onRunComplete={() => recordTrainerRun(selectedPattern)}
+                />
               </div>
             </div>
           </div>

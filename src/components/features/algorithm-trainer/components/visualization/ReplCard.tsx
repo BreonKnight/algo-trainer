@@ -12,9 +12,10 @@ import { PythonCodeHandler } from "@/lib/python/codeHandler";
 interface ReplCardProps {
   userCode: string;
   runRequest?: number;
+  onRunComplete?: () => void;
 }
 
-export function ReplCard({ userCode, runRequest = 0 }: ReplCardProps) {
+export function ReplCard({ userCode, runRequest = 0, onRunComplete }: ReplCardProps) {
   const [output, setOutput] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
   const [pyodide, setPyodide] = useState<PyodideInterface | null>(null);
@@ -190,6 +191,7 @@ export function ReplCard({ userCode, runRequest = 0 }: ReplCardProps) {
       // Wrap and execute code
       const wrappedCode = PythonCodeHandler.wrapCodeForExecution(userCode);
       await pyodide.runPythonAsync(wrappedCode);
+      if (userCode.trim()) onRunComplete?.();
     } catch (error) {
       const errorMessage = PythonCodeHandler.handlePythonError(
         error instanceof Error ? error : String(error)
