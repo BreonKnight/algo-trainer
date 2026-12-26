@@ -1,26 +1,47 @@
 import { motion } from "framer-motion";
 import { BarChart3, TrendingUp } from "lucide-react";
-import { useMemo, memo } from "react";
+import { memo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { formatClock } from "@/components/features/interview/format";
 import { loadAttempts } from "@/components/features/interview/history/attempts";
 import { problems } from "@/components/features/interview/problems";
 import { progressStats } from "@/components/features/progress/stats";
+import { DueForReview, ProgressFileCard, UpNext } from "@/components/features/progress/StudyPanels";
+import { THEMES } from "@/components/theme/theme-constants";
 import { useTheme } from "@/components/theme/use-theme";
 import { AnimatedHeader } from "@/components/ui/AnimatedHeader";
 import { Background } from "@/components/ui/background";
 import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { ThemedCard } from "@/components/ui/themed-card";
+import { nextSteps } from "@/lib/study-plan";
+import { loadStudyState, studyCatalog } from "@/lib/study-state";
 import { cn } from "@/lib/utils";
 
 const statCard = (theme: string) =>
   cn(theme !== "snes" ? "hover:scale-105 border-accent/10 hover:border-accent/20" : "");
 
+function loadProgress() {
+  const now = Date.now();
+  const study = loadStudyState();
+  return {
+    stats: progressStats(loadAttempts(), problems, now),
+    now,
+    study,
+    steps: nextSteps(study, studyCatalog, now),
+  };
+}
+
 const ProgressView = memo(function ProgressView() {
-  const { theme } = useTheme();
-  const stats = useMemo(() => progressStats(loadAttempts(), problems), []);
+  const { theme, setTheme } = useTheme();
+  const [{ stats, now, study, steps }, setData] = useState(loadProgress);
+
+  const reload = () => {
+    const saved = localStorage.getItem("theme");
+    if (saved && (THEMES as readonly string[]).includes(saved)) setTheme(saved as typeof theme);
+    setData(loadProgress());
+  };
 
   const solvedPercent = Math.round((stats.solved / stats.total) * 100);
   const triedPercent = Math.round((stats.tried / stats.total) * 100);
@@ -37,6 +58,11 @@ const ProgressView = memo(function ProgressView() {
               subtitleClassName="text-base md:text-lg font-semibold text-accent tracking-wide"
             />
           </header>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <UpNext steps={steps} />
+            <DueForReview state={study} now={now} />
+          </div>
 
           {/* Progress Cards */}
           <motion.div
@@ -170,6 +196,10 @@ const ProgressView = memo(function ProgressView() {
               </CardContent>
             </ThemedCard>
           </motion.div>
+
+          <div className="max-w-4xl mx-auto">
+            <ProgressFileCard onImported={reload} />
+          </div>
         </div>
       </div>
     </Background>
