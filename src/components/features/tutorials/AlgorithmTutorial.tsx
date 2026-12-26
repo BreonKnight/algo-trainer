@@ -1,6 +1,6 @@
 import { Check, Clock } from "lucide-react";
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import {
   allTutorials,
@@ -15,6 +15,8 @@ import { CodeBlock } from "@/components/ui/code-block";
 import { Section, StudyLayout } from "@/components/ui/study-page";
 import { chipClass, practiceChipClass } from "@/components/ui/study-page-utils";
 import { problemsForTutorial, trainerHref, trainerPatternForTutorial } from "@/lib/study-links";
+import { nextStepFor, reviewDueAt } from "@/lib/study-plan";
+import { loadStudyState, saveQuizResult, studyCatalog } from "@/lib/study-state";
 import { cn } from "@/lib/utils";
 
 export type { QuizQuestion, Tutorial };
@@ -53,9 +55,44 @@ function DoneButton({ id }: { id: string }) {
   );
 }
 
-function Quiz({ questions }: { questions: QuizQuestion[] }) {
+const DAY = 24 * 60 * 60 * 1000;
+
+const reviewWhen = (dueAt: number, now: number) => {
+  const days = Math.round((dueAt - now) / DAY);
+  return days <= 1 ? "tomorrow" : `in ${days} days`;
+};
+
+const STEP_VERB = { review: "Review", quiz: "Quiz", practice: "Solve", learn: "Learn" };
+
+function QuizFollowUp({
+  tutorialId,
+  dueAt,
+  now,
+}: {
+  tutorialId: string;
+  dueAt: number;
+  now: number;
+}) {
+  const next = nextStepFor(tutorialId, loadStudyState(), studyCatalog);
+  return (
+    <div className="w-full space-y-1 text-sm text-muted-foreground">
+      <p>This quiz comes back for review {reviewWhen(dueAt, now)}.</p>
+      {next && (
+        <Link
+          to={next.to}
+          className="inline-block text-foreground underline decoration-primary/50 underline-offset-2 hover:decoration-primary"
+        >
+          Up next: {STEP_VERB[next.kind]} {next.label}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function Quiz({ tutorialId, questions }: { tutorialId: string; questions: QuizQuestion[] }) {
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [checked, setChecked] = useState(false);
+  const [saved, setSaved] = useState<{ dueAt: number; now: number } | null>(null);
   const score = questions.filter((q) => answers[q.id] === q.correctAnswer).length;
 
   return (
@@ -117,17 +154,24 @@ function Quiz({ questions }: { questions: QuizQuestion[] }) {
               onClick={() => {
                 setAnswers({});
                 setChecked(false);
+                setSaved(null);
               }}
             >
               Try again
             </button>
+            {saved && <QuizFollowUp tutorialId={tutorialId} {...saved} />}
           </>
         ) : (
           <button
             type="button"
             className={cn(toggleClass(true), "disabled:cursor-not-allowed disabled:opacity-50")}
             disabled={Object.keys(answers).length < questions.length}
-            onClick={() => setChecked(true)}
+            onClick={() => {
+              const now = Date.now();
+              const result = saveQuizResult(tutorialId, score, questions.length, now);
+              setSaved({ dueAt: reviewDueAt(result), now });
+              setChecked(true);
+            }}
           >
             Check answers
           </button>
@@ -141,6 +185,11 @@ function TutorialPage({ tutorial }: { tutorial: Tutorial }) {
   const [language, setLanguage] = useState<Language>("python");
   const pattern = trainerPatternForTutorial[tutorial.id];
   const problems = problemsForTutorial(tutorial.id);
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash === "#quiz") document.getElementById("quiz")?.scrollIntoView({ block: "start" });
+  }, [hash, tutorial.id]);
 
   return (
     <>
@@ -235,8 +284,8 @@ function TutorialPage({ tutorial }: { tutorial: Tutorial }) {
         </div>
       </Section>
 
-      <Section title="Quiz">
-        <Quiz key={tutorial.id} questions={tutorial.quiz} />
+      <Section title="Quiz" id="quiz">
+        <Quiz key={tutorial.id} tutorialId={tutorial.id} questions={tutorial.quiz} />
       </Section>
 
       <p className="mt-8 text-xs text-muted-foreground">

@@ -169,6 +169,30 @@ describe("tutorials pages", () => {
     expect(screen.getAllByRole("radio").some((r) => (r as HTMLInputElement).checked)).toBe(false);
   });
 
+  it("saves the quiz score, says when it comes back and points to the next step", () => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 11, 26, 12));
+    renderAt("/tutorials/binary-search");
+    const questions = screen.getAllByRole("group", { name: /^\d\./ });
+    fireEvent.click(within(questions[0]).getByRole("radio", { name: "O(log n)" }));
+    fireEvent.click(within(questions[1]).getByRole("radio", { name: "O(n)" }));
+    fireEvent.click(within(questions[2]).getByRole("radio", { name: "It is sorted" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check answers" }));
+
+    const saved = JSON.parse(localStorage.getItem("quiz.results") ?? "{}");
+    expect(saved["binary-search"]).toMatchObject({ correct: 2, total: 3, step: 0 });
+    expect(screen.getByText("This quiz comes back for review tomorrow.")).toBeTruthy();
+    const next = screen.getByRole("link", { name: /^Up next:/ });
+    expect(next.getAttribute("href")).toMatch(/^\/interview\//);
+  });
+
+  it("scrolls to the quiz when the address asks for it", () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    renderAt("/tutorials/trie#quiz");
+    expect(document.getElementById("quiz")?.tagName).toBe("SECTION");
+    expect(scroll).toHaveBeenCalled();
+  });
+
   it("marks a tutorial done and shows it on the list", () => {
     renderAt("/tutorials/trie");
     const done = screen.getByRole("button", { name: "Mark as done" });
