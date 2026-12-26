@@ -342,18 +342,23 @@ export function Navigation() {
             const Icon = item.icon;
             return (
               <MenuItem key={item.path}>
-                <Link
-                  to={item.path}
-                  onClick={(e) => item.onClick?.(e)}
-                  onMouseEnter={item.onMouseEnter}
-                  className={cn(
-                    "flex items-center gap-2 rounded-md px-3 py-2 text-sm text-foreground data-[focus]:bg-accent/15",
-                    isActive(item.path) && "font-semibold"
-                  )}
-                >
-                  <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                  {item.label}
-                </Link>
+                {({ close }) => (
+                  <Link
+                    to={item.path}
+                    onClick={(e) => {
+                      close();
+                      item.onClick?.(e);
+                    }}
+                    onMouseEnter={item.onMouseEnter}
+                    className={cn(
+                      "flex items-center gap-2 rounded-md px-3 py-2 text-sm text-foreground data-[focus]:bg-accent/15",
+                      isActive(item.path) && "font-semibold"
+                    )}
+                  >
+                    <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    {item.label}
+                  </Link>
+                )}
               </MenuItem>
             );
           })}

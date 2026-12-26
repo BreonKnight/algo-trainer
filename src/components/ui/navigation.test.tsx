@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
@@ -52,6 +52,16 @@ describe("Navigation", () => {
     const items = screen.getAllByRole("menuitem");
     expect(labels(items)).toEqual(["Sort Race", "Python Scratchpad"]);
     expect(items[0].getAttribute("href")).toBe("/algorithm-comparison");
+  });
+
+  it.each([
+    [/Learn/, "Tutorials"],
+    [/Extras/, "Sort Race"],
+  ])("closes the %s menu after you pick a page", async (menu, page) => {
+    renderNav();
+    openMenu(menu);
+    fireEvent.click(screen.getByRole("menuitem", { name: page }));
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
   });
 
   it("marks a menu as current when you are on one of its pages", () => {
