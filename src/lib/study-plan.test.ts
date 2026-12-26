@@ -3,7 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   type QuizResult,
   type StudyState,
+  type ReviewItem,
+  activityStreak,
+  dayKey,
+  dueItems,
   dueReviews,
+  interviewReviews,
   nextQuizResult,
   nextStepFor,
   nextSteps,
@@ -75,10 +80,7 @@ describe("review timing", () => {
       "bubble-sort": result(0, 3, 1),
       "binary-search": result(3, 3, 1, 1),
     };
-    expect(dueReviews(quiz, NOW).map((review) => review.tutorialId)).toEqual([
-      "bubble-sort",
-      "trie",
-    ]);
+    expect(dueReviews(quiz, NOW).map((review) => review.key)).toEqual(["bubble-sort", "trie"]);
   });
 });
 
@@ -87,7 +89,7 @@ describe("next steps", () => {
     expect(nextSteps(state(), catalog, NOW)).toEqual([
       {
         kind: "learn",
-        tutorialId: "bubble-sort",
+        key: "bubble-sort",
         label: "Bubble Sort",
         to: "/tutorials/bubble-sort",
       },
@@ -96,7 +98,7 @@ describe("next steps", () => {
 
   it("asks for the quiz once a tutorial is marked done", () => {
     const steps = nextSteps(state({ done: new Set(["bubble-sort"]) }), catalog, NOW);
-    expect(steps.map((step) => [step.kind, step.tutorialId])).toEqual([
+    expect(steps.map((step) => [step.kind, step.key])).toEqual([
       ["quiz", "bubble-sort"],
       ["learn", "binary-search"],
     ]);
@@ -115,7 +117,7 @@ describe("next steps", () => {
     );
     expect(steps[0]).toEqual({
       kind: "practice",
-      tutorialId: "binary-search",
+      key: "binary-search",
       label: "Search Rotated Array",
       to: "/interview/rotated",
     });
@@ -130,7 +132,7 @@ describe("next steps", () => {
     );
     expect(steps[0]).toEqual({
       kind: "review",
-      tutorialId: "bubble-sort",
+      key: "bubble-sort",
       label: "Bubble Sort",
       to: "/tutorials/bubble-sort#quiz",
     });
@@ -160,11 +162,133 @@ describe("the step after one tutorial", () => {
   it("moves on to the next tutorial when it has no problems left", () => {
     expect(nextStepFor("bubble-sort", state(), catalog)).toMatchObject({
       kind: "learn",
-      tutorialId: "binary-search",
+      key: "binary-search",
     });
   });
 
   it("has nothing after the last tutorial", () => {
     expect(nextStepFor("trie", state(), catalog)).toBeUndefined();
+  });
+});
+
+describe("the trainer step", () => {
+  const withTrainer = {
+    ...catalog,
+    trainerPatternFor: (id: string) => (id === "binary-search" ? "Binary Search" : undefined),
+  };
+  const quizzed = {
+    done: new Set(["bubble-sort", "binary-search"]),
+    quiz: { "bubble-sort": result(3, 3, 0), "binary-search": result(3, 3, 0) },
+  };
+
+  it("asks for a trainer run after the quiz and before the interview problems", () => {
+    const steps = nextSteps(state(quizzed), withTrainer, NOW);
+    expect(steps[0]).toEqual({
+      kind: "trainer",
+      key: "binary-search",
+      label: "Binary Search",
+      to: "/algorithm-trainer?pattern=Binary%20Search",
+    });
+    expect(nextStepFor("binary-search", state(quizzed), withTrainer)?.kind).toBe("trainer");
+  });
+
+  it("moves on to the problems once the pattern has a clean run", () => {
+    const steps = nextSteps(
+      state({ ...quizzed, trainer: new Set(["Binary Search"]) }),
+      withTrainer,
+      NOW
+    );
+    expect(steps[0]).toMatchObject({ kind: "practice", label: "Search Insert Position" });
+  });
+});
+
+describe("reviews from other pages", () => {
+  const check: ReviewItem = {
+    key: "cs-math:sets",
+    source: "CS Math",
+    label: "Sets",
+    to: "/cs-math?topic=sets#check",
+    result: result(0, 1, 2),
+  };
+
+  it("puts every due item in one list, lowest score first", () => {
+    const due = dueItems(
+      state({
+        quiz: { trie: result(2, 3, 2), "bubble-sort": result(3, 3, 1, 1) },
+        otherReviews: [check],
+      }),
+      catalog,
+      NOW
+    );
+    expect(due.map((item) => [item.source, item.label])).toEqual([
+      ["CS Math", "Sets"],
+      ["Tutorial quiz", "Trie"],
+    ]);
+    expect(due[1].to).toBe("/tutorials/trie#quiz");
+  });
+
+  it("offers due items from other pages as review steps", () => {
+    const steps = nextSteps(state({ otherReviews: [check] }), catalog, NOW);
+    expect(steps[0]).toEqual({
+      kind: "review",
+      key: "cs-math:sets",
+      label: "Sets",
+      to: "/cs-math?topic=sets#check",
+    });
+  });
+});
+
+describe("interview problems in reviews", () => {
+  const problems = [
+    { id: "two-sum", title: "Two Sum", minutes: 10 },
+    { id: "rotated", title: "Search Rotated Array", minutes: 20 },
+    { id: "clean", title: "Clean Solve", minutes: 10 },
+  ];
+  const attempt = (problemId: string, daysAgo: number, passed: boolean, extra = {}) => ({
+    problemId,
+    finishedAt: NOW - daysAgo * DAY,
+    seconds: 60,
+    passed,
+    usedHint: false,
+    ...extra,
+  });
+
+  it("schedules problems you missed, solved with a hint or ran over time", () => {
+    const items = interviewReviews(
+      [
+        attempt("two-sum", 2, false),
+        attempt("rotated", 4, true, { usedHint: true }),
+        attempt("clean", 1, true),
+      ],
+      problems
+    );
+    expect(items.map((item) => item.key)).toEqual(["interview:two-sum", "interview:rotated"]);
+    expect(items[0]).toMatchObject({
+      source: "Interview problem",
+      label: "Two Sum",
+      to: "/interview/two-sum",
+      result: { correct: 0, total: 1, step: 0 },
+    });
+    const slow = interviewReviews([attempt("clean", 1, true, { seconds: 11 * 60 })], problems);
+    expect(slow).toHaveLength(1);
+  });
+
+  it("spaces a problem out once you solve it cleanly after a miss", () => {
+    const [item] = interviewReviews(
+      [attempt("two-sum", 5, false), attempt("two-sum", 1, true)],
+      problems
+    );
+    expect(item.result).toMatchObject({ correct: 1, step: 1 });
+    expect(reviewDueAt(item.result)).toBe(NOW - DAY + 3 * DAY);
+  });
+});
+
+describe("study streak", () => {
+  const day = (daysAgo: number) => dayKey(NOW - daysAgo * DAY);
+
+  it("counts days in a row ending today or yesterday", () => {
+    expect(activityStreak(new Set([day(0), day(1), day(2), day(4)]), NOW)).toBe(3);
+    expect(activityStreak(new Set([day(1), day(2)]), NOW)).toBe(2);
+    expect(activityStreak(new Set([day(2)]), NOW)).toBe(0);
   });
 });

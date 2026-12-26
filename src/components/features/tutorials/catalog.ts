@@ -1,4 +1,5 @@
 import tutorialsData from "@/data/tutorials.json";
+import { STUDY_EVENT } from "@/lib/study-plan";
 
 export interface QuizQuestion {
   id: string;
@@ -51,4 +52,5 @@ export const isTutorialDone = (id: string) => localStorage.getItem(doneKey(id)) 
 export function setTutorialDone(id: string, done: boolean) {
   if (done) localStorage.setItem(doneKey(id), "completed");
   else localStorage.removeItem(doneKey(id));
+  window.dispatchEvent(new Event(STUDY_EVENT));
 }

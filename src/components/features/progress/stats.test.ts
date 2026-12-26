@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Attempt } from "@/components/features/interview/history/attempts";
 import { progressStats } from "@/components/features/progress/stats";
+import { dayKey } from "@/lib/study-plan";
 
 const problems = [
   { id: "a", title: "Problem A", minutes: 10 },
@@ -46,6 +47,13 @@ describe("progressStats", () => {
   it("drops the streak after a missed day", () => {
     expect(progressStats([attempt("a", true, noon(2, NOW))], problems, NOW).streak).toBe(0);
     expect(progressStats([], problems, NOW).streak).toBe(0);
+  });
+
+  it("counts quiz, check and trainer days in the streak alongside attempts", () => {
+    const attempts = [attempt("a", true, noon(2, NOW))];
+    const studyDays = [dayKey(noon(0, NOW)), dayKey(noon(1, NOW))];
+    expect(progressStats(attempts, problems, NOW, studyDays).streak).toBe(3);
+    expect(progressStats([], problems, NOW, studyDays).streak).toBe(2);
   });
 
   it("does not report points or levels", () => {
