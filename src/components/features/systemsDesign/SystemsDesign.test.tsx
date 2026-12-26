@@ -31,11 +31,23 @@ const chapterTitle = () => screen.getByRole("heading", { level: 2 }).textContent
 const chapter = (n: number) => chapters.find((c) => c.number === n)!;
 
 beforeEach(() => {
+  localStorage.clear();
   useMonsterHunterStore.setState({ enabled: false });
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
 
 describe("SystemsDesign", () => {
+  it("rates the check, schedules a review and marks the topic studied", () => {
+    renderAt();
+    fireEvent.click(screen.getByRole("button", { name: "Show answer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+    const saved = JSON.parse(localStorage.getItem("quiz.checks") ?? "{}");
+    expect(saved[`systems-design:${chapters[0].slug}`]).toMatchObject({ correct: 1, total: 1 });
+    const nav = screen.getByRole("navigation", { name: "Topics" });
+    const studied = within(nav).getByRole("button", { name: /, studied$/ });
+    expect(studied.getAttribute("aria-current")).toBe("page");
+  });
+
   it("opens on chapter 1 with every section visible", () => {
     renderAt();
     expect(chapterTitle()).toBe(chapter(1).title);

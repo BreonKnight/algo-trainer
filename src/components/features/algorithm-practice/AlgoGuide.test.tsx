@@ -30,10 +30,22 @@ const pageTitle = () => screen.getByRole("heading", { level: 2 }).textContent;
 const entry = (slug: string) => guideEntries.find((e) => e.slug === slug)!;
 
 beforeEach(() => {
+  localStorage.clear();
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
 
 describe("AlgoGuide", () => {
+  it("rates the check, schedules a review and marks the topic studied", () => {
+    renderAt();
+    fireEvent.click(screen.getByRole("button", { name: "Show answer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+    const saved = JSON.parse(localStorage.getItem("quiz.checks") ?? "{}");
+    expect(saved[`algo-guide:${guideEntries[0].slug}`]).toMatchObject({ correct: 1, total: 1 });
+    const nav = screen.getByRole("navigation", { name: "Topics" });
+    const studied = within(nav).getByRole("button", { name: /, studied$/ });
+    expect(studied.getAttribute("aria-current")).toBe("page");
+  });
+
   it("opens on the first algorithm with every section visible", () => {
     renderAt();
     const first = guideEntries[0];

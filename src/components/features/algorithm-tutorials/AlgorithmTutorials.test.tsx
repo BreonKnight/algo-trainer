@@ -182,7 +182,7 @@ describe("tutorials pages", () => {
     expect(saved["binary-search"]).toMatchObject({ correct: 2, total: 3, step: 0 });
     expect(screen.getByText("This quiz comes back for review tomorrow.")).toBeTruthy();
     const next = screen.getByRole("link", { name: /^Up next:/ });
-    expect(next.getAttribute("href")).toMatch(/^\/interview\//);
+    expect(next.getAttribute("href")).toBe("/algorithm-trainer?pattern=Binary%20Search");
   });
 
   it("scrolls to the quiz when the address asks for it", () => {

@@ -31,11 +31,23 @@ const topicTitle = () => screen.getByRole("heading", { level: 2 }).textContent;
 const bySlug = (slug: string) => allConcepts.find((c) => c.slug === slug)!;
 
 beforeEach(() => {
+  localStorage.clear();
   useMonsterHunterStore.setState({ enabled: false });
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
 
 describe("CSMath", () => {
+  it("rates the check, schedules a review and marks the topic studied", () => {
+    renderAt();
+    fireEvent.click(screen.getByRole("button", { name: "Show answer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+    const saved = JSON.parse(localStorage.getItem("quiz.checks") ?? "{}");
+    expect(saved[`cs-math:${allConcepts[0].slug}`]).toMatchObject({ correct: 1, total: 1 });
+    const nav = screen.getByRole("navigation", { name: "Topics" });
+    const studied = within(nav).getByRole("button", { name: /, studied$/ });
+    expect(studied.getAttribute("aria-current")).toBe("page");
+  });
+
   it("opens on the first topic with every section visible", () => {
     renderAt();
     const first = allConcepts[0];

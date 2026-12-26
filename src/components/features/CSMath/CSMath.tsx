@@ -11,6 +11,7 @@ import { MonsterHunterToggle } from "@/components/ui/MonsterHunterToggle";
 import { CheckYourself, Section, StudyLayout } from "@/components/ui/study-page";
 import { chipClass, practiceChipClass, useTopicParam } from "@/components/ui/study-page-utils";
 import { trainerHref } from "@/lib/study-links";
+import { useCheckedSlugs } from "@/lib/use-checked-slugs";
 
 const SYMBOLS = "symbols";
 const pages = [...allConcepts.map((c) => c.slug), SYMBOLS];
@@ -65,7 +66,7 @@ function ConceptPage({ concept, monsterHunter }: { concept: Concept; monsterHunt
         </ul>
       </Section>
 
-      <CheckYourself key={concept.slug} {...concept.check} />
+      <CheckYourself key={concept.slug} {...concept.check} page="cs-math" slug={concept.slug} />
     </>
   );
 }
@@ -151,6 +152,7 @@ function SymbolPage({ openTopic }: { openTopic: (slug: string) => void }) {
 }
 
 export default function CSMath() {
+  const checked = useCheckedSlugs("cs-math");
   const { enabled: monsterHunter } = useMonsterHunterMode();
   const [slug, openTopic] = useTopicParam(pages);
   const concept = allConcepts.find((c) => c.slug === slug);
@@ -169,6 +171,7 @@ export default function CSMath() {
       groups={groups}
       extras={[{ slug: SYMBOLS, title: "Symbol reference" }]}
       current={slug}
+      completed={checked}
       onOpen={openTopic}
       label={
         concept

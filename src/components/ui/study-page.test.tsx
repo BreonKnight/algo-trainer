@@ -30,6 +30,7 @@ function Page() {
       groups={groups}
       extras={extras}
       current={slug}
+      completed={["b"]}
       onOpen={open}
       label={`PAGE ${slug}`}
     >
@@ -75,7 +76,7 @@ describe("StudyLayout", () => {
       within(first)
         .getAllByRole("button")
         .map((b) => b.textContent)
-    ).toEqual(["Alpha", "Beta"]);
+    ).toEqual(["Alpha", "Beta, studied"]);
     const label = within(nav).getByText("First");
     expect(label.tagName).not.toBe("BUTTON");
     expect(label.className).toContain("text-foreground");
@@ -99,6 +100,33 @@ describe("StudyLayout", () => {
     expect(currentSearch).toBe("?topic=ref");
   });
 
+  it("marks the pages you have studied in the side list", () => {
+    renderAt("/guide");
+    const nav = screen.getByRole("navigation", { name: "Topics" });
+    expect(within(nav).getByRole("button", { name: "Beta, studied" })).toBeTruthy();
+    expect(within(nav).getByRole("button", { name: "Alpha" })).toBeTruthy();
+  });
+
+  it("scrolls to a section named in the address", () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    render(
+      <MemoryRouter initialEntries={["/guide?topic=a#target"]}>
+        <StudyLayout
+          title="Guide"
+          description="A guide."
+          groups={groups}
+          current="a"
+          onOpen={() => undefined}
+          label="PAGE a"
+        >
+          <section id="target">Target</section>
+        </StudyLayout>
+      </MemoryRouter>
+    );
+    expect(scroll).toHaveBeenCalled();
+  });
+
   it("puts the panel label on the article", () => {
     renderAt("/guide?topic=b");
     expect(screen.getByRole("article").getAttribute("data-label")).toBe("PAGE b");
@@ -114,5 +142,30 @@ describe("CheckYourself", () => {
     expect(screen.getByRole("button", { name: "Hide answer" }).getAttribute("aria-expanded")).toBe(
       "true"
     );
+  });
+});
+
+describe("CheckYourself with a review", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 11, 26, 12));
+  });
+
+  it("asks how it went after the answer is shown and schedules a review", () => {
+    render(<CheckYourself question="Two plus two?" answer="Four." page="cs-math" slug="sets" />);
+    expect(document.getElementById("check")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Got it" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show answer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Not yet" }));
+    const saved = JSON.parse(localStorage.getItem("quiz.checks") ?? "{}");
+    expect(saved["cs-math:sets"]).toMatchObject({ correct: 0, total: 1 });
+    expect(screen.getByRole("status").textContent).toBe("This comes back for review tomorrow.");
+  });
+
+  it("spaces it out further when you got it", () => {
+    render(<CheckYourself question="Two plus two?" answer="Four." page="cs-math" slug="sets" />);
+    fireEvent.click(screen.getByRole("button", { name: "Show answer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+    expect(screen.getByRole("status").textContent).toBe("This comes back for review in 3 days.");
   });
 });

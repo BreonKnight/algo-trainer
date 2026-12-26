@@ -12,6 +12,7 @@ import { CodeBlock } from "@/components/ui/code-block";
 import { CheckYourself, Section, StudyLayout } from "@/components/ui/study-page";
 import { chipClass, practiceChipClass, useTopicParam } from "@/components/ui/study-page-utils";
 import { trainerHref } from "@/lib/study-links";
+import { useCheckedSlugs } from "@/lib/use-checked-slugs";
 
 const TIPS = "how-to-practice";
 const pages = [...guideEntries.map((e) => e.slug), TIPS];
@@ -97,7 +98,7 @@ function EntryPage({ entry }: { entry: GuideEntry }) {
         </ul>
       </Section>
 
-      <CheckYourself key={entry.slug} {...entry.check} />
+      <CheckYourself key={entry.slug} {...entry.check} page="algo-guide" slug={entry.slug} />
     </>
   );
 }
@@ -125,6 +126,7 @@ function TipsPage() {
 }
 
 export default function AlgoGuide() {
+  const checked = useCheckedSlugs("algo-guide");
   const [slug, openTopic] = useTopicParam(pages);
   const entry = guideEntries.find((e) => e.slug === slug);
   const groups = GUIDE_CATEGORIES.map((category) => ({
@@ -141,6 +143,7 @@ export default function AlgoGuide() {
       groups={groups}
       extras={[{ slug: TIPS, title: "How to practice" }]}
       current={slug}
+      completed={checked}
       onOpen={openTopic}
       label={
         entry

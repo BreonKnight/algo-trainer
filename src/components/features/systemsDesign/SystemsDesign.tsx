@@ -2,6 +2,7 @@ import { useMonsterHunterMode } from "@/components/features/algorithm-trainer/ho
 import { MonsterHunterToggle } from "@/components/ui/MonsterHunterToggle";
 import { CheckYourself, Section, StudyLayout } from "@/components/ui/study-page";
 import { useTopicParam } from "@/components/ui/study-page-utils";
+import { useCheckedSlugs } from "@/lib/use-checked-slugs";
 
 import { BOOK_PARTS, chapters } from "./chapters";
 import type { Chapter } from "./chapters";
@@ -84,7 +85,12 @@ function ChapterPage({ chapter, monsterHunter }: { chapter: Chapter; monsterHunt
         </div>
       </Section>
 
-      <CheckYourself key={chapter.slug} {...chapter.check} />
+      <CheckYourself
+        key={chapter.slug}
+        {...chapter.check}
+        page="systems-design"
+        slug={chapter.slug}
+      />
 
       <p className="mt-8 text-xs text-muted-foreground">
         Source: Martin Kleppmann,{" "}
@@ -103,6 +109,7 @@ function ChapterPage({ chapter, monsterHunter }: { chapter: Chapter; monsterHunt
 }
 
 export default function SystemsDesign() {
+  const checked = useCheckedSlugs("systems-design");
   const { enabled: monsterHunter } = useMonsterHunterMode();
   const [slug, openChapter] = useTopicParam(chapters.map((c) => c.slug));
   const chapter = chapters.find((c) => c.slug === slug)!;
@@ -120,6 +127,7 @@ export default function SystemsDesign() {
       headerExtra={<MonsterHunterToggle className="flex-wrap" />}
       groups={groups}
       current={slug}
+      completed={checked}
       onOpen={openChapter}
       label={`CHAPTER ${String(chapter.number).padStart(2, "0")} / ${chapters.length}`}
     >

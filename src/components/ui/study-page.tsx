@@ -1,8 +1,11 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useId, useState } from "react";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useId, useState } from "react";
+import { useLocation } from "react-router-dom";
 
 import { Background } from "@/components/ui/background";
 import { Button } from "@/components/ui/button";
+import { reviewDueAt, reviewWhen } from "@/lib/study-plan";
+import { type CheckPage, saveCheckResult } from "@/lib/study-state";
 import { cn } from "@/lib/utils";
 
 export interface StudyItem {
@@ -34,10 +37,29 @@ export function Section({
   );
 }
 
-export function CheckYourself({ question, answer }: { question: string; answer: string }) {
+export function CheckYourself({
+  question,
+  answer,
+  page,
+  slug,
+}: {
+  question: string;
+  answer: string;
+  page?: CheckPage;
+  slug?: string;
+}) {
   const [revealed, setRevealed] = useState(false);
+  const [scheduled, setScheduled] = useState("");
+
+  const rate = (gotIt: boolean) => {
+    if (!page || !slug) return;
+    const now = Date.now();
+    const result = saveCheckResult(page, slug, gotIt, now);
+    setScheduled(`This comes back for review ${reviewWhen(reviewDueAt(result), now)}.`);
+  };
+
   return (
-    <Section title="Check yourself">
+    <Section title="Check yourself" id="check">
       <div className="rounded-md border border-border p-4">
         <p className="leading-relaxed text-foreground">{question}</p>
         <Button
@@ -54,6 +76,22 @@ export function CheckYourself({ question, answer }: { question: string; answer: 
             {answer}
           </p>
         )}
+        {revealed && page && slug && !scheduled && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <span>Did you get it?</span>
+            <Button variant="outline" size="sm" onClick={() => rate(true)}>
+              Got it
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => rate(false)}>
+              Not yet
+            </Button>
+          </div>
+        )}
+        {scheduled && (
+          <p role="status" className="mt-3 text-sm text-muted-foreground">
+            {scheduled}
+          </p>
+        )}
       </div>
     </Section>
   );
@@ -62,10 +100,12 @@ export function CheckYourself({ question, answer }: { question: string; answer: 
 function NavButton({
   active,
   label,
+  studied = false,
   onClick,
 }: {
   active: boolean;
   label: string;
+  studied?: boolean;
   onClick: () => void;
 }) {
   return (
@@ -74,13 +114,19 @@ function NavButton({
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative w-full rounded-md px-3 py-1.5 text-left text-sm transition-colors",
+        "relative flex w-full items-center justify-between gap-2 rounded-md px-3 py-1.5 text-left text-sm transition-colors",
         active
           ? "bg-primary/15 font-medium text-foreground before:absolute before:-left-[9px] before:inset-y-1 before:w-0.5 before:rounded-full before:bg-primary"
           : "text-foreground/75 hover:bg-primary/10 hover:text-foreground"
       )}
     >
-      {label}
+      <span>{label}</span>
+      {studied && (
+        <>
+          <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+          <span className="sr-only">, studied</span>
+        </>
+      )}
     </button>
   );
 }
@@ -92,6 +138,7 @@ export function StudyLayout({
   groups,
   extras = [],
   current,
+  completed = [],
   onOpen,
   label,
   children,
@@ -102,6 +149,7 @@ export function StudyLayout({
   groups: StudyGroup[];
   extras?: StudyItem[];
   current: string;
+  completed?: string[];
   onOpen: (slug: string) => void;
   label: string;
   children: React.ReactNode;
@@ -111,6 +159,12 @@ export function StudyLayout({
   const index = pages.findIndex((p) => p.slug === current);
   const previous = pages[index - 1];
   const next = pages[index + 1];
+  const studied = new Set(completed);
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash.length > 1) document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
+  }, [hash, current]);
 
   return (
     <Background>
@@ -170,6 +224,7 @@ export function StudyLayout({
                         <NavButton
                           active={item.slug === current}
                           label={item.title}
+                          studied={studied.has(item.slug)}
                           onClick={() => onOpen(item.slug)}
                         />
                       </li>
@@ -184,6 +239,7 @@ export function StudyLayout({
                       key={item.slug}
                       active={item.slug === current}
                       label={item.title}
+                      studied={studied.has(item.slug)}
                       onClick={() => onOpen(item.slug)}
                     />
                   ))}

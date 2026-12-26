@@ -1,6 +1,6 @@
 import { Check, Clock } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 import {
   allTutorials,
@@ -15,8 +15,9 @@ import { CodeBlock } from "@/components/ui/code-block";
 import { Section, StudyLayout } from "@/components/ui/study-page";
 import { chipClass, practiceChipClass } from "@/components/ui/study-page-utils";
 import { problemsForTutorial, trainerHref, trainerPatternForTutorial } from "@/lib/study-links";
-import { nextStepFor, reviewDueAt } from "@/lib/study-plan";
+import { nextStepFor, reviewDueAt, reviewWhen } from "@/lib/study-plan";
 import { loadStudyState, saveQuizResult, studyCatalog } from "@/lib/study-state";
+import { useDoneTutorials } from "@/lib/use-checked-slugs";
 import { cn } from "@/lib/utils";
 
 export type { QuizQuestion, Tutorial };
@@ -55,14 +56,13 @@ function DoneButton({ id }: { id: string }) {
   );
 }
 
-const DAY = 24 * 60 * 60 * 1000;
-
-const reviewWhen = (dueAt: number, now: number) => {
-  const days = Math.round((dueAt - now) / DAY);
-  return days <= 1 ? "tomorrow" : `in ${days} days`;
+const STEP_VERB = {
+  review: "Review",
+  quiz: "Quiz",
+  trainer: "Practice",
+  practice: "Solve",
+  learn: "Learn",
 };
-
-const STEP_VERB = { review: "Review", quiz: "Quiz", practice: "Solve", learn: "Learn" };
 
 function QuizFollowUp({
   tutorialId,
@@ -185,11 +185,6 @@ function TutorialPage({ tutorial }: { tutorial: Tutorial }) {
   const [language, setLanguage] = useState<Language>("python");
   const pattern = trainerPatternForTutorial[tutorial.id];
   const problems = problemsForTutorial(tutorial.id);
-  const { hash } = useLocation();
-
-  useEffect(() => {
-    if (hash === "#quiz") document.getElementById("quiz")?.scrollIntoView({ block: "start" });
-  }, [hash, tutorial.id]);
 
   return (
     <>
@@ -312,6 +307,7 @@ export function TutorialsLayout({
   current?: string;
   children: React.ReactNode;
 }) {
+  const done = useDoneTutorials();
   const navigate = useNavigate();
   const position = allTutorials.findIndex((t) => t.id === current) + 1;
 
@@ -321,6 +317,7 @@ export function TutorialsLayout({
       description="One page per algorithm: how it works, code in Python and JavaScript, and a short quiz."
       groups={groups}
       current={current ?? OVERVIEW}
+      completed={done}
       onOpen={(id) => {
         navigate(id === OVERVIEW ? "/tutorials" : `/tutorials/${id}`);
         window.scrollTo?.({ top: 0 });
