@@ -66,10 +66,10 @@ function NavButton({
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "w-full rounded-md px-3 py-1.5 text-left text-sm transition-colors",
+        "relative w-full rounded-md px-3 py-1.5 text-left text-sm transition-colors",
         active
-          ? "bg-primary/15 font-medium text-foreground"
-          : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
+          ? "bg-primary/15 font-medium text-foreground before:absolute before:-left-[9px] before:inset-y-1 before:w-0.5 before:rounded-full before:bg-primary"
+          : "text-foreground/75 hover:bg-primary/10 hover:text-foreground"
       )}
     >
       {label}
@@ -144,13 +144,19 @@ export function StudyLayout({
 
         <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
           <nav aria-label="Topics" className="hidden lg:block">
-            <div className="sticky top-20 max-h-[calc(100vh-6rem)] space-y-3 overflow-y-auto rounded-lg border border-border bg-card p-2">
-              {groups.map((group) => (
+            <div className="sticky top-20 max-h-[calc(100vh-6rem)] space-y-4 overflow-y-auto rounded-lg border border-border bg-card p-3">
+              {groups.map((group, index) => (
                 <div key={group.label}>
-                  <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <p
+                    id={`${pickerId}-group-${index}`}
+                    className="px-1 pb-1.5 text-xs font-semibold uppercase tracking-wider text-foreground"
+                  >
                     {group.label}
                   </p>
-                  <ul className="space-y-0.5">
+                  <ul
+                    aria-labelledby={`${pickerId}-group-${index}`}
+                    className="ml-1 space-y-0.5 border-l border-border pl-2"
+                  >
                     {group.items.map((item) => (
                       <li key={item.slug}>
                         <NavButton
@@ -164,7 +170,7 @@ export function StudyLayout({
                 </div>
               ))}
               {extras.length > 0 && (
-                <div className="space-y-0.5 border-t border-border pt-2">
+                <div className="ml-1 space-y-0.5 border-t border-border pl-2 pt-3">
                   {extras.map((item) => (
                     <NavButton
                       key={item.slug}

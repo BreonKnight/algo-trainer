@@ -67,6 +67,22 @@ describe("StudyLayout", () => {
     expect(within(nav).getByRole("button", { name: "Reference" })).toBeTruthy();
   });
 
+  it("sets each group label apart from the pages listed under it", () => {
+    renderAt("/guide");
+    const nav = screen.getByRole("navigation", { name: "Topics" });
+    const first = within(nav).getByRole("list", { name: "First" });
+    expect(
+      within(first)
+        .getAllByRole("button")
+        .map((b) => b.textContent)
+    ).toEqual(["Alpha", "Beta"]);
+    const label = within(nav).getByText("First");
+    expect(label.tagName).not.toBe("BUTTON");
+    expect(label.className).toContain("text-foreground");
+    expect(label.className).not.toContain("text-muted-foreground");
+    expect(first.className).toContain("border-l");
+  });
+
   it("moves through pages in list order and keeps the address in step", () => {
     renderAt("/guide?topic=b");
     expect(screen.getByRole("button", { name: "Previous: Alpha" })).toBeTruthy();
