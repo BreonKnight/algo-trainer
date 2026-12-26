@@ -10,6 +10,7 @@ import {
   pythonTopicForPattern,
   studyLinks,
   trainerHref,
+  trainerPatternForTutorial,
   tutorialIdForPattern,
 } from "@/lib/study-links";
 
@@ -29,6 +30,14 @@ describe("study links", () => {
     Object.values(pythonTopicForPattern).forEach((slug) =>
       expect(pythonSlugs.has(slug!), slug).toBe(true)
     );
+  });
+
+  it("gives every tutorial a trainer pattern that exists", () => {
+    for (const id of tutorialIds) {
+      const pattern = trainerPatternForTutorial[id];
+      expect(pattern, id).toBeTruthy();
+      expect(trainerPatterns.has(pattern!), `${id}: ${pattern}`).toBe(true);
+    }
   });
 
   it("gives every interview problem a trainer pattern and a Python topic", () => {

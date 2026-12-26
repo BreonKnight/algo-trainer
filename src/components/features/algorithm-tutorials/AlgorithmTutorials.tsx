@@ -1,126 +1,60 @@
-import { useState, useEffect, useCallback } from "react";
-import { Link, useParams, Navigate } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 
-import type { PatternKey } from "@/components/features/algorithm-trainer/types/types";
-import { AlgorithmTutorial } from "@/components/features/tutorials/AlgorithmTutorial";
-import type { Tutorial } from "@/components/features/tutorials/AlgorithmTutorial";
+import {
+  AlgorithmTutorial,
+  TutorialsLayout,
+} from "@/components/features/tutorials/AlgorithmTutorial";
+import { findTutorial, tutorialCategories } from "@/components/features/tutorials/catalog";
 import { Background } from "@/components/ui/background";
-import tutorialsData from "@/data/tutorials.json";
 
 import { TutorialListItem } from "./TutorialListItem";
 
-interface RawTutorial {
-  id: string;
-  title: string;
-  description: string;
-  videoUrl?: string;
-  difficulty: string;
-  duration: number;
-  prerequisites: string[];
-  implementations: {
-    python: string;
-    javascript: string;
-  };
-  quiz: {
-    id: string;
-    question: string;
-    options: string[];
-    correctAnswer: number;
-    explanation: string;
-  }[];
-}
-
-interface TutorialsByCategory {
-  [category: string]: RawTutorial[];
-}
-
-const CATEGORIES: [string, string][] = [
-  ["sorting", "Sorting"],
-  ["searching", "Searching"],
-  ["graph", "Graphs"],
-  ["dynamic-programming", "Dynamic Programming"],
-  ["string", "Strings"],
-  ["data-structures", "Data Structures"],
-];
-
 export function TutorialList() {
-  const tutorials = tutorialsData as TutorialsByCategory;
-
   return (
-    <Background>
-      <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-2 sm:px-6">
-        <header className="mb-8">
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground">Tutorials</h1>
-          <p className="mt-1 max-w-prose text-sm text-muted-foreground">
-            One page per algorithm: how it works, code in Python and JavaScript, and a short quiz.
-          </p>
-        </header>
-
-        <div className="space-y-10">
-          {CATEGORIES.filter(([key]) => tutorials[key]?.length).map(([key, name]) => (
-            <section key={key} aria-labelledby={`tutorials-${key}`}>
-              <div className="mb-3 flex items-baseline gap-2 border-b border-border pb-2">
-                <h2 id={`tutorials-${key}`} className="text-lg font-semibold text-foreground">
-                  {name}
-                </h2>
-                <span className="text-xs text-muted-foreground">{tutorials[key].length}</span>
-              </div>
-              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {tutorials[key].map((tutorial) => (
-                  <li key={tutorial.id}>
-                    <TutorialListItem tutorial={tutorial} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+    <TutorialsLayout>
+      <h2 className="text-2xl font-semibold tracking-tight text-foreground">All tutorials</h2>
+      <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">
+        Work through them in order, or open the one an interview problem calls for. Each page has
+        the code in Python and JavaScript and ends with a quiz.
+      </p>
+      <div className="mt-6 space-y-6">
+        {tutorialCategories.map(({ key, name, tutorials }) => (
+          <section key={key} aria-labelledby={`tutorials-${key}`}>
+            <div className="mb-3 flex items-baseline gap-2 border-b border-border pb-2">
+              <h3 id={`tutorials-${key}`} className="text-base font-semibold text-foreground">
+                {name}
+              </h3>
+              <span className="text-xs text-muted-foreground">{tutorials.length}</span>
+            </div>
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {tutorials.map((tutorial) => (
+                <li key={tutorial.id}>
+                  <TutorialListItem tutorial={tutorial} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </div>
-    </Background>
+    </TutorialsLayout>
   );
 }
 
 export function TutorialRoute() {
   const { algorithm } = useParams();
-  const [tutorials, setTutorials] = useState<Tutorial[]>([]);
+  const tutorial = findTutorial(algorithm);
 
-  const findMatchingTutorials = useCallback(() => {
-    if (!algorithm) return [];
-
-    const allTutorials: Tutorial[] = [];
-    Object.entries(tutorialsData as TutorialsByCategory).forEach(([, categoryTutorials]) => {
-      const matchingTutorials = categoryTutorials.filter((tutorial) => tutorial.id === algorithm);
-      if (matchingTutorials.length > 0) {
-        allTutorials.push(
-          ...matchingTutorials.map((tutorial) => ({
-            ...tutorial,
-            difficulty: tutorial.difficulty as "beginner" | "intermediate" | "advanced",
-          }))
-        );
-      }
-    });
-    return allTutorials;
-  }, [algorithm]);
-
-  useEffect(() => {
-    const matchingTutorials = findMatchingTutorials();
-    setTutorials(matchingTutorials);
-  }, [findMatchingTutorials]);
-
-  // If no algorithm is specified, redirect to tutorials list
   if (!algorithm) {
     return <Navigate to="/tutorials" replace />;
   }
 
-  // If no tutorials found, show a "Not Found" message
-  if (tutorials.length === 0) {
+  if (!tutorial) {
     return (
       <Background>
         <div className="mx-auto mt-16 max-w-xl rounded-xl border border-border bg-card p-8 text-center">
           <h1 className="mb-3 text-2xl font-semibold text-foreground">Tutorial Not Found</h1>
           <p className="mb-6 text-muted-foreground">
-            We couldn't find a tutorial for "{algorithm}". Please check the spelling or browse our
-            available tutorials.
+            There is no tutorial called &ldquo;{algorithm}&rdquo;. The full list has every topic.
           </p>
           <Link
             to="/tutorials"
@@ -133,9 +67,5 @@ export function TutorialRoute() {
     );
   }
 
-  return (
-    <Background>
-      <AlgorithmTutorial algorithm={algorithm as PatternKey} tutorials={tutorials} />
-    </Background>
-  );
+  return <AlgorithmTutorial tutorial={tutorial} />;
 }

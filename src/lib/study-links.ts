@@ -13,6 +13,37 @@ export const tutorialIdForPattern: Partial<Record<string, string>> = {
   "Union Find": "union-find",
 };
 
+export const trainerPatternForTutorial: Partial<Record<string, string>> = {
+  "bubble-sort": "Bubble Sort",
+  "insertion-sort": "Insertion Sort",
+  "selection-sort": "Selection Sort",
+  "merge-sort": "Merge Sort",
+  "quick-sort": "Quick Sort",
+  "heap-sort": "Heap Sort",
+  "counting-sort": "Counting Sort",
+  "binary-search": "Binary Search",
+  "breadth-first-search": "BFS",
+  "depth-first-search": "DFS",
+  "dijkstra-s-algorithm": "Dijkstra's Algorithm",
+  "bellman-ford-algorithm": "Bellman-Ford",
+  "floyd-warshall-algorithm": "Floyd-Warshall Algorithm",
+  "topological-sort": "Topological Sort",
+  "kruskal-s-algorithm": "Kruskal's Algorithm",
+  "prim-s-algorithm": "Prim's Algorithm",
+  "knapsack-problem": "Dynamic Programming",
+  "longest-common-subsequence": "Dynamic Programming",
+  "longest-increasing-subsequence": "Dynamic Programming",
+  "coin-change-problem": "Coin Change",
+  "edit-distance": "Edit Distance",
+  "word-break-problem": "Dynamic Programming",
+  "kmp-algorithm": "Knuth-Morris-Pratt",
+  "rabin-karp-algorithm": "Rabin-Karp",
+  trie: "Trie",
+  "union-find": "Union Find",
+  "fenwick-tree": "Fenwick Tree",
+  "segment-tree": "Segment Tree",
+};
+
 export const pythonTopicForPattern: Partial<Record<string, string>> = {
   "Hash Table": "dictionaries",
   "Sliding Window": "dictionaries",
