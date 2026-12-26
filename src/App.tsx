@@ -9,6 +9,7 @@ import { ThemeProvider } from "@/components/common/ThemeProvider";
 import { TopBar } from "@/components/features/algorithm-trainer/components/layout/TopBar";
 import { useTheme } from "@/components/theme/use-theme";
 import { Navigation } from "@/components/ui/navigation";
+import { usesFloatingPlayer } from "@/lib/page-chrome";
 import { toasterTheme } from "@/lib/toaster-theme";
 
 // Lazy load components
@@ -48,7 +49,7 @@ const TutorialList = lazy(() =>
 const AppContent = memo(function AppContent() {
   const { pathname } = useLocation();
   const { theme } = useTheme();
-  const isInterview = pathname === "/" || pathname.startsWith("/interview");
+  const floatingPlayer = usesFloatingPlayer(pathname);
   const showTimer = pathname.startsWith("/algorithm-trainer") || pathname.startsWith("/practice");
   const routeElements = useMemo(
     () => (
@@ -255,8 +256,10 @@ const AppContent = memo(function AppContent() {
     <div className="flex w-full flex-1 flex-col bg-main">
       <Navigation />
       <div className="flex flex-1 flex-col pt-16">
-        <TopBar compact={isInterview} showTimer={showTimer} />
-        <main className={isInterview ? "flex-1 pb-24 pt-4" : "flex-1 pt-4"}>{routeElements}</main>
+        <TopBar compact={floatingPlayer} showTimer={showTimer} />
+        <main className={floatingPlayer ? "flex-1 pb-24 pt-4" : "flex-1 pt-4"}>
+          {routeElements}
+        </main>
       </div>
       <Toaster position="bottom-left" richColors theme={toasterTheme(theme)} />
     </div>
