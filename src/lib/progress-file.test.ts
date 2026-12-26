@@ -12,6 +12,7 @@ beforeEach(() => {
   localStorage.setItem("interview.attempts", "[]");
   localStorage.setItem("quiz.results", "{}");
   localStorage.setItem("algorithmFavorites", '["BFS"]');
+  localStorage.setItem("music.tracks", "[]");
   localStorage.setItem("unrelated-site-key", "keep me");
 });
 
@@ -24,6 +25,7 @@ describe("progress file", () => {
     expect(Object.keys(file.data).sort()).toEqual([
       "algorithmFavorites",
       "interview.attempts",
+      "music.tracks",
       "quiz.results",
       "theme",
       "tutorial-trie",

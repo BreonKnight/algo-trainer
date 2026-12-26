@@ -3,6 +3,17 @@ import { Play, Pause, Volume2, SkipForward } from "lucide-react";
 import { useState, useRef, useEffect, useCallback, memo } from "react";
 import React from "react";
 
+import {
+  BUILT_IN_TRACKS,
+  type Track,
+  YOUTUBE_ORIGIN,
+  addCustomTrack,
+  loadCustomTracks,
+  nextSongIndex,
+  playerEvent,
+  removeCustomTrack,
+} from "@/components/features/audio/playlist";
+import { PlaylistDialog } from "@/components/features/audio/PlaylistDialog";
 import { useTheme } from "@/components/theme/use-theme";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -57,76 +68,6 @@ declare global {
     onYouTubeIframeAPIReady: () => void;
   }
 }
-
-const PLAYLIST = [
-  "gB2qoy9FnVA", // At the Park
-  "WLMsWtjo93o", // J Dilla - Two Can Win
-  "luKBAq16UZE", // Madlib - Please Set Me At Ease
-  "7M1UJmfQ-Kk", // Madlib - Stepping Into Tomorrow
-  "mXNxbvJlSc4", // J Dilla - Mash
-  "rcbd-r1xC2o", // J Dilla - Last Donut of the Night
-  "aTbp_5fSWRM", // J Dilla - Workinonit
-  "8OlhqJDlkN4", // J Dilla - Time: The Donut of the Heart
-  "3G7GBYbxf8E", // J Dilla - Lightworks
-  "Q3GajjH6Ix8", // Madvillain - Raid
-  "uWHsvv0oJPM", // Mobb Deep - Give Up The Goods (Just Step) (Instrumental)
-  "0gcO25U1GbE", // Madvillain - Rhinestone Cowboy
-  "e8YQl9h8L0g", // Madvillain - Fancy Clown
-  "uSxlZQUqVPY", // Madvillain - Strange Ways
-  "dHcvGqk3Lak", // Madlib - Dillalade Ride
-  "SP741TiUI84", // Madlib - Piano Garden
-  "RZY9Y5iwIZ8", // Jaylib - Strapped
-  "JJ1-UAtn5ho", // J Dilla - Dillatronic #4
-  "rZAiviiEuPk", // Nas - Nas Is Like
-  "Boa9758vADA", // J Dilla - King
-  "uXiwyd4WXLs", // J Dilla - Track 05
-  "yAiuBi14_5k", // J Dilla - Dillatronic 36
-  "TwqvjtbDZ70", //J Dilla - Signs (Motor City 8)
-  "uNenFKeaAow", // Madlib - The Payback (Gotta)
-  "WuIdGt0vGnA", //Madlib - Episode XX (second beat extended)
-  "1y7C8cSgLMU", // Madlib - The Comeup (Come Down)
-  "UrOI3yHKIPU", // Madlib - Two Timer (The Pimp)
-  "jznuomjJFyQ", // Jay Dee (aka J.Dilla) Flyyyyyyy
-  "tQOjNA6zLRY", // MNDSGN - Travvlin (Feels)
-  "5GhqNAy6aUc", //•ŢỤẮMÌÈ• - Ketchup
-  "0q6yZeVpwD8", // SNK∆ - Tchalamatcha
-  "APOAWb0mgwk", // mndsgn-bananacase
-];
-
-const PLAYLIST_COMMENTS: Record<string, string> = {
-  gB2qoy9FnVA: "At the Park",
-  WLMsWtjo93o: "J Dilla - Two Can Win",
-  luKBAq16UZE: "Madlib - Please Set Me At Ease",
-  "7M1UJmfQ-Kk": "Madlib - Stepping Into Tomorrow",
-  mXNxbvJlSc4: "J Dilla - Mash",
-  "rcbd-r1xC2o": "J Dilla - Last Donut of the Night",
-  aTbp_5fSWRM: "J Dilla - Workinonit",
-  "8OlhqJDlkN4": "J Dilla - Time: The Donut of the Heart",
-  "3G7GBYbxf8E": "J Dilla - Lightworks",
-  Q3GajjH6Ix8: "Madvillain - Raid",
-  uWHsvv0oJPM: "Mobb Deep - Give Up The Goods (Just Step) (Instrumental)",
-  "0gcO25U1GbE": "Madvillain - Rhinestone Cowboy",
-  e8YQl9h8L0g: "Madvillain - Fancy Clown",
-  uSxlZQUqVPY: "Madvillain - Strange Ways",
-  dHcvGqk3Lak: "Madlib - Dillalade Ride",
-  SP741TiUI84: "Madlib - Piano Garden",
-  RZY9Y5iwIZ8: "Jaylib - Strapped",
-  "JJ1-UAtn5ho": "J Dilla - Dillatronic #4",
-  rZAiviiEuPk: "Nas - Nas Is Like",
-  Boa9758vADA: "J Dilla - King",
-  uXiwyd4WXLs: "J Dilla - Track 05",
-  yAiuBi14_5k: "J Dilla - Dillatronic 36",
-  TwqvjtbDZ70: "J Dilla - Signs (Motor City 8)",
-  uNenFKeaAow: "Madlib - The Payback (Gotta)",
-  WuIdGt0vGnA: "Madlib - Episode XX (second beat extended)",
-  "k9Pi7YJ-yq8": "Madlib - The Comeup (Come Down)",
-  UrOI3yHKIPU: "Madlib - Two Timer (The Pimp)",
-  jznuomjJFyQ: "Jay Dee (aka J.Dilla) Flyyyyyyy",
-  tQOjNA6zLRY: "MNDSGN - Travvlin (Feels)",
-  "5GhqNAy6aUc": "•ŢỤẮMÌÈ• - Ketchup",
-  "0q6yZeVpwD8": "SNK∆ - Tchalamatcha",
-  APOAWb0mgwk: "mndsgn-bananacase",
-};
 
 // Error boundary component for the AudioPlayer
 class AudioPlayerErrorBoundary extends React.Component<
@@ -216,9 +157,20 @@ export const AudioPlayer = memo(function AudioPlayer({
   const { theme } = useTheme();
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(50);
-  const [currentVideoId, setCurrentVideoId] = useState<string>("");
-  const [currentSongName, setCurrentSongName] = useState<string>("");
+  const [customTracks, setCustomTracks] = useState<Track[]>(loadCustomTracks);
+  const tracks = [...BUILT_IN_TRACKS, ...customTracks];
+  const tracksRef = useRef(tracks);
+  tracksRef.current = tracks;
+  const [currentVideoId, setCurrentVideoId] = useState(
+    () => tracks[Math.floor(Math.random() * tracks.length)].id
+  );
+  const [autoplay, setAutoplay] = useState(false);
+  const currentSongName = tracks.find((t) => t.id === currentVideoId)?.title ?? "Unknown Song";
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const failures = useRef(0);
+  const playing = useRef(false);
+  playing.current = isPlaying;
+  const [unavailable, setUnavailable] = useState(false);
 
   // Function to send commands to YouTube iframe
   const sendCommand = useCallback((command: string, value?: number) => {
@@ -242,34 +194,14 @@ export const AudioPlayer = memo(function AudioPlayer({
     [sendCommand]
   );
 
-  const getSongName = (videoId: string) => {
-    // Check if the video ID exists in the PLAYLIST_COMMENTS
-    if (videoId in PLAYLIST_COMMENTS) {
-      return PLAYLIST_COMMENTS[videoId];
-    }
-
-    // Fallback to checking if it's in the playlist
-    const song = PLAYLIST.find((id) => id === videoId);
-    if (song) {
-      return PLAYLIST_COMMENTS[song] || "Unknown Song";
-    }
-
-    return "Unknown Song";
-  };
-
-  // Initialize with a random video from the playlist
-  useEffect(() => {
-    const randomIndex = Math.floor(Math.random() * PLAYLIST.length);
-    const initialSong = PLAYLIST[randomIndex];
-    setCurrentVideoId(initialSong);
-    setCurrentSongName(getSongName(initialSong));
-    setIsPlaying(false); // Ensure we start paused
-  }, []);
-
   // Set initial volume when iframe loads
   useEffect(() => {
     const iframe = iframeRef.current;
     const handleIframeLoad = () => {
+      iframe?.contentWindow?.postMessage(
+        JSON.stringify({ event: "listening", id: "algo-trainer-music", channel: "widget" }),
+        "*"
+      );
       sendCommand("setVolume", volume);
     };
 
@@ -297,8 +229,10 @@ export const AudioPlayer = memo(function AudioPlayer({
           // Pause by sending pause command
           sendCommand("pauseVideo");
           setIsPlaying(false);
+          setAutoplay(false);
         } else {
-          // Play by sending play command
+          failures.current = 0;
+          setUnavailable(false);
           sendCommand("playVideo");
           setIsPlaying(true);
         }
@@ -309,32 +243,73 @@ export const AudioPlayer = memo(function AudioPlayer({
     }
   };
 
-  const playNextVideo = useCallback(() => {
-    const randomIndex = Math.floor(Math.random() * PLAYLIST.length);
-    const nextVideoId = PLAYLIST[randomIndex];
-    if (iframeRef.current) {
-      // First set the new video ID and song name
-      setCurrentVideoId(nextVideoId);
-      setCurrentSongName(getSongName(nextVideoId));
-
-      // Create new URL
-      const newUrl = createYouTubeEmbedURL(nextVideoId, true);
-
-      // Add load event listener to the iframe
-      const handleLoad = () => {
-        if (iframeRef.current) {
-          // After iframe loads, update src to trigger autoplay
-          iframeRef.current.src = newUrl;
-          setIsPlaying(true);
-          // Remove the event listener after use
-          iframeRef.current.removeEventListener("load", handleLoad);
-        }
-      };
-
-      iframeRef.current.addEventListener("load", handleLoad);
-      iframeRef.current.src = newUrl;
-    }
+  const skipSong = useCallback(() => {
+    setCurrentVideoId((id) => {
+      const list = tracksRef.current;
+      const index = Math.max(
+        list.findIndex((t) => t.id === id),
+        0
+      );
+      return list[nextSongIndex(index, list.length)].id;
+    });
   }, []);
+
+  const playNextVideo = useCallback(() => {
+    setUnavailable(false);
+    skipSong();
+    setAutoplay(true);
+    setIsPlaying(true);
+  }, [skipSong]);
+
+  const playTrack = (id: string) => {
+    failures.current = 0;
+    setUnavailable(false);
+    setCurrentVideoId(id);
+    setAutoplay(true);
+    setIsPlaying(true);
+  };
+
+  const addTrack = (link: string, name: string) => {
+    const result = addCustomTrack(link, name);
+    if ("error" in result) return result.error;
+    setCustomTracks(loadCustomTracks());
+    return undefined;
+  };
+
+  const removeTrack = (id: string) => {
+    removeCustomTrack(id);
+    setCustomTracks(loadCustomTracks());
+    if (id === currentVideoId) {
+      if (!isPlaying) setAutoplay(false);
+      skipSong();
+    }
+  };
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== YOUTUBE_ORIGIN) return;
+      const kind = playerEvent(event.data);
+      if (!kind) return;
+      if (!playing.current) {
+        if (kind === "error") {
+          setAutoplay(false);
+          skipSong();
+        }
+        return;
+      }
+      failures.current = kind === "error" ? failures.current + 1 : 0;
+      if (failures.current >= tracksRef.current.length) {
+        sendCommand("pauseVideo");
+        setIsPlaying(false);
+        setAutoplay(false);
+        setUnavailable(true);
+        return;
+      }
+      playNextVideo();
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [playNextVideo, sendCommand, skipSong]);
 
   return (
     <AudioPlayerErrorBoundary>
@@ -436,6 +411,14 @@ export const AudioPlayer = memo(function AudioPlayer({
                 <SkipForward size={16} />
               </Button>
             </div>
+            <PlaylistDialog
+              builtIn={BUILT_IN_TRACKS}
+              custom={customTracks}
+              currentId={currentVideoId}
+              onAdd={addTrack}
+              onPlay={playTrack}
+              onRemove={removeTrack}
+            />
           </div>
           <div className={cn("flex flex-row gap-4 justify-center mb-4", compact && "hidden")}>
             <span className="text-xs text-secondary text-center w-12">Play</span>
@@ -472,13 +455,13 @@ export const AudioPlayer = memo(function AudioPlayer({
                 className="focus:outline-none focus:ring-2 focus:ring-accent2/50 px-1 py-0.5 rounded-md inline-block truncate w-full"
                 title={currentSongName}
               >
-                {currentSongName || "Loading..."}
+                {unavailable ? "Music is unavailable right now." : currentSongName}
               </span>
             </div>
           </div>
           <iframe
             ref={iframeRef}
-            src={currentVideoId ? createYouTubeEmbedURL(currentVideoId, false) : ""}
+            src={createYouTubeEmbedURL(currentVideoId, autoplay)}
             width="1"
             height="1"
             style={{

@@ -9,7 +9,7 @@ const OWNED_KEYS = new Set([
   "algo-trainer-user-code",
   "algo-trainer.monster-hunter",
 ]);
-const OWNED_PREFIXES = ["tutorial-", "interview.", "quiz."];
+const OWNED_PREFIXES = ["tutorial-", "interview.", "quiz.", "music."];
 
 export const isProgressKey = (key: string) =>
   OWNED_KEYS.has(key) || OWNED_PREFIXES.some((prefix) => key.startsWith(prefix));
