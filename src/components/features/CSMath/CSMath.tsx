@@ -1,942 +1,365 @@
-import { motion, AnimatePresence } from "framer-motion";
-import React, { useState } from "react";
-import {
-  FaScroll,
-  FaBook,
-  FaGraduationCap,
-  FaChartLine,
-  FaCalculator,
-  FaChevronDown,
-  FaChevronUp,
-  FaSearch,
-} from "react-icons/fa";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { useMonsterHunterMode } from "@/components/features/algorithm-trainer/hooks/useMonsterHunterMode";
-import { allConcepts, conceptView } from "@/components/features/CSMath/concepts";
-import { useTheme } from "@/components/theme/use-theme";
+import { CATEGORIES, allConcepts, conceptView } from "@/components/features/CSMath/concepts";
+import { symbols } from "@/components/features/CSMath/symbols";
+import type { Concept } from "@/components/features/CSMath/types";
+import { problems } from "@/components/features/interview/problems";
 import { Background } from "@/components/ui/background";
+import { Button } from "@/components/ui/button";
 import { MonsterHunterToggle } from "@/components/ui/MonsterHunterToggle";
-import {
-  ThemedDialog,
-  ThemedDialogBody,
-  ThemedDialogDescription,
-  ThemedDialogHeader,
-  ThemedDialogTitle,
-} from "@/components/ui/themed-dialog";
+import { trainerHref } from "@/lib/study-links";
 import { cn } from "@/lib/utils";
 
-const CLRS_SYMBOLS = [
-  {
-    symbol: "∈",
-    name: "Element of",
-    description: "Indicates that an element belongs to a set",
-    example: "x ∈ A means 'x is an element of set A'",
-  },
-  {
-    symbol: "∉",
-    name: "Not an element of",
-    description: "Indicates that an element does not belong to a set",
-    example: "x ∉ A means 'x is not an element of set A'",
-  },
-  {
-    symbol: "⊆",
-    name: "Subset",
-    description: "Indicates that all elements of one set are in another set",
-    example: "A ⊆ B means 'A is a subset of B'",
-  },
-  {
-    symbol: "∪",
-    name: "Union",
-    description: "Combines all elements from two sets",
-    example: "A ∪ B means 'the union of sets A and B'",
-  },
-  {
-    symbol: "∩",
-    name: "Intersection",
-    description: "Contains only elements common to both sets",
-    example: "A ∩ B means 'the intersection of sets A and B'",
-  },
-  {
-    symbol: "∅",
-    name: "Empty set",
-    description: "A set containing no elements",
-    example: "∅ represents an empty set",
-  },
-  {
-    symbol: "∀",
-    name: "For all",
-    description: "Indicates that a statement holds for every element",
-    example: "∀x ∈ A means 'for all x in set A'",
-  },
-  {
-    symbol: "∃",
-    name: "There exists",
-    description: "Indicates that at least one element satisfies a condition",
-    example: "∃x ∈ A means 'there exists an x in set A'",
-  },
-  {
-    symbol: "O()",
-    name: "Big O notation",
-    description: "Describes the upper bound of an algorithm's time complexity",
-    example: "O(n) means 'linear time complexity'",
-  },
-  {
-    symbol: "Θ()",
-    name: "Theta notation",
-    description: "Describes both upper and lower bounds of complexity",
-    example: "Θ(n log n) means 'exactly n log n time complexity'",
-  },
-  {
-    symbol: "Ω()",
-    name: "Omega notation",
-    description: "Describes the lower bound of an algorithm's time complexity",
-    example: "Ω(1) means 'at least constant time complexity'",
-  },
-  {
-    symbol: "→",
-    name: "Function mapping",
-    description: "Indicates a function maps from one set to another",
-    example: "f: A → B means 'function f maps from set A to set B'",
-  },
-  {
-    symbol: "|",
-    name: "Such that",
-    description: "Used in set builder notation to specify conditions",
-    example: "{x | x > 0} means 'the set of all x such that x is greater than 0'",
-  },
-  {
-    symbol: "≡",
-    name: "Congruent to",
-    description: "Indicates equivalence in modular arithmetic",
-    example: "a ≡ b (mod n) means 'a is congruent to b modulo n'",
-  },
-  {
-    symbol: "∑",
-    name: "Summation",
-    description: "Represents the sum of a sequence of terms",
-    example: "∑(i=1 to n) i means 'the sum of all integers from 1 to n'",
-  },
-  {
-    symbol: "⌊x⌋",
-    name: "Floor function",
-    description: "Rounds down to the nearest integer",
-    example: "⌊3.7⌋ = 3",
-  },
-  {
-    symbol: "⌈x⌉",
-    name: "Ceiling function",
-    description: "Rounds up to the nearest integer",
-    example: "⌈3.2⌉ = 4",
-  },
-  {
-    symbol: "lg",
-    name: "Binary logarithm",
-    description: "Logarithm with base 2",
-    example: "lg(8) = 3",
-  },
-  {
-    symbol: "ln",
-    name: "Natural logarithm",
-    description: "Logarithm with base e",
-    example: "ln(e) = 1",
-  },
-  {
-    symbol: "∏",
-    name: "Product",
-    description: "Represents the product of a sequence of terms",
-    example: "∏(i=1 to n) i means 'the product of all integers from 1 to n'",
-  },
-  {
-    symbol: "∞",
-    name: "Infinity",
-    description: "Represents an unbounded limit",
-    example: "lim(x→∞) means 'as x approaches infinity'",
-  },
-  {
-    symbol: "≠",
-    name: "Not equal to",
-    description: "Indicates inequality between two values",
-    example: "a ≠ b means 'a is not equal to b'",
-  },
-  {
-    symbol: "≤",
-    name: "Less than or equal to",
-    description: "Indicates that one value is less than or equal to another",
-    example: "a ≤ b means 'a is less than or equal to b'",
-  },
-  {
-    symbol: "≥",
-    name: "Greater than or equal to",
-    description: "Indicates that one value is greater than or equal to another",
-    example: "a ≥ b means 'a is greater than or equal to b'",
-  },
-  {
-    symbol: "⊂",
-    name: "Proper subset",
-    description: "Indicates that one set is a subset of another but not equal",
-    example: "A ⊂ B means 'A is a proper subset of B'",
-  },
-  {
-    symbol: "⊃",
-    name: "Proper superset",
-    description: "Indicates that one set contains another but is not equal",
-    example: "A ⊃ B means 'A is a proper superset of B'",
-  },
-  {
-    symbol: "⊕",
-    name: "Exclusive or",
-    description: "Logical operation that is true when exactly one operand is true",
-    example: "a ⊕ b means 'a exclusive or b'",
-  },
-  {
-    symbol: "∧",
-    name: "Logical and",
-    description: "Logical operation that is true when both operands are true",
-    example: "a ∧ b means 'a and b'",
-  },
-  {
-    symbol: "∨",
-    name: "Logical or",
-    description: "Logical operation that is true when at least one operand is true",
-    example: "a ∨ b means 'a or b'",
-  },
-  {
-    symbol: "¬",
-    name: "Logical not",
-    description: "Logical operation that inverts the truth value",
-    example: "¬a means 'not a'",
-  },
-];
+const SYMBOLS = "symbols";
+const pages = [...allConcepts.map((c) => c.slug), SYMBOLS];
+const problemTitles = new Map(problems.map((p) => [p.id, p.title]));
+const titleFor = (slug: string) => allConcepts.find((c) => c.slug === slug)?.title ?? slug;
 
-interface BaseSymbol {
-  symbol: string;
-  name: string;
-  description: string;
-  example: string;
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-6">
+      <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+        {title}
+      </h3>
+      <div className="mt-2">{children}</div>
+    </section>
+  );
 }
 
-interface EnhancedSymbol extends BaseSymbol {
-  applications: string[];
-  relatedConcepts: string[];
-}
-
-interface SymbolModalProps {
-  symbol: EnhancedSymbol;
-  isOpen: boolean;
-  onClose: () => void;
-}
-
-const SymbolModal: React.FC<SymbolModalProps> = ({ symbol, isOpen, onClose }) => {
-  if (!isOpen) return null;
+function ConceptPage({
+  concept,
+  monsterHunter,
+  revealed,
+  onReveal,
+}: {
+  concept: Concept;
+  monsterHunter: boolean;
+  revealed: boolean;
+  onReveal: (open: boolean) => void;
+}) {
+  const view = conceptView(concept, monsterHunter);
+  const position = allConcepts.indexOf(concept) + 1;
 
   return (
-    <ThemedDialog isOpen={isOpen} onClose={onClose} maxWidth="2xl">
-      <ThemedDialogHeader>
-        <div className="flex items-start gap-4">
-          <span className="text-4xl font-mono text-[var(--accent2)]">{symbol.symbol}</span>
-          <div className="flex-1">
-            <ThemedDialogTitle>{symbol.name}</ThemedDialogTitle>
-            <ThemedDialogDescription>{symbol.description}</ThemedDialogDescription>
-          </div>
-        </div>
-      </ThemedDialogHeader>
-      <ThemedDialogBody>
-        <div className="space-y-4">
-          <div className="p-4 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)]">
-            <h3 className="text-lg font-mono tracking-wide mb-3 text-[var(--accent)]">
-              Example Usage
-            </h3>
-            <p className="font-mono text-[var(--text-main)] leading-relaxed">{symbol.example}</p>
-          </div>
+    <>
+      <p className="label-echo text-xs text-muted-foreground">
+        Topic {position} of {allConcepts.length}
+      </p>
+      <p className="mt-1 text-xs font-medium text-muted-foreground">{concept.category}</p>
+      <h2 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">{view.title}</h2>
+      <p className="mt-3 max-w-prose leading-relaxed text-foreground">{concept.idea}</p>
 
-          <div className="p-4 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)]">
-            <h3 className="text-lg font-mono tracking-wide mb-3 text-[var(--accent)]">
-              Common Applications
-            </h3>
-            <ul className="list-disc list-inside space-y-2 text-[var(--text-main)] font-sans">
-              {symbol.applications?.map((app, index) => (
-                <li key={index} className="leading-relaxed">
-                  {app}
-                </li>
-              ))}
-            </ul>
-          </div>
+      <Section title={view.exampleHeading}>
+        <p className="max-w-prose leading-relaxed text-foreground">{view.example}</p>
+      </Section>
 
-          <div className="p-4 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)]">
-            <h3 className="text-lg font-mono tracking-wide mb-3 text-[var(--accent)]">
-              Related Concepts
-            </h3>
-            <ul className="list-disc list-inside space-y-2 text-[var(--text-main)] font-sans">
-              {symbol.relatedConcepts?.map((concept, index) => (
-                <li key={index} className="leading-relaxed">
-                  {concept}
-                </li>
-              ))}
-            </ul>
-          </div>
+      <Section title="Notation">
+        <pre className="whitespace-pre-wrap break-words rounded-md border border-border bg-secondary/60 p-4 font-mono text-sm leading-relaxed text-foreground">
+          {concept.notation}
+        </pre>
+        <ul className="mt-3 max-w-prose list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">
+          {concept.breakdown.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section title="In interviews">
+        <p className="max-w-prose leading-relaxed text-foreground">{concept.interview}</p>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {concept.patterns.map((pattern) => (
+            <li key={pattern}>
+              <Link
+                to={trainerHref(pattern)}
+                className="inline-flex rounded-full border border-border px-3 py-1 text-xs text-foreground transition-colors hover:border-primary hover:bg-primary/10"
+              >
+                {pattern} in the trainer
+              </Link>
+            </li>
+          ))}
+          {concept.problems.map((id) => (
+            <li key={id}>
+              <Link
+                to={`/interview/${id}`}
+                className="inline-flex rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs text-foreground transition-colors hover:bg-primary/20"
+              >
+                Practice: {problemTitles.get(id)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section title="Check yourself">
+        <div className="rounded-md border border-border p-4">
+          <p className="leading-relaxed text-foreground">{concept.check.question}</p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3"
+            aria-expanded={revealed}
+            onClick={() => onReveal(!revealed)}
+          >
+            {revealed ? "Hide answer" : "Show answer"}
+          </Button>
+          {revealed && (
+            <p className="mt-3 border-l-2 border-primary pl-3 leading-relaxed text-foreground">
+              {concept.check.answer}
+            </p>
+          )}
         </div>
-      </ThemedDialogBody>
-    </ThemedDialog>
+      </Section>
+    </>
   );
-};
+}
 
-const CSMath: React.FC = () => {
-  const { theme } = useTheme();
-  const [currentConcept, setCurrentConcept] = useState<number>(0);
-  const [showDetails, setShowDetails] = useState<boolean>(false);
-  const [showQuestBoard, setShowQuestBoard] = useState<boolean>(false);
-  const [showSymbols, setShowSymbols] = useState<boolean>(false);
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  const [selectedSymbol, setSelectedSymbol] = useState<EnhancedSymbol | null>(null);
+function SymbolPage({ openTopic }: { openTopic: (slug: string) => void }) {
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const shown = symbols.filter((s) =>
+    [s.symbol, s.name, s.meaning].some((text) => text.toLowerCase().includes(q))
+  );
+
+  return (
+    <>
+      <h2 className="text-2xl font-semibold tracking-tight text-foreground">Symbol reference</h2>
+      <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">
+        The notation used in CLRS and in these topics, with one example each. Select a name to open
+        its topic.
+      </p>
+      <div className="relative mt-4 max-w-sm">
+        <Search
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <input
+          type="search"
+          aria-label="Search symbols"
+          placeholder="Search symbols"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="h-10 w-full rounded-md border border-border bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+      </div>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
+          <thead>
+            <tr className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">
+              <th scope="col" className="py-2 pr-3 font-medium">
+                Symbol
+              </th>
+              <th scope="col" className="py-2 pr-3 font-medium">
+                Name
+              </th>
+              <th scope="col" className="py-2 pr-3 font-medium">
+                Meaning
+              </th>
+              <th scope="col" className="py-2 font-medium">
+                Example
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((s) => (
+              <tr key={s.symbol} className="border-b border-border/60 align-top">
+                <td className="whitespace-nowrap py-2 pr-3 font-mono text-base text-foreground">
+                  {s.symbol}
+                </td>
+                <td className="py-2 pr-3 text-foreground">
+                  {s.topic ? (
+                    <button
+                      type="button"
+                      onClick={() => openTopic(s.topic!)}
+                      title={`Open ${titleFor(s.topic)}`}
+                      className="bg-transparent p-0 text-left text-foreground underline decoration-primary/50 underline-offset-2 hover:decoration-primary"
+                    >
+                      {s.name}
+                    </button>
+                  ) : (
+                    s.name
+                  )}
+                </td>
+                <td className="py-2 pr-3 text-muted-foreground">{s.meaning}</td>
+                <td className="py-2 font-mono text-foreground">{s.example}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {shown.length === 0 && (
+          <p className="py-6 text-sm text-muted-foreground">No symbol matches “{query}”.</p>
+        )}
+      </div>
+    </>
+  );
+}
+
+export default function CSMath() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const { enabled: monsterHunter } = useMonsterHunterMode();
-  const view = conceptView(allConcepts[currentConcept], monsterHunter);
+  const [revealedSlug, setRevealedSlug] = useState<string | null>(null);
 
-  const nextConcept = () => {
-    setCurrentConcept((prev) => (prev + 1) % allConcepts.length);
-    setShowDetails(false);
+  const requested = searchParams.get("topic");
+  const slug = requested && pages.includes(requested) ? requested : pages[0];
+  const index = pages.indexOf(slug);
+  const concept = allConcepts.find((c) => c.slug === slug);
+  const pageTitle = (s: string) => {
+    const c = allConcepts.find((x) => x.slug === s);
+    return c ? conceptView(c, monsterHunter).title : "Symbol reference";
   };
+  const previous = pages[index - 1];
+  const next = pages[index + 1];
 
-  const prevConcept = () => {
-    setCurrentConcept((prev) => (prev - 1 + allConcepts.length) % allConcepts.length);
-    setShowDetails(false);
+  const openTopic = (target: string) => {
+    setSearchParams({ topic: target });
+    window.scrollTo?.({ top: 0 });
   };
-
-  const selectConcept = (id: number) => {
-    setCurrentConcept(id - 1);
-    setShowQuestBoard(false);
-    setShowDetails(false);
-  };
-
-  const getCategoryIcon = (category: string) => {
-    switch (category) {
-      case "Set Theory":
-        return <FaBook className="h-5 w-5" />;
-      case "Graph Theory":
-        return <FaChartLine className="h-5 w-5" />;
-      case "Algorithm Analysis":
-        return <FaGraduationCap className="h-5 w-5" />;
-      default:
-        return <FaScroll className="h-5 w-5" />;
-    }
-  };
-
-  const categories = ["All", ...new Set(allConcepts.map((concept) => concept.category))];
-  const filteredConcepts = allConcepts.filter((concept) => {
-    const matchesSearch =
-      conceptView(concept, monsterHunter).title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      concept.category.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = selectedCategory === "All" || concept.category === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
-
-  // Update the CLRS_SYMBOLS array to include more detailed information
-  const enhancedCLRS_SYMBOLS: EnhancedSymbol[] = CLRS_SYMBOLS.map((symbol) => ({
-    ...symbol,
-    applications: [
-      "Used in algorithm analysis to describe time and space complexity",
-      "Essential for understanding asymptotic behavior of algorithms",
-      "Helps in comparing different algorithmic approaches",
-      "Used in mathematical proofs and formal reasoning",
-    ],
-    relatedConcepts: [
-      "Asymptotic Analysis",
-      "Algorithm Complexity",
-      "Mathematical Induction",
-      "Recurrence Relations",
-    ],
-  }));
 
   return (
     <Background>
-      <div className="max-w-4xl mx-auto">
-        <motion.h1
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-4xl sm:text-5xl font-bold mb-6 leading-[1.15] pb-2 text-[var(--card-text)] text-center"
-        >
-          CS Math
-        </motion.h1>
-        <div className="mx-auto mb-10 w-32 h-2 rounded-full bg-gradient-to-r from-[var(--accent)] via-[var(--accent2)] to-[var(--accent3)] opacity-80 animate-gradient-x"></div>
+      <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-2 sm:px-6">
+        <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground">CS Math</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              The math behind algorithm analysis, with the interview problems that use it.
+            </p>
+          </div>
+          <MonsterHunterToggle className="flex-wrap" />
+        </header>
 
-        <MonsterHunterToggle className="mb-6 justify-center flex-wrap" />
-
-        {/* Control Buttons */}
-        <div className="flex flex-col sm:flex-row justify-center gap-4 mb-8">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => setShowQuestBoard(!showQuestBoard)}
-            className={cn(
-              "px-6 py-3 rounded-lg transition-colors font-medium tracking-wide flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-accent",
-              theme === "light" || theme === "solarized"
-                ? "bg-white text-accent border border-accent shadow-sm hover:bg-accent/10 hover:text-accent"
-                : theme === "nord"
-                  ? "bg-nord7/20 hover:bg-nord7/40 text-nord10 border border-nord7 shadow-sm"
-                  : theme === "snes"
-                    ? "bg-[#4040e0] text-[#fffbe6] border-2 border-[#3498db] shadow hover:bg-[#e40058] hover:text-[#fffbe6]"
-                    : "bg-accent/20 hover:bg-accent/30 text-accent border border-accent/30"
-            )}
-            aria-label={
-              monsterHunter
-                ? showQuestBoard
-                  ? "Close Quest Board"
-                  : "Open Quest Board"
-                : showQuestBoard
-                  ? "Close topics"
-                  : "Browse topics"
-            }
+        <div className="mb-4 lg:hidden">
+          <label htmlFor="cs-math-topic" className="sr-only">
+            Topic
+          </label>
+          <select
+            id="cs-math-topic"
+            value={slug}
+            onChange={(e) => openTopic(e.target.value)}
+            className="h-10 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground"
           >
-            <FaScroll className={cn("h-5 w-5", theme === "snes" ? "text-[#4040e0]" : "")} />
-            {monsterHunter
-              ? showQuestBoard
-                ? "Close Quest Board"
-                : "Open Quest Board"
-              : showQuestBoard
-                ? "Close topics"
-                : "Browse topics"}
-            {showQuestBoard ? (
-              <FaChevronUp className="h-4 w-4" />
-            ) : (
-              <FaChevronDown className="h-4 w-4" />
-            )}
-          </motion.button>
-
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => setShowSymbols(!showSymbols)}
-            className={cn(
-              "px-6 py-3 rounded-lg transition-colors font-medium tracking-wide flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-accent",
-              theme === "light" || theme === "solarized"
-                ? "bg-white text-accent border border-accent shadow-sm hover:bg-accent/10 hover:text-accent"
-                : theme === "nord"
-                  ? "bg-nord7/20 hover:bg-nord7/40 text-nord10 border border-nord7 shadow-sm"
-                  : theme === "snes"
-                    ? "bg-[#4040e0] text-[#fffbe6] border-2 border-[#3498db] shadow hover:bg-[#e40058] hover:text-[#fffbe6]"
-                    : "bg-accent/20 hover:bg-accent/30 text-accent border border-accent/30"
-            )}
-            aria-label="Toggle CLRS Symbols"
-          >
-            <FaCalculator className={cn("h-5 w-5", theme === "snes" ? "text-[#4040e0]" : "")} />
-            CLRS Symbols
-            {showSymbols ? (
-              <FaChevronUp className="h-4 w-4" />
-            ) : (
-              <FaChevronDown className="h-4 w-4" />
-            )}
-          </motion.button>
+            {CATEGORIES.map((category) => (
+              <optgroup key={category} label={category}>
+                {allConcepts
+                  .filter((c) => c.category === category)
+                  .map((c) => (
+                    <option key={c.slug} value={c.slug}>
+                      {pageTitle(c.slug)}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+            <option value={SYMBOLS}>Symbol reference</option>
+          </select>
         </div>
 
-        {/* CLRS Symbols Dropdown */}
-        <AnimatePresence>
-          {showSymbols && (
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              className={cn(
-                "rounded-xl p-6 shadow-2xl border mb-8",
-                theme === "light" || theme === "solarized"
-                  ? "bg-background/95 backdrop-blur-sm border-accent/20"
-                  : theme === "nord"
-                    ? "bg-nord6/90 backdrop-blur-sm border-nord7"
-                    : theme === "snes"
-                      ? "bg-[#4040e0]/10 backdrop-blur-sm border-2 border-[#3498db]"
-                      : "bg-background/95 backdrop-blur-sm border-accent2/20"
-              )}
-            >
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-                <h2
-                  className={cn(
-                    "text-2xl font-semibold font-display tracking-wide",
-                    theme === "light" || theme === "solarized"
-                      ? "text-accent"
-                      : theme === "nord"
-                        ? "text-nord10"
-                        : theme === "snes"
-                          ? "text-[#4040e0]"
-                          : "text-accent2"
-                  )}
-                >
-                  CLRS Mathematical Notation
-                </h2>
-                <div className="relative w-full sm:w-64">
-                  <input
-                    type="text"
-                    placeholder="Search symbols..."
-                    className={cn(
-                      "w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2",
-                      theme === "light" || theme === "solarized"
-                        ? "bg-white text-accent border border-accent shadow-sm placeholder-accent/60 focus:ring-accent"
-                        : theme === "nord"
-                          ? "bg-nord6/90 text-nord3 border-nord7 placeholder-nord3/60 focus:ring-nord7"
-                          : theme === "snes"
-                            ? "bg-[#fffbe6] text-[#4040e0] border-2 border-[#3498db] placeholder-[#4040e0]/60 focus:ring-[#3498db]"
-                            : "bg-background/50 border-accent2/20 text-foreground placeholder-foreground/50 focus:ring-accent2"
-                    )}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
-                  <FaSearch className="absolute right-3 top-1/2 transform -translate-y-1/2 text-foreground/50" />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {enhancedCLRS_SYMBOLS
-                  .filter(
-                    (symbol) =>
-                      symbol.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                      symbol.description.toLowerCase().includes(searchQuery.toLowerCase())
-                  )
-                  .map((symbol, index) => (
-                    <motion.button
-                      key={index}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.05 }}
-                      onClick={() => setSelectedSymbol(symbol)}
-                      className={cn(
-                        "p-4 rounded-lg border cursor-pointer transition-colors",
-                        theme === "light" || theme === "solarized"
-                          ? "bg-white text-accent border border-accent shadow-sm hover:bg-accent/10 hover:shadow-lg"
-                          : theme === "nord"
-                            ? "bg-nord6/90 border-nord7 hover:bg-nord7/20"
-                            : theme === "snes"
-                              ? "bg-[#fffbe6] border-2 border-[#3498db] hover:bg-[#e40058]/10 hover:shadow-lg text-[#4040e0]"
-                              : "bg-background/50 border-accent2/10 hover:bg-accent2/10 hover:shadow-lg"
-                      )}
-                    >
-                      <div className="flex items-start gap-3">
-                        <span
-                          className={cn(
-                            "text-2xl font-mono mt-1",
-                            theme === "light" || theme === "solarized"
-                              ? "text-accent"
-                              : theme === "nord"
-                                ? "text-nord10"
-                                : theme === "snes"
-                                  ? "text-[#e40058]"
-                                  : "text-accent2"
-                          )}
-                        >
-                          {symbol.symbol}
-                        </span>
-                        <div className="flex-1">
-                          <h3
-                            className={cn(
-                              "font-mono tracking-wide pb-2 border-b-2 mb-2",
-                              theme === "light" || theme === "solarized"
-                                ? "text-accent border-accent/30"
-                                : theme === "nord"
-                                  ? "text-nord10 border-nord7/30"
-                                  : theme === "snes"
-                                    ? "text-[#4040e0] border-[#3498db]/30"
-                                    : "text-accent2 border-accent2/30"
-                            )}
-                          >
-                            {symbol.name}
-                          </h3>
-                          <p
-                            className={cn(
-                              "text-sm mt-1 font-sans leading-relaxed",
-                              theme === "light" || theme === "solarized"
-                                ? "text-foreground/90"
-                                : theme === "nord"
-                                  ? "text-nord3"
-                                  : theme === "snes"
-                                    ? "text-[#4040e0]/90"
-                                    : "text-foreground/90"
-                            )}
-                          >
-                            {symbol.description}
-                          </p>
-                          <p
-                            className={cn(
-                              "text-sm mt-2 font-mono leading-relaxed",
-                              theme === "light" || theme === "solarized"
-                                ? "text-foreground/80"
-                                : theme === "nord"
-                                  ? "text-nord3/80"
-                                  : theme === "snes"
-                                    ? "text-[#4040e0]/80"
-                                    : "text-foreground/80"
-                            )}
-                          >
-                            {symbol.example}
-                          </p>
-                        </div>
-                      </div>
-                    </motion.button>
-                  ))}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Symbol Modal */}
-        <AnimatePresence>
-          {selectedSymbol && (
-            <SymbolModal
-              symbol={selectedSymbol}
-              isOpen={!!selectedSymbol}
-              onClose={() => setSelectedSymbol(null)}
-            />
-          )}
-        </AnimatePresence>
-
-        {/* Quest Board */}
-        <AnimatePresence>
-          {showQuestBoard && (
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              className={cn(
-                "rounded-xl p-6 shadow-2xl border mb-8",
-                theme === "light" || theme === "solarized"
-                  ? "bg-background/95 backdrop-blur-sm border-accent/20"
-                  : theme === "nord"
-                    ? "bg-nord6/90 backdrop-blur-sm border-nord7"
-                    : theme === "snes"
-                      ? "bg-[#4040e0]/10 backdrop-blur-sm border-2 border-[#3498db]"
-                      : "bg-background/95 backdrop-blur-sm border-accent2/20"
-              )}
-            >
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-                <h2
-                  className={cn(
-                    "text-2xl font-semibold font-display tracking-wide",
-                    theme === "light" || theme === "solarized"
-                      ? "text-accent"
-                      : theme === "nord"
-                        ? "text-nord10"
-                        : theme === "snes"
-                          ? "text-[#4040e0]"
-                          : "text-accent2"
-                  )}
-                >
-                  {monsterHunter ? "Available Quests" : "All Topics"}
-                </h2>
-                <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-                  <div className="relative w-full sm:w-64">
-                    <input
-                      type="text"
-                      placeholder={monsterHunter ? "Search quests..." : "Search topics..."}
-                      className={cn(
-                        "w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2",
-                        theme === "light" || theme === "solarized"
-                          ? "bg-white text-accent border border-accent shadow-sm placeholder-accent/60 focus:ring-accent"
-                          : theme === "nord"
-                            ? "bg-nord6/90 text-nord3 border-nord7 placeholder-nord3/60 focus:ring-nord7"
-                            : theme === "snes"
-                              ? "bg-[#fffbe6] text-[#4040e0] border-2 border-[#3498db] placeholder-[#4040e0]/60 focus:ring-[#3498db]"
-                              : "bg-background/50 border-accent2/20 text-foreground placeholder-foreground/50 focus:ring-accent2"
-                      )}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                    />
-                    <FaSearch className="absolute right-3 top-1/2 transform -translate-y-1/2 text-foreground/50" />
-                  </div>
-                  <select
-                    className={cn(
-                      "px-4 py-2 rounded-lg border focus:outline-none focus:ring-2",
-                      theme === "light" || theme === "solarized"
-                        ? "bg-white text-accent border border-accent shadow-sm focus:ring-accent"
-                        : theme === "nord"
-                          ? "bg-nord6/90 text-nord3 border-nord7 focus:ring-nord7"
-                          : theme === "snes"
-                            ? "bg-[#fffbe6] text-[#4040e0] border-2 border-[#3498db] focus:ring-[#3498db]"
-                            : "bg-background/50 border-accent2/20 text-foreground focus:ring-accent2"
-                    )}
-                    value={selectedCategory}
-                    onChange={(e) => setSelectedCategory(e.target.value)}
-                  >
-                    {categories.map((category) => (
-                      <option key={category} value={category}>
-                        {category}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {filteredConcepts.map((concept) => (
-                  <motion.button
-                    key={concept.id}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => selectConcept(concept.id)}
-                    className={cn(
-                      "p-4 rounded-lg transition-colors flex items-start gap-3",
-                      theme === "light" || theme === "solarized"
-                        ? currentConcept === concept.id - 1
-                          ? "bg-white text-accent border border-accent shadow-sm hover:bg-accent/10"
-                          : "bg-white text-accent border border-accent shadow-sm hover:bg-accent/10"
-                        : theme === "nord"
-                          ? currentConcept === concept.id - 1
-                            ? "bg-nord6/90 text-nord10 border border-nord7 hover:bg-nord7/20"
-                            : "bg-nord6/90 text-nord3 border border-nord7 hover:bg-nord7/20"
-                          : theme === "snes"
-                            ? currentConcept === concept.id - 1
-                              ? "bg-[#4040e0] text-[#fffbe6] border-2 border-[#3498db] hover:bg-[#e40058] hover:text-[#fffbe6]"
-                              : "bg-[#fffbe6] text-[#4040e0] border-2 border-[#3498db] hover:bg-[#e40058] hover:text-[#fffbe6]"
-                            : currentConcept === concept.id - 1
-                              ? "bg-accent/20 hover:bg-accent/30 text-accent"
-                              : "bg-background/50 hover:bg-background/70"
-                    )}
-                  >
-                    <div
-                      className={cn(
-                        "mt-1",
-                        theme === "light" || theme === "solarized"
-                          ? "text-accent drop-shadow-[0_0_2px_#fff]"
-                          : theme === "nord"
-                            ? "text-nord10 drop-shadow-[0_0_2px_#2e3440]"
-                            : theme === "snes"
-                              ? currentConcept === concept.id - 1
-                                ? "text-[#fffbe6] drop-shadow-[0_0_2px_#4040e0]"
-                                : "text-[#4040e0] drop-shadow-[0_0_2px_#00ff00]"
-                              : "text-accent2 drop-shadow-[0_0_2px_#000]"
-                      )}
-                    >
-                      {getCategoryIcon(concept.category)}
-                    </div>
-                    <div className="flex-1 text-left">
-                      <h3
-                        className={cn(
-                          "font-medium",
-                          theme === "light" || theme === "solarized"
-                            ? "text-accent"
-                            : theme === "nord"
-                              ? "text-nord10"
-                              : theme === "snes"
-                                ? currentConcept === concept.id - 1
-                                  ? "text-[#fffbe6]"
-                                  : "text-[#4040e0]"
-                                : "text-accent2"
-                        )}
-                      >
-                        {conceptView(concept, monsterHunter).title}
-                      </h3>
-                      <p
-                        className={cn(
-                          "text-sm mt-1",
-                          theme === "light" || theme === "solarized"
-                            ? "text-foreground/80"
-                            : theme === "nord"
-                              ? "text-nord3/80"
-                              : theme === "snes"
-                                ? currentConcept === concept.id - 1
-                                  ? "text-[#fffbe6]/80"
-                                  : "text-[#4040e0]/80"
-                                : "text-foreground/80"
-                        )}
-                      >
-                        {concept.category}
-                      </p>
-                    </div>
-                  </motion.button>
-                ))}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <motion.div
-          key={currentConcept}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -20 }}
-          className={cn(
-            "rounded-xl p-8 shadow-2xl border",
-            theme === "light" || theme === "solarized"
-              ? "bg-background/95 backdrop-blur-sm border-accent/20"
-              : theme === "nord"
-                ? "bg-nord6/90 backdrop-blur-sm border-nord7"
-                : theme === "snes"
-                  ? "bg-[#4040e0]/10 backdrop-blur-sm border-2 border-[#3498db]"
-                  : "bg-background/95 backdrop-blur-sm border-accent2/20"
-          )}
-        >
-          <motion.h2
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className={cn(
-              "text-3xl font-semibold mb-6 font-display tracking-wide text-left",
-              theme === "light" || theme === "solarized"
-                ? "text-accent"
-                : theme === "nord"
-                  ? "text-nord10"
-                  : theme === "snes"
-                    ? "text-[#4040e0]"
-                    : "text-accent2"
-            )}
-          >
-            {view.title}
-          </motion.h2>
-
-          <div className="mb-6 text-left">
-            <span
-              className={cn(
-                "inline-block text-sm px-4 py-2 rounded-full font-medium tracking-wide",
-                theme === "light" || theme === "solarized"
-                  ? "bg-accent/20 text-accent"
-                  : "bg-accent2/20 text-accent2"
-              )}
-            >
-              {allConcepts[currentConcept].category}
-            </span>
-          </div>
-
-          <div className="space-y-6">
-            <div
-              className={cn(
-                "p-6 rounded-xl border",
-                theme === "light" || theme === "solarized"
-                  ? "bg-background/50 border-accent/10"
-                  : "bg-background/50 border-accent2/10"
-              )}
-            >
-              <h3
-                className={cn(
-                  "text-xl font-medium mb-3 font-display tracking-wide text-left",
-                  theme === "light" || theme === "solarized" ? "text-accent" : "text-accent2"
-                )}
-              >
-                {view.exampleHeading}
-              </h3>
-              <p
-                className={cn(
-                  "leading-relaxed font-sans text-left",
-                  theme === "light" || theme === "solarized"
-                    ? "text-foreground/90"
-                    : "text-foreground/90"
-                )}
-              >
-                {view.example}
-              </p>
-            </div>
-
-            {showDetails && (
-              <>
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className={cn(
-                    "p-6 rounded-xl border",
-                    theme === "light" || theme === "solarized"
-                      ? "bg-background/50 border-accent/10"
-                      : "bg-background/50 border-accent2/10"
-                  )}
-                >
-                  <h3
-                    className={cn(
-                      "text-xl font-medium mb-3 font-display tracking-wide text-left",
-                      theme === "light" || theme === "solarized" ? "text-accent" : "text-accent2"
-                    )}
-                  >
-                    CLRS Explanation
-                  </h3>
-                  <p
-                    className={cn(
-                      "leading-relaxed font-sans text-left",
-                      theme === "light" || theme === "solarized"
-                        ? "text-foreground/90"
-                        : "text-foreground/90"
-                    )}
-                  >
-                    {allConcepts[currentConcept].clrsExplanation}
+        <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+          <nav aria-label="Topics" className="hidden lg:block">
+            <div className="sticky top-20 max-h-[calc(100vh-6rem)] space-y-3 overflow-y-auto rounded-lg border border-border bg-card p-2">
+              {CATEGORIES.map((category) => (
+                <div key={category}>
+                  <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    {category}
                   </p>
-                </motion.div>
+                  <ul className="space-y-0.5">
+                    {allConcepts
+                      .filter((c) => c.category === category)
+                      .map((c) => (
+                        <li key={c.slug}>
+                          <NavButton
+                            active={c.slug === slug}
+                            label={pageTitle(c.slug)}
+                            onClick={() => openTopic(c.slug)}
+                          />
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              ))}
+              <div className="border-t border-border pt-2">
+                <NavButton
+                  active={slug === SYMBOLS}
+                  label="Symbol reference"
+                  onClick={() => openTopic(SYMBOLS)}
+                />
+              </div>
+            </div>
+          </nav>
 
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className={cn(
-                    "p-6 rounded-xl border",
-                    theme === "light" || theme === "solarized"
-                      ? "bg-background/50 border-accent/10"
-                      : "bg-background/50 border-accent2/10"
-                  )}
-                >
-                  <h3
-                    className={cn(
-                      "text-xl font-medium mb-3 font-display tracking-wide text-left",
-                      theme === "light" || theme === "solarized" ? "text-accent" : "text-accent2"
-                    )}
-                  >
-                    Mathematical Notation
-                  </h3>
-                  <div
-                    className={cn(
-                      "p-4 rounded-lg border",
-                      theme === "light" || theme === "solarized"
-                        ? "bg-background/70 border-accent/5"
-                        : "bg-background/70 border-accent2/5"
-                    )}
-                  >
-                    <p
-                      className={cn(
-                        "font-mono leading-relaxed whitespace-pre-wrap text-left",
-                        theme === "light" || theme === "solarized"
-                          ? "text-foreground/90"
-                          : "text-foreground/90"
-                      )}
-                    >
-                      {view.notation}
-                    </p>
-                  </div>
-                </motion.div>
-              </>
+          <article
+            className="min-w-0 rounded-lg border border-border bg-card p-4 sm:p-6"
+            data-label={
+              concept
+                ? `TOPIC ${String(index + 1).padStart(2, "0")} / ${allConcepts.length}`
+                : "REFERENCE"
+            }
+          >
+            {concept ? (
+              <ConceptPage
+                concept={concept}
+                monsterHunter={monsterHunter}
+                revealed={revealedSlug === concept.slug}
+                onReveal={(open) => setRevealedSlug(open ? concept.slug : null)}
+              />
+            ) : (
+              <SymbolPage openTopic={openTopic} />
             )}
-          </div>
 
-          <div className="mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={prevConcept}
-              className={cn(
-                "w-full sm:w-auto px-6 py-3 rounded-lg transition-colors font-medium tracking-wide",
-                theme === "light" || theme === "solarized"
-                  ? "bg-white text-accent border border-accent shadow-sm hover:bg-accent/10"
-                  : "bg-accent/20 hover:bg-accent/30 text-accent"
-              )}
-            >
-              Previous
-            </motion.button>
-
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setShowDetails(!showDetails)}
-              className={cn(
-                "w-full sm:w-auto px-6 py-3 rounded-lg transition-colors font-medium tracking-wide",
-                theme === "light" || theme === "solarized"
-                  ? "bg-white text-accent border border-accent shadow-sm hover:bg-accent/10"
-                  : "bg-accent/20 hover:bg-accent/30 text-accent"
-              )}
-            >
-              {showDetails ? "Hide Details" : "Show Details"}
-            </motion.button>
-
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={nextConcept}
-              className={cn(
-                "w-full sm:w-auto px-6 py-3 rounded-lg transition-colors font-medium tracking-wide",
-                theme === "light" || theme === "solarized"
-                  ? "bg-white text-accent border border-accent shadow-sm hover:bg-accent/10"
-                  : "bg-accent/20 hover:bg-accent/30 text-accent"
-              )}
-            >
-              Next
-            </motion.button>
-          </div>
-        </motion.div>
+            <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-4">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={!previous}
+                onClick={() => previous && openTopic(previous)}
+                aria-label={previous ? `Previous: ${pageTitle(previous)}` : "Previous"}
+                className="max-w-[48%] gap-1"
+              >
+                <ChevronLeft className="h-4 w-4 shrink-0" />
+                <span className="truncate">{previous ? pageTitle(previous) : "Previous"}</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={!next}
+                onClick={() => next && openTopic(next)}
+                aria-label={next ? `Next: ${pageTitle(next)}` : "Next"}
+                className="max-w-[48%] gap-1"
+              >
+                <span className="truncate">{next ? pageTitle(next) : "Next"}</span>
+                <ChevronRight className="h-4 w-4 shrink-0" />
+              </Button>
+            </div>
+          </article>
+        </div>
       </div>
     </Background>
   );
-};
+}
 
-export default CSMath;
+function NavButton({
+  active,
+  label,
+  onClick,
+}: {
+  active: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "w-full rounded-md px-3 py-1.5 text-left text-sm transition-colors",
+        active
+          ? "bg-primary/15 font-medium text-foreground"
+          : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
+      )}
+    >
+      {label}
+    </button>
+  );
+}

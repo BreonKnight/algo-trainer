@@ -26,7 +26,7 @@ const learning = [
   {
     to: "/cs-math",
     label: "CS Math",
-    text: "The set and logic notation textbooks throw at you, explained with small examples.",
+    text: "The math behind algorithm analysis, from logs and Big O to counting and bits, with a quick check question on every topic.",
   },
   {
     to: "/python-techniques",
