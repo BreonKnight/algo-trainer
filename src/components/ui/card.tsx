@@ -39,7 +39,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>((props, ref) => {
   const { theme } = useTheme();
 
   const getThemeStyles = () => {
-    if (theme === "snes") {
+    if (theme === "16-bit") {
       return "bg-[var(--card-bg)] border-2 border-[var(--accent)] text-[var(--card-text)] hover:shadow-[var(--card-shadow)]";
     }
     if (theme === "nord") {

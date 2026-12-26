@@ -13,7 +13,7 @@ import {
   TutorialsByCategory,
   UpNext,
 } from "@/components/features/progress/StudyPanels";
-import { THEMES, type Theme } from "@/components/theme/theme-constants";
+import { savedTheme } from "@/components/theme/theme-constants";
 import { useTheme } from "@/components/theme/use-theme";
 import { Background } from "@/components/ui/background";
 import { Progress } from "@/components/ui/progress";
@@ -60,8 +60,8 @@ const ProgressView = memo(function ProgressView() {
   const [{ stats, now, study, steps }, setData] = useState(loadProgress);
 
   const reload = () => {
-    const saved = localStorage.getItem("theme");
-    if (saved && (THEMES as readonly string[]).includes(saved)) setTheme(saved as Theme);
+    const saved = savedTheme(localStorage.getItem("theme"));
+    if (saved) setTheme(saved);
     setData(loadProgress());
   };
 

@@ -9,7 +9,7 @@ const renderIn = (theme: string) => {
   localStorage.setItem("theme", theme);
   render(
     <ThemeProvider>
-      <ClickableNotation notationKey="elementOf" snesColorIndex={1} />
+      <ClickableNotation notationKey="elementOf" paletteIndex={1} />
     </ThemeProvider>
   );
   return screen.getByRole("button");
@@ -18,7 +18,7 @@ const renderIn = (theme: string) => {
 describe("ClickableNotation", () => {
   afterEach(() => localStorage.clear());
 
-  it.each(["dracula", "light", "nord", "re2", "mh", "solarized"])(
+  it.each(["dracula", "light", "nord", "survival-horror", "wilds", "solarized"])(
     "draws the %s symbol in the theme's text color, not on a solid accent",
     (theme) => {
       const button = renderIn(theme);
@@ -29,7 +29,7 @@ describe("ClickableNotation", () => {
     }
   );
 
-  it("keeps the solid console colors for the SNES theme, which set their own text color", () => {
-    expect(renderIn("snes").className).toContain("bg-[#00a800] text-white");
+  it("keeps the solid console colors for the 16 Bit theme, which set their own text color", () => {
+    expect(renderIn("16-bit").className).toContain("bg-[#00a800] text-white");
   });
 });

@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 
-import { Theme, THEMES } from "@/components/theme/theme-constants";
+import { Theme, THEMES, savedTheme } from "@/components/theme/theme-constants";
 import { ThemeContext } from "@/components/theme/theme-context";
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
-    const savedTheme = localStorage.getItem("theme");
-    return (savedTheme as Theme) || "dracula";
+    return savedTheme(localStorage.getItem("theme")) ?? "dracula";
   });
 
   const toggleTheme = () => {

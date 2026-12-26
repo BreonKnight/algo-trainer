@@ -414,8 +414,8 @@ const DesignSystemPage = () => {
                 "p-6 rounded-xl border transition-all duration-300 hover:scale-[1.02] hover:shadow-xl cursor-pointer",
                 theme === "nord"
                   ? "border border-[#4C566A] text-[#ECEFF4] hover:bg-[#434C5E]"
-                  : theme === "snes"
-                    ? "bg-[#fffbe6] border-2 border-[#3498db] text-[#1a237e] hover:border-[#3498db] snes-glow"
+                  : theme === "16-bit"
+                    ? "bg-[#fffbe6] border-2 border-[#3498db] text-[#1a237e] hover:border-[#3498db] retro-glow"
                     : "bg-main/60 border-accent/40"
               )}
               onClick={() => setSelectedComponent(component.name)}

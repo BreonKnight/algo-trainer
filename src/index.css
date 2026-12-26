@@ -124,10 +124,10 @@
   animation: animated-gradient 4s ease-in-out infinite;
 }
 
-.theme-kingdom-hearts .animated-gradient-text {
+.theme-starlight .animated-gradient-text {
   background: linear-gradient(90deg, #ffe066, #b85c6e, #6ec6f7, #ffe066);
 }
-.theme-fortnite .animated-gradient-text {
+.theme-storm .animated-gradient-text {
   background: linear-gradient(90deg, #349a3a, #4a5afd, #9652b8, #f7b227);
 }
 .theme-dracula .animated-gradient-text {
@@ -136,16 +136,16 @@
 .theme-nord .animated-gradient-text {
   background: linear-gradient(90deg, #88c0d0, #81a1c1, #8fbcbb, #88c0d0);
 }
-.theme-mh .animated-gradient-text {
+.theme-wilds .animated-gradient-text {
   background: linear-gradient(90deg, #d4b056, #66a355, #4a7b8c, #d4b056);
 }
-.theme-re2 .animated-gradient-text {
+.theme-survival-horror .animated-gradient-text {
   background: linear-gradient(90deg, #b80000, #c7a14a, #e6e0d6, #b80000);
 }
-.theme-ps2 .animated-gradient-text {
+.theme-memory-card .animated-gradient-text {
   background: linear-gradient(90deg, #4b75ff, #00a5ff, #2e59ff, #4b75ff);
 }
-.theme-snes .animated-gradient-text {
+.theme-16-bit .animated-gradient-text {
   background: linear-gradient(90deg, #e40058, #4040e0, #00a800, #ffd700, #e40058);
 }
 .theme-solarized .animated-gradient-text {
@@ -394,7 +394,7 @@ html {
   outline-offset: 2px;
 }
 
-:where(button:not(.theme-snes button)),
+:where(button:not(.theme-16-bit button)),
 input,
 select,
 textarea,
@@ -403,13 +403,13 @@ textarea,
   border-color: var(--border);
 }
 
-/* Add a specific rule for SNES theme buttons */
-.theme-snes button {
+/* Add a specific rule for 16 Bit theme buttons */
+.theme-16-bit button {
   border-color: var(--sfc-dark);
   color: white;
 }
 
-.theme-snes button svg {
+.theme-16-bit button svg {
   color: white;
   fill: white;
   stroke: white;
@@ -417,7 +417,7 @@ textarea,
 
 .theme-nord {
   color-scheme: dark;
-  --bg-main: #3e328c; /* GameCube indigo purple */
+  --bg-main: #3e328c;
   --bg-secondary: #4b3da6; /* Slightly lighter purple */
   --text-main: #e6e6e6; /* Light text */
   --text-secondary: #8b8b8b; /* Gray text */
@@ -482,7 +482,7 @@ textarea,
   );
 }
 
-.theme-snes {
+.theme-16-bit {
   color-scheme: light;
   --bg-main: #e9e4d7;
   --bg-secondary: #d6d3c7;
@@ -518,10 +518,10 @@ textarea,
   --focus-ring: #4040e0;
   --text-main: #333333;
   --text-secondary: #666666;
-  --gradient-snes: linear-gradient(90deg, #e40058 0%, #4040e0 33%, #00a800 66%, #ffd700 100%);
+  --gradient-16-bit: linear-gradient(90deg, #e40058 0%, #4040e0 33%, #00a800 66%, #ffd700 100%);
 }
 
-.theme-ps2 {
+.theme-memory-card {
   color-scheme: dark;
   --bg-main: #001b4d;
   --bg-secondary: #002b75;
@@ -549,12 +549,12 @@ textarea,
     rgba(0, 165, 255, 0.08) 50%,
     rgba(46, 89, 255, 0.08) 100%
   );
-  --code-bg-ps2: 0, 27, 77;
-  --code-text-ps2: #b4c7ff;
+  --code-bg-memory-card: 0, 27, 77;
+  --code-text-memory-card: #b4c7ff;
   --media-gradient: conic-gradient(at top left, #4b75ff 0%, #00a5ff 33%, #2e59ff 66%, #4b75ff 100%);
 }
 
-.theme-re2 {
+.theme-survival-horror {
   color-scheme: dark;
   --bg-main: #0a0a0a; /* Deep black */
   --bg-secondary: #1a1816; /* Very dark brown/green shadow */
@@ -582,12 +582,12 @@ textarea,
     rgba(231, 0, 0, 0.08) 50%,
     rgba(199, 161, 74, 0.08) 100%
   );
-  --code-bg-re2: 10, 10, 10;
-  --code-text-re2: #e6e0d6;
+  --code-bg-survival-horror: 10, 10, 10;
+  --code-text-survival-horror: #e6e0d6;
   --media-gradient: conic-gradient(at top left, #b80000 0%, #c7a14a 33%, #e6e0d6 66%, #b80000 100%);
 }
 
-.theme-mh {
+.theme-wilds {
   color-scheme: dark;
   --bg-main: #1c2320; /* Deep forest background */
   --bg-secondary: #2a332d; /* Misty forest green */
@@ -615,8 +615,8 @@ textarea,
     rgba(102, 163, 85, 0.08) 50%,
     rgba(74, 123, 140, 0.08) 100%
   );
-  --code-bg-mh: 28, 35, 32;
-  --code-text-mh: #e8d5a9;
+  --code-bg-wilds: 28, 35, 32;
+  --code-text-wilds: #e8d5a9;
   --media-gradient: conic-gradient(at top left, #d4b056 0%, #66a355 33%, #4a7b8c 66%, #d4b056 100%);
 }
 
@@ -631,7 +631,7 @@ textarea,
   width: 100%;
 }
 
-.theme-kingdom-hearts {
+.theme-starlight {
   color-scheme: dark;
   --bg-main: #0a1633; /* Deep navy blue */
   --bg-secondary: #1a2747; /* Midnight blue */
@@ -659,8 +659,8 @@ textarea,
     rgba(184, 92, 110, 0.08) 50%,
     rgba(110, 198, 247, 0.08) 100%
   );
-  --code-bg-kingdom-hearts: 10, 22, 51;
-  --code-text-kingdom-hearts: #f8f8ff;
+  --code-bg-starlight: 10, 22, 51;
+  --code-text-starlight: #f8f8ff;
   --media-gradient: conic-gradient(at top left, #ffe066 0%, #b85c6e 33%, #6ec6f7 66%, #ffe066 100%);
 }
 
@@ -668,7 +668,7 @@ textarea,
   color: var(--text-main);
 }
 
-.theme-fortnite {
+.theme-storm {
   color-scheme: dark;
   --bg-main: #1a1a1a;
   --bg-secondary: #2a2a2a;
@@ -699,8 +699,8 @@ textarea,
     rgba(150, 82, 184, 0.08) 66%,
     rgba(247, 178, 39, 0.08) 100%
   );
-  --code-bg-fortnite: 26, 26, 26;
-  --code-text-fortnite: #ffffff;
+  --code-bg-storm: 26, 26, 26;
+  --code-text-storm: #ffffff;
   --media-gradient: conic-gradient(
     at top left,
     #349a3a 0%,
@@ -721,7 +721,7 @@ textarea,
     3px 3px 0 var(--accent4, #f7b227),
     4px 4px 0 #00000033;
 }
-.theme-kingdom-hearts .extruded-text {
+.theme-starlight .extruded-text {
   color: #ffe066;
   text-shadow:
     1px 1px 0 #b85c6e,
@@ -729,7 +729,7 @@ textarea,
     3px 3px 0 #ffe066,
     4px 4px 0 #00000033;
 }
-.theme-fortnite .extruded-text {
+.theme-storm .extruded-text {
   color: #4a5afd;
   text-shadow:
     1px 1px 0 #349a3a,
@@ -753,7 +753,7 @@ textarea,
     3px 3px 0 #88c0d0,
     4px 4px 0 #00000033;
 }
-.theme-mh .extruded-text {
+.theme-wilds .extruded-text {
   color: #d4b056;
   text-shadow:
     1px 1px 0 #66a355,
@@ -761,7 +761,7 @@ textarea,
     3px 3px 0 #d4b056,
     4px 4px 0 #00000033;
 }
-.theme-re2 .extruded-text {
+.theme-survival-horror .extruded-text {
   color: #b80000;
   text-shadow:
     1px 1px 0 #c7a14a,
@@ -769,7 +769,7 @@ textarea,
     3px 3px 0 #b80000,
     4px 4px 0 #00000033;
 }
-.theme-ps2 .extruded-text {
+.theme-memory-card .extruded-text {
   color: #4b75ff;
   text-shadow:
     1px 1px 0 #00a5ff,
@@ -777,7 +777,7 @@ textarea,
     3px 3px 0 #4b75ff,
     4px 4px 0 #00000033;
 }
-.theme-snes .extruded-text {
+.theme-16-bit .extruded-text {
   color: #e40058;
   text-shadow:
     1px 1px 0 #4040e0,
@@ -806,52 +806,52 @@ textarea,
     0 1px 3px var(--accent2, #8be9fd);
 }
 
-.theme-snes .flex.items-center:nth-child(1) .text-accent {
+.theme-16-bit .flex.items-center:nth-child(1) .text-accent {
   color: var(--accent);
 }
 
-.theme-snes .flex.items-center:nth-child(2) .text-accent {
+.theme-16-bit .flex.items-center:nth-child(2) .text-accent {
   color: var(--accent2);
 }
 
-.theme-snes .flex.items-center:nth-child(3) .text-accent {
+.theme-16-bit .flex.items-center:nth-child(3) .text-accent {
   color: var(--accent3);
 }
 
-.theme-snes .flex.items-center:nth-child(4) .text-accent {
+.theme-16-bit .flex.items-center:nth-child(4) .text-accent {
   color: var(--accent4);
 }
 
 /* Add rules for list items */
-.theme-snes .flex.items-center:nth-child(4n + 1) .text-accent {
+.theme-16-bit .flex.items-center:nth-child(4n + 1) .text-accent {
   color: var(--accent);
 }
 
-.theme-snes .flex.items-center:nth-child(4n + 2) .text-accent {
+.theme-16-bit .flex.items-center:nth-child(4n + 2) .text-accent {
   color: var(--accent2);
 }
 
-.theme-snes .flex.items-center:nth-child(4n + 3) .text-accent {
+.theme-16-bit .flex.items-center:nth-child(4n + 3) .text-accent {
   color: var(--accent3);
 }
 
-.theme-snes .flex.items-center:nth-child(4n + 4) .text-accent {
+.theme-16-bit .flex.items-center:nth-child(4n + 4) .text-accent {
   color: var(--accent4);
 }
 
-.theme-snes .flex.items-center:nth-child(4n + 1) button {
+.theme-16-bit .flex.items-center:nth-child(4n + 1) button {
   background-color: var(--accent);
 }
 
-.theme-snes .flex.items-center:nth-child(4n + 2) button {
+.theme-16-bit .flex.items-center:nth-child(4n + 2) button {
   background-color: var(--accent2);
 }
 
-.theme-snes .flex.items-center:nth-child(4n + 3) button {
+.theme-16-bit .flex.items-center:nth-child(4n + 3) button {
   background-color: var(--accent3);
 }
 
-.theme-snes .flex.items-center:nth-child(4n + 4) button {
+.theme-16-bit .flex.items-center:nth-child(4n + 4) button {
   background-color: var(--accent4);
 }
 
@@ -888,7 +888,7 @@ textarea,
   stroke: white;
 }
 
-.theme-snes button,
+.theme-16-bit button,
 .theme-nord button {
   color: white !important;
 }

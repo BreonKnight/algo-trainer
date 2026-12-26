@@ -11,14 +11,14 @@ interface ClickableNotationProps {
   notationKey: keyof typeof notationData;
   className?: string;
   showName?: boolean;
-  snesColorIndex?: number;
+  paletteIndex?: number;
 }
 
 export function ClickableNotation({
   notationKey,
   className,
   showName = false,
-  snesColorIndex,
+  paletteIndex,
 }: ClickableNotationProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const notation = notationData[notationKey];
@@ -32,9 +32,9 @@ export function ClickableNotation({
   ];
   const accentBorders = ["border-accent", "border-accent2", "border-accent3", "border-accent4"];
 
-  const idx = typeof snesColorIndex === "number" ? snesColorIndex : 0;
+  const idx = typeof paletteIndex === "number" ? paletteIndex : 0;
   const colorClass =
-    theme === "snes"
+    theme === "16-bit"
       ? famicomColors[idx % famicomColors.length]
       : cn("bg-secondary text-foreground", accentBorders[idx % accentBorders.length]);
 

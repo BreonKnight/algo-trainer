@@ -14,7 +14,7 @@ export function SolutionCard({ children, ...props }: SolutionCardProps) {
   return (
     <Card
       className={cn(
-        theme === "snes"
+        theme === "16-bit"
           ? "bg-[#fffbe6] border-2 border-[#3498db] text-[#1a237e] rounded-xl shadow-[0_4px_24px_rgba(52,152,219,0.08)]"
           : "bg-secondary border-text-secondary",
         "p-4 w-full h-full flex flex-col overflow-hidden"

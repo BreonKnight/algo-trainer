@@ -10,7 +10,7 @@ interface PseudocodeDisplayProps {
 
 export const PseudocodeDisplay = ({ code }: PseudocodeDisplayProps) => {
   const { theme } = useTheme();
-  const isDark = ["dracula", "nord", "fortnite"].includes(theme);
+  const isDark = ["dracula", "nord", "storm"].includes(theme);
   const backgroundColor = isDark ? "var(--bg-secondary)" : "var(--bg-main)";
   const textColor = isDark ? "var(--text-secondary)" : "var(--text-main)";
   const syntaxStyle = prismThemes[theme as keyof typeof prismThemes] ?? prismDracula;

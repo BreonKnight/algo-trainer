@@ -59,28 +59,28 @@ export function ReplCard({ userCode, runRequest = 0, onRunComplete }: ReplCardPr
       container: "border border-[#8a7cf0]/30 shadow-[inset_0_2px_6px_rgba(0,0,0,0.35)]",
       glow: "after:content-[''] after:absolute after:inset-0 after:bg-[#8a7cf0]/5 after:pointer-events-none",
     },
-    snes: {
+    "16-bit": {
       bg: "bg-[#2c2c2c]",
       text: "text-[#00ff00] font-mono",
       error: "text-[#ff6b6b] font-mono",
       container: "border border-[#00ff00]/30 shadow-[0_0_10px_rgba(0,255,0,0.3)]",
       glow: "after:content-[''] after:absolute after:inset-0 after:bg-[#00ff00]/5 after:pointer-events-none",
     },
-    ps2: {
+    "memory-card": {
       bg: "bg-[#1a1a1a]",
       text: "text-[#4a9eff] font-mono",
       error: "text-[#ff4757] font-mono",
       container: "border border-[#4a9eff]/30 shadow-[0_0_10px_rgba(74,158,255,0.3)]",
       glow: "after:content-[''] after:absolute after:inset-0 after:bg-[#4a9eff]/5 after:pointer-events-none",
     },
-    re2: {
+    "survival-horror": {
       bg: "bg-[#1e1e1e]",
       text: "text-[#d4d4d4] font-mono",
       error: "text-[#ff3333] font-mono",
       container: "border border-[#569cd6]/30 shadow-[0_0_10px_rgba(86,156,214,0.3)]",
       glow: "after:content-[''] after:absolute after:inset-0 after:bg-[#569cd6]/5 after:pointer-events-none",
     },
-    mh: {
+    wilds: {
       bg: "bg-[#2d2d2d]",
       text: "text-[#e6e6e6] font-mono",
       error: "text-[#ff6b6b] font-mono",

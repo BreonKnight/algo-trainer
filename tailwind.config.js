@@ -29,9 +29,9 @@ export default {
         ring: themeColor("var(--focus-ring, var(--accent))"),
         destructive: themeColor("--error"),
         success: themeColor("var(--success, var(--accent))"),
-        "snes-purple": "#7c5cbf",
-        "snes-lavender": "#b9aee0",
-        "snes-dark": "#6d6d6d",
+        "retro-purple": "#7c5cbf",
+        "retro-lavender": "#b9aee0",
+        "retro-dark": "#6d6d6d",
         // Add more SNES colors if needed
       },
     },

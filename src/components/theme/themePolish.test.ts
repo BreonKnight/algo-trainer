@@ -154,7 +154,7 @@ describe("theme polish", () => {
       resolve("src/components/features/algorithm-trainer/components/visualization/ReplCard.tsx"),
       "utf8"
     );
-    expect(repl.slice(repl.indexOf("nord: {"), repl.indexOf("snes: {"))).toContain("#1e1852");
+    expect(repl.slice(repl.indexOf("nord: {"), repl.indexOf('"16-bit": {'))).toContain("#1e1852");
   });
 
   it("colors Nord's buttons by what they are, not where they sit", () => {

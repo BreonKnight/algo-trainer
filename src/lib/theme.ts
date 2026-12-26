@@ -212,7 +212,7 @@ export const nordTheme: editor.IStandaloneThemeData = {
   },
 };
 
-export const snesTheme: editor.IStandaloneThemeData = {
+export const sixteenBitTheme: editor.IStandaloneThemeData = {
   base: "vs",
   inherit: true,
   rules: [
@@ -263,7 +263,7 @@ export const snesTheme: editor.IStandaloneThemeData = {
     "editorWarning.foreground": "#FFD700",
     "editorInfo.foreground": "#0000FF",
     "editorHint.foreground": "#00B800",
-    // Custom pseudocode colors for SNES theme with better contrast
+    // Custom pseudocode colors for the 16 Bit theme with better contrast
     "--pseudocode-text": "#000000",
     "--pseudocode-text-shadow": "none",
     "--pseudocode-code": "#000080",
@@ -291,7 +291,7 @@ export const snesTheme: editor.IStandaloneThemeData = {
   },
 };
 
-export const ps2Theme: editor.IStandaloneThemeData = {
+export const memoryCardTheme: editor.IStandaloneThemeData = {
   base: "vs-dark",
   inherit: true,
   rules: [
@@ -344,7 +344,7 @@ export const ps2Theme: editor.IStandaloneThemeData = {
   },
 };
 
-export const re2Theme: editor.IStandaloneThemeData = {
+export const survivalHorrorTheme: editor.IStandaloneThemeData = {
   base: "vs-dark",
   inherit: true,
   rules: [
@@ -397,7 +397,7 @@ export const re2Theme: editor.IStandaloneThemeData = {
   },
 };
 
-export const mhTheme: editor.IStandaloneThemeData = {
+export const wildsTheme: editor.IStandaloneThemeData = {
   base: "vs-dark",
   inherit: true,
   rules: [
@@ -450,7 +450,7 @@ export const mhTheme: editor.IStandaloneThemeData = {
   },
 };
 
-export const kingdomHeartsTheme: editor.IStandaloneThemeData = {
+export const starlightTheme: editor.IStandaloneThemeData = {
   base: "vs-dark",
   inherit: true,
   rules: [
@@ -504,7 +504,7 @@ export const kingdomHeartsTheme: editor.IStandaloneThemeData = {
   },
 };
 
-export const fortniteTheme: editor.IStandaloneThemeData = {
+export const stormTheme: editor.IStandaloneThemeData = {
   base: "vs-dark",
   inherit: true,
   rules: [
@@ -597,11 +597,11 @@ export const monacoThemes: Record<Theme, editor.IStandaloneThemeData> = {
   solarized: solarizedTheme,
   light: lightTheme,
   nord: nordTheme,
-  snes: snesTheme,
-  ps2: ps2Theme,
-  re2: re2Theme,
-  mh: mhTheme,
-  "kingdom-hearts": kingdomHeartsTheme,
-  fortnite: fortniteTheme,
+  "16-bit": sixteenBitTheme,
+  "memory-card": memoryCardTheme,
+  "survival-horror": survivalHorrorTheme,
+  wilds: wildsTheme,
+  starlight: starlightTheme,
+  storm: stormTheme,
   "gen-x-soft-club": genXSoftClubTheme,
 };

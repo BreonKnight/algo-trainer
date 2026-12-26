@@ -150,11 +150,11 @@ export default function AlgorithmComparison({
       theme === "dracula" ||
       theme === "solarized" ||
       theme === "nord" ||
-      theme === "snes" ||
-      theme === "ps2" ||
-      theme === "re2" ||
-      theme === "mh" ||
-      theme === "kingdom-hearts",
+      theme === "16-bit" ||
+      theme === "memory-card" ||
+      theme === "survival-horror" ||
+      theme === "wilds" ||
+      theme === "starlight",
     [theme]
   );
 

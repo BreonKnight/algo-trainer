@@ -14,7 +14,7 @@ import {
   LucideProps,
 } from "lucide-react";
 
-import { THEMES } from "@/components/theme/theme-constants";
+import { THEMES, themeLabel } from "@/components/theme/theme-constants";
 import { useTheme } from "@/components/theme/use-theme";
 import {
   DropdownMenu,
@@ -25,13 +25,7 @@ import {
 import { ThemedButton } from "@/components/ui/themed-button";
 import { cn } from "@/lib/utils";
 
-// Format theme name for display
-const formatThemeName = (themeName: string) => {
-  return themeName
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-};
+const formatThemeName = themeLabel;
 
 interface IconConfig {
   IconComponent: React.FC<LucideProps>;
@@ -39,14 +33,14 @@ interface IconConfig {
 }
 
 const themeTriggerIcons: Record<string, IconConfig> = {
-  fortnite: { IconComponent: Star, props: { className: "h-4 w-4 text-yellow-400" } },
+  storm: { IconComponent: Star, props: { className: "h-4 w-4 text-yellow-400" } },
   light: { IconComponent: Moon, props: { className: "h-4 w-4 group-hover:animate-pulse" } },
   solarized: { IconComponent: Moon, props: { className: "h-4 w-4 group-hover:animate-pulse" } },
   nord: {
     IconComponent: Snowflake,
     props: { className: "h-4 w-4 text-[#88c0d0] group-hover:animate-spin" },
   },
-  snes: {
+  "16-bit": {
     IconComponent: Star,
     props: { className: "h-4 w-4 text-[#ffa500] group-hover:animate-bounce" },
   },
@@ -55,15 +49,15 @@ const themeTriggerIcons: Record<string, IconConfig> = {
 };
 
 const themeItemIcons: Record<string, IconConfig> = {
-  "kingdom-hearts": { IconComponent: Heart, props: { className: "h-4 w-4 text-pink-500" } },
-  re2: { IconComponent: Skull, props: { className: "h-4 w-4 text-red-500" } },
-  mh: { IconComponent: Flame, props: { className: "h-4 w-4 text-orange-500" } },
-  ps2: { IconComponent: Gamepad2, props: { className: "h-4 w-4 text-blue-500" } },
+  starlight: { IconComponent: Heart, props: { className: "h-4 w-4 text-pink-500" } },
+  "survival-horror": { IconComponent: Skull, props: { className: "h-4 w-4 text-red-500" } },
+  wilds: { IconComponent: Flame, props: { className: "h-4 w-4 text-orange-500" } },
+  "memory-card": { IconComponent: Gamepad2, props: { className: "h-4 w-4 text-blue-500" } },
   nord: { IconComponent: Snowflake, props: { className: "h-4 w-4 text-cyan-500" } },
-  snes: { IconComponent: Star, props: { className: "h-4 w-4 text-yellow-500" } },
+  "16-bit": { IconComponent: Star, props: { className: "h-4 w-4 text-yellow-500" } },
   dracula: { IconComponent: Droplet, props: { className: "h-4 w-4 text-purple-500" } },
   solarized: { IconComponent: Sun, props: { className: "h-4 w-4" } },
-  fortnite: { IconComponent: Star, props: { className: "h-4 w-4 text-yellow-400" } },
+  storm: { IconComponent: Star, props: { className: "h-4 w-4 text-yellow-400" } },
   "gen-x-soft-club": { IconComponent: Disc3, props: { className: "h-4 w-4 text-sky-600" } },
   default: { IconComponent: Moon, props: { className: "h-4 w-4" } }, // Default for items, e.g., for 'light' theme
 };
@@ -97,8 +91,8 @@ export function ThemeSelectorDropdown() {
           const { IconComponent: ItemIcon, props: itemIconProps = {} } =
             themeItemIcons[t] || themeItemIcons.default;
           const isCurrentTheme = t === theme;
-          // Use theme directly for fortnite check in item specific styles
-          const fortniteSelectedItem = theme === "fortnite" && isCurrentTheme;
+          // Use theme directly for the storm check in item specific styles
+          const stormSelectedItem = theme === "storm" && isCurrentTheme;
 
           return (
             <DropdownMenuItem
@@ -107,7 +101,7 @@ export function ThemeSelectorDropdown() {
               className={cn(
                 "flex items-center gap-2 cursor-pointer rounded-lg px-2 py-2 text-sm transition-all duration-150 border-l-4 border-transparent",
                 isCurrentTheme
-                  ? fortniteSelectedItem // Use specific check for fortnite when selected
+                  ? stormSelectedItem // Use specific check for storm when selected
                     ? "bg-accent/80 text-black border-l-accent shadow-lg"
                     : "bg-accent/80 text-foreground border-l-accent shadow-lg"
                   : "hover:bg-accent/30 hover:text-foreground focus:bg-accent/30 focus:text-foreground"

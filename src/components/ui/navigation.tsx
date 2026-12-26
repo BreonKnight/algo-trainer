@@ -109,27 +109,27 @@ const styles = `
   background-image: linear-gradient(to right, #88c0d0, #81a1c1, #88c0d0);
 }
 
-.gradient-text-snes {
+.gradient-text-16-bit {
   background-image: linear-gradient(to right, #ff0000, #ffd700, #ff0000);
 }
 
-.gradient-text-ps2 {
+.gradient-text-memory-card {
   background-image: linear-gradient(to right, #0000ff, #00ff00, #0000ff);
 }
 
-.gradient-text-re2 {
+.gradient-text-survival-horror {
   background-image: linear-gradient(to right, #8b0000, #ff0000, #8b0000);
 }
 
-.gradient-text-mh {
+.gradient-text-wilds {
   background-image: linear-gradient(to right, #ff4500, #ff8c00, #ff4500);
 }
 
-.gradient-text-kingdom-hearts {
+.gradient-text-starlight {
   background-image: linear-gradient(to right, #ff69b4, #9370db, #ff69b4);
 }
 
-.gradient-text-fortnite {
+.gradient-text-storm {
   background-image: linear-gradient(to right, #2ecc71, #3498db, #9b59b6, #f1c40f);
 }
 
@@ -137,7 +137,7 @@ const styles = `
   background-image: linear-gradient(180deg, #2b5f7c 0%, #5f8fab 45%, #1d4a63 55%, #3a7698 100%);
 }
 
-.snes-nav-shadow {
+.retro-nav-shadow {
   text-shadow: 0 1px 2px #fff, 0 2px 4px #4040e0, 0 0 2px #000a;
 }
 `;
@@ -270,17 +270,17 @@ export function Navigation() {
         return "text-accent";
       case "light":
         return "text-blue-600";
-      case "snes":
-        return "text-accent snes-nav-shadow";
-      case "ps2":
+      case "16-bit":
+        return "text-accent retro-nav-shadow";
+      case "memory-card":
         return "text-accent";
-      case "re2":
+      case "survival-horror":
         return "text-accent";
-      case "mh":
+      case "wilds":
         return "text-accent";
-      case "kingdom-hearts":
+      case "starlight":
         return "text-accent";
-      case "fortnite":
+      case "storm":
         return "text-accent4";
       default:
         return "text-accent";

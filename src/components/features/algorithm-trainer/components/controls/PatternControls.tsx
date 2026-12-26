@@ -64,7 +64,7 @@ export function PatternControls({
                 aria-label="Previous problem"
                 className={cn(
                   "h-9 w-9",
-                  theme === "snes"
+                  theme === "16-bit"
                     ? "bg-[#fffbe6] text-[#1a237e] border-2 border-[#3498db] hover:bg-[#fffbe6]/90"
                     : "hover:bg-secondary"
                 )}
@@ -88,7 +88,7 @@ export function PatternControls({
                 aria-label="Random problem"
                 className={cn(
                   "h-9 w-9",
-                  theme === "snes"
+                  theme === "16-bit"
                     ? "bg-[#fffbe6] text-[#1a237e] border-2 border-[#3498db] hover:bg-[#fffbe6]/90"
                     : "hover:bg-secondary"
                 )}
@@ -112,7 +112,7 @@ export function PatternControls({
                 aria-label="Next problem"
                 className={cn(
                   "h-9 w-9",
-                  theme === "snes"
+                  theme === "16-bit"
                     ? "bg-[#fffbe6] text-[#1a237e] border-2 border-[#3498db] hover:bg-[#fffbe6]/90"
                     : "hover:bg-secondary"
                 )}
@@ -131,7 +131,7 @@ export function PatternControls({
         <div
           className={cn(
             "text-sm font-medium px-3 py-1 rounded-full",
-            theme === "snes"
+            theme === "16-bit"
               ? "bg-[#fffbe6] text-[#1a237e] border border-[#3498db]"
               : "bg-secondary/50 text-secondary-foreground"
           )}

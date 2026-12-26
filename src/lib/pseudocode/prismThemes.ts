@@ -90,7 +90,7 @@ export const prismNord = {
   attrValue: { color: "#50FF50" },
 };
 
-export const prismSnes = {
+export const prismSixteenBit = {
   'code[class*="language-"]': {
     color: "#333333",
     background: "#B8B8B8",
@@ -111,7 +111,7 @@ export const prismSnes = {
   attrValue: { color: "#00B800" },
 };
 
-export const prismPs2 = {
+export const prismMemoryCard = {
   'code[class*="language-"]': {
     color: "#B4C7FF",
     background: "#001B4D",
@@ -132,7 +132,7 @@ export const prismPs2 = {
   attrValue: { color: "#00A5FF" },
 };
 
-export const prismRe2 = {
+export const prismSurvivalHorror = {
   'code[class*="language-"]': {
     color: "#E6E0D6",
     background: "#0A0A0A",
@@ -153,7 +153,7 @@ export const prismRe2 = {
   attrValue: { color: "#E6E0D6" },
 };
 
-export const prismMh = {
+export const prismWilds = {
   'code[class*="language-"]': {
     color: "#E8D5A9",
     background: "#1C2320",
@@ -174,7 +174,7 @@ export const prismMh = {
   attrValue: { color: "#4A7B8C" },
 };
 
-export const prismKingdomHearts = {
+export const prismStarlight = {
   'code[class*="language-"]': {
     color: "#f8f8ff",
     background: "#0a1633",
@@ -195,7 +195,7 @@ export const prismKingdomHearts = {
   attrValue: { color: "#b85c6e" },
 };
 
-export const prismFortnite = {
+export const prismStorm = {
   'code[class*="language-"]': {
     color: "#ffffff",
     background: "#1a1a1a",
@@ -243,11 +243,11 @@ export const prismThemes: Record<Theme, object> = {
   nord: prismNord,
   light: prismLight,
   solarized: prismSolarized,
-  snes: prismSnes,
-  ps2: prismPs2,
-  re2: prismRe2,
-  mh: prismMh,
-  "kingdom-hearts": prismKingdomHearts,
-  fortnite: prismFortnite,
+  "16-bit": prismSixteenBit,
+  "memory-card": prismMemoryCard,
+  "survival-horror": prismSurvivalHorror,
+  wilds: prismWilds,
+  starlight: prismStarlight,
+  storm: prismStorm,
   "gen-x-soft-club": prismGenXSoftClub,
 };

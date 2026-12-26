@@ -372,7 +372,7 @@
     0 0 28px -6px rgb(255 121 198 / 0.55);
 }
 
-/* Nord: the GameCube palette it has always used. Indigo plastic, a domed green A button, a spinning cube */
+/* Nord: indigo plastic, a domed green button, a spinning cube */
 
 .theme-nord {
   --display-font: system-ui, "Segoe UI", sans-serif;
