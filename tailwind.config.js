@@ -28,6 +28,7 @@ export default {
         input: themeColor("--border"),
         ring: themeColor("var(--focus-ring, var(--accent))"),
         destructive: themeColor("--error"),
+        success: themeColor("var(--success, var(--accent))"),
         "snes-purple": "#7c5cbf",
         "snes-lavender": "#b9aee0",
         "snes-dark": "#6d6d6d",

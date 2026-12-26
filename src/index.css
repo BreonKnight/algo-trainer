@@ -266,6 +266,7 @@ button:focus-visible {
 /* Default (Dracula) Theme */
 :where(:root),
 .theme-dracula {
+  color-scheme: dark;
   --bg-main: #282a36;
   --bg-secondary: #44475a;
   --text-main: #f8f8f2;
@@ -283,6 +284,7 @@ button:focus-visible {
 }
 
 .theme-solarized {
+  color-scheme: light;
   --bg-main: #fdf6e3;
   --bg-secondary: #eee8d5;
   --text-main: #657b83;
@@ -309,6 +311,7 @@ button:focus-visible {
 }
 
 .theme-light {
+  color-scheme: light;
   --bg-main: #ffffff;
   --bg-secondary: #f1f5f9;
   --text-main: #0f172a;
@@ -413,6 +416,7 @@ textarea,
 }
 
 .theme-nord {
+  color-scheme: dark;
   --bg-main: #3e328c; /* GameCube indigo purple */
   --bg-secondary: #4b3da6; /* Slightly lighter purple */
   --text-main: #e6e6e6; /* Light text */
@@ -479,6 +483,7 @@ textarea,
 }
 
 .theme-snes {
+  color-scheme: light;
   --bg-main: #e9e4d7;
   --bg-secondary: #d6d3c7;
   --card-bg: #f5f3e7;
@@ -517,6 +522,7 @@ textarea,
 }
 
 .theme-ps2 {
+  color-scheme: dark;
   --bg-main: #001b4d;
   --bg-secondary: #002b75;
   --text-main: #b4c7ff;
@@ -549,6 +555,7 @@ textarea,
 }
 
 .theme-re2 {
+  color-scheme: dark;
   --bg-main: #0a0a0a; /* Deep black */
   --bg-secondary: #1a1816; /* Very dark brown/green shadow */
   --text-main: #e6e0d6; /* Bone/ivory white */
@@ -581,6 +588,7 @@ textarea,
 }
 
 .theme-mh {
+  color-scheme: dark;
   --bg-main: #1c2320; /* Deep forest background */
   --bg-secondary: #2a332d; /* Misty forest green */
   --text-main: #e8d5a9; /* Warm gold text */
@@ -624,6 +632,7 @@ textarea,
 }
 
 .theme-kingdom-hearts {
+  color-scheme: dark;
   --bg-main: #0a1633; /* Deep navy blue */
   --bg-secondary: #1a2747; /* Midnight blue */
   --text-main: #f8f8ff; /* Soft white */
@@ -660,6 +669,7 @@ textarea,
 }
 
 .theme-fortnite {
+  color-scheme: dark;
   --bg-main: #1a1a1a;
   --bg-secondary: #2a2a2a;
   --text-main: #ffffff;
@@ -898,6 +908,7 @@ textarea,
 }
 
 .theme-gen-x-soft-club {
+  color-scheme: light;
   --bg-main: #e9eff4;
   --bg-secondary: #dbe4ec;
   --text-main: #1b2838;

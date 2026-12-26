@@ -54,6 +54,26 @@ describe("themes", () => {
     expect(loud).toEqual([]);
   });
 
+  it("tells the browser whether each theme is light or dark so form controls match it", () => {
+    const scheme: Record<string, string> = {};
+    const bg: Record<string, string> = {};
+    css.walkRules((rule) => {
+      for (const selector of rule.selectors) {
+        const id = selector.match(/^\.theme-([\w-]+)$/)?.[1];
+        if (!id) continue;
+        rule.each((node) => {
+          if (node.type !== "decl") return;
+          if (node.prop === "color-scheme") scheme[id] = node.value;
+          if (node.prop === "--bg-main") bg[id] = node.value.split(" ")[0];
+        });
+      }
+    });
+    for (const id of THEMES) {
+      expect(bg[id], id).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(scheme[id], id).toBe(luminance(bg[id]) > 0.5 ? "light" : "dark");
+    }
+  });
+
   it("gives every theme a logo gradient so the nav logo never vanishes", () => {
     const nav = readFileSync(resolve("src/components/ui/navigation.tsx"), "utf8");
     for (const theme of THEMES) {
