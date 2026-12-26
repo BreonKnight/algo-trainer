@@ -166,12 +166,12 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-a {
+:where(a) {
   font-weight: 500;
   color: #646cff;
   text-decoration: inherit;
 }
-a:hover {
+:where(a:hover) {
   color: #535bf2;
 }
 
@@ -255,7 +255,7 @@ button:focus-visible {
     color: #213547;
     background-color: #ffffff;
   }
-  a:hover {
+  :where(a:hover) {
     color: #747bff;
   }
   button {

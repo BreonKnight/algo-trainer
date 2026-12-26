@@ -309,8 +309,8 @@ export function AlgorithmSelector({ currentPattern, onPatternChange }: Algorithm
                       <div
                         key={algorithm}
                         ref={(el) => (itemRefs.current[index] = el)}
-                        className={`text-main hover:bg-[color:var(--accent3)]/20 focus:bg-[color:var(--accent3)]/20 hover:text-[color:var(--text-selected-dark)] focus:text-[color:var(--text-selected-dark)] data-[state=selected]:bg-[color:var(--accent3)]/40 data-[state=selected]:text-[color:var(--text-selected-dark)] data-[state=selected]:font-bold data-[state=selected]:border-l-4 data-[state=selected]:border-accent2 data-[state=selected]:pl-1.5 px-2 py-1.5 rounded-sm cursor-pointer transition-all duration-200 ease-in-out transform hover:scale-[1.02] flex items-center justify-between ${
-                          activeIndex === index ? "bg-[color:var(--accent3)]/20" : ""
+                        className={`text-main hover:bg-accent3/20 focus:bg-accent3/20 aria-selected:bg-accent3/30 aria-selected:font-semibold aria-selected:border-l-4 aria-selected:border-accent2 aria-selected:pl-1.5 px-2 py-1.5 rounded-sm cursor-pointer transition-all duration-200 ease-in-out transform hover:scale-[1.02] flex items-center justify-between ${
+                          activeIndex === index ? "bg-accent3/20" : ""
                         }`}
                         onClick={() => handleAlgorithmSelect(algorithm)}
                         role="option"

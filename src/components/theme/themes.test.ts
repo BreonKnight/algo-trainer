@@ -43,6 +43,17 @@ describe("themes", () => {
     expect(mixed).toEqual([]);
   });
 
+  it("leaves link colors to utility classes so hovered menu items keep their text color", () => {
+    const loud: string[] = [];
+    css.walkRules((rule) => {
+      if (rule.selectors.some((x) => /^a(:hover)?$/.test(x.trim())))
+        rule.walkDecls("color", () => {
+          loud.push(rule.selector);
+        });
+    });
+    expect(loud).toEqual([]);
+  });
+
   it("gives every theme a logo gradient so the nav logo never vanishes", () => {
     const nav = readFileSync(resolve("src/components/ui/navigation.tsx"), "utf8");
     for (const theme of THEMES) {
