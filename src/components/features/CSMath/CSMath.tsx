@@ -1,45 +1,23 @@
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import { useMonsterHunterMode } from "@/components/features/algorithm-trainer/hooks/useMonsterHunterMode";
 import { CATEGORIES, allConcepts, conceptView } from "@/components/features/CSMath/concepts";
 import { symbols } from "@/components/features/CSMath/symbols";
 import type { Concept } from "@/components/features/CSMath/types";
 import { problems } from "@/components/features/interview/problems";
-import { Background } from "@/components/ui/background";
-import { Button } from "@/components/ui/button";
 import { MonsterHunterToggle } from "@/components/ui/MonsterHunterToggle";
+import { CheckYourself, Section, StudyLayout } from "@/components/ui/study-page";
+import { chipClass, practiceChipClass, useTopicParam } from "@/components/ui/study-page-utils";
 import { trainerHref } from "@/lib/study-links";
-import { cn } from "@/lib/utils";
 
 const SYMBOLS = "symbols";
 const pages = [...allConcepts.map((c) => c.slug), SYMBOLS];
 const problemTitles = new Map(problems.map((p) => [p.id, p.title]));
 const titleFor = (slug: string) => allConcepts.find((c) => c.slug === slug)?.title ?? slug;
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="mt-6">
-      <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-        {title}
-      </h3>
-      <div className="mt-2">{children}</div>
-    </section>
-  );
-}
-
-function ConceptPage({
-  concept,
-  monsterHunter,
-  revealed,
-  onReveal,
-}: {
-  concept: Concept;
-  monsterHunter: boolean;
-  revealed: boolean;
-  onReveal: (open: boolean) => void;
-}) {
+function ConceptPage({ concept, monsterHunter }: { concept: Concept; monsterHunter: boolean }) {
   const view = conceptView(concept, monsterHunter);
   const position = allConcepts.indexOf(concept) + 1;
 
@@ -72,20 +50,14 @@ function ConceptPage({
         <ul className="mt-3 flex flex-wrap gap-2">
           {concept.patterns.map((pattern) => (
             <li key={pattern}>
-              <Link
-                to={trainerHref(pattern)}
-                className="inline-flex rounded-full border border-border px-3 py-1 text-xs text-foreground transition-colors hover:border-primary hover:bg-primary/10"
-              >
+              <Link to={trainerHref(pattern)} className={chipClass}>
                 {pattern} in the trainer
               </Link>
             </li>
           ))}
           {concept.problems.map((id) => (
             <li key={id}>
-              <Link
-                to={`/interview/${id}`}
-                className="inline-flex rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs text-foreground transition-colors hover:bg-primary/20"
-              >
+              <Link to={`/interview/${id}`} className={practiceChipClass}>
                 Practice: {problemTitles.get(id)}
               </Link>
             </li>
@@ -93,25 +65,7 @@ function ConceptPage({
         </ul>
       </Section>
 
-      <Section title="Check yourself">
-        <div className="rounded-md border border-border p-4">
-          <p className="leading-relaxed text-foreground">{concept.check.question}</p>
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-3"
-            aria-expanded={revealed}
-            onClick={() => onReveal(!revealed)}
-          >
-            {revealed ? "Hide answer" : "Show answer"}
-          </Button>
-          {revealed && (
-            <p className="mt-3 border-l-2 border-primary pl-3 leading-relaxed text-foreground">
-              {concept.check.answer}
-            </p>
-          )}
-        </div>
-      </Section>
+      <CheckYourself key={concept.slug} {...concept.check} />
     </>
   );
 }
@@ -197,169 +151,36 @@ function SymbolPage({ openTopic }: { openTopic: (slug: string) => void }) {
 }
 
 export default function CSMath() {
-  const [searchParams, setSearchParams] = useSearchParams();
   const { enabled: monsterHunter } = useMonsterHunterMode();
-  const [revealedSlug, setRevealedSlug] = useState<string | null>(null);
-
-  const requested = searchParams.get("topic");
-  const slug = requested && pages.includes(requested) ? requested : pages[0];
-  const index = pages.indexOf(slug);
+  const [slug, openTopic] = useTopicParam(pages);
   const concept = allConcepts.find((c) => c.slug === slug);
-  const pageTitle = (s: string) => {
-    const c = allConcepts.find((x) => x.slug === s);
-    return c ? conceptView(c, monsterHunter).title : "Symbol reference";
-  };
-  const previous = pages[index - 1];
-  const next = pages[index + 1];
-
-  const openTopic = (target: string) => {
-    setSearchParams({ topic: target });
-    window.scrollTo?.({ top: 0 });
-  };
+  const groups = CATEGORIES.map((category) => ({
+    label: category,
+    items: allConcepts
+      .filter((c) => c.category === category)
+      .map((c) => ({ slug: c.slug, title: conceptView(c, monsterHunter).title })),
+  }));
 
   return (
-    <Background>
-      <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-2 sm:px-6">
-        <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground">CS Math</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              The math behind algorithm analysis, with the interview problems that use it.
-            </p>
-          </div>
-          <MonsterHunterToggle className="flex-wrap" />
-        </header>
-
-        <div className="mb-4 lg:hidden">
-          <label htmlFor="cs-math-topic" className="sr-only">
-            Topic
-          </label>
-          <select
-            id="cs-math-topic"
-            value={slug}
-            onChange={(e) => openTopic(e.target.value)}
-            className="h-10 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground"
-          >
-            {CATEGORIES.map((category) => (
-              <optgroup key={category} label={category}>
-                {allConcepts
-                  .filter((c) => c.category === category)
-                  .map((c) => (
-                    <option key={c.slug} value={c.slug}>
-                      {pageTitle(c.slug)}
-                    </option>
-                  ))}
-              </optgroup>
-            ))}
-            <option value={SYMBOLS}>Symbol reference</option>
-          </select>
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-          <nav aria-label="Topics" className="hidden lg:block">
-            <div className="sticky top-20 max-h-[calc(100vh-6rem)] space-y-3 overflow-y-auto rounded-lg border border-border bg-card p-2">
-              {CATEGORIES.map((category) => (
-                <div key={category}>
-                  <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    {category}
-                  </p>
-                  <ul className="space-y-0.5">
-                    {allConcepts
-                      .filter((c) => c.category === category)
-                      .map((c) => (
-                        <li key={c.slug}>
-                          <NavButton
-                            active={c.slug === slug}
-                            label={pageTitle(c.slug)}
-                            onClick={() => openTopic(c.slug)}
-                          />
-                        </li>
-                      ))}
-                  </ul>
-                </div>
-              ))}
-              <div className="border-t border-border pt-2">
-                <NavButton
-                  active={slug === SYMBOLS}
-                  label="Symbol reference"
-                  onClick={() => openTopic(SYMBOLS)}
-                />
-              </div>
-            </div>
-          </nav>
-
-          <article
-            className="min-w-0 rounded-lg border border-border bg-card p-4 sm:p-6"
-            data-label={
-              concept
-                ? `TOPIC ${String(index + 1).padStart(2, "0")} / ${allConcepts.length}`
-                : "REFERENCE"
-            }
-          >
-            {concept ? (
-              <ConceptPage
-                concept={concept}
-                monsterHunter={monsterHunter}
-                revealed={revealedSlug === concept.slug}
-                onReveal={(open) => setRevealedSlug(open ? concept.slug : null)}
-              />
-            ) : (
-              <SymbolPage openTopic={openTopic} />
-            )}
-
-            <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-4">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={!previous}
-                onClick={() => previous && openTopic(previous)}
-                aria-label={previous ? `Previous: ${pageTitle(previous)}` : "Previous"}
-                className="max-w-[48%] gap-1"
-              >
-                <ChevronLeft className="h-4 w-4 shrink-0" />
-                <span className="truncate">{previous ? pageTitle(previous) : "Previous"}</span>
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={!next}
-                onClick={() => next && openTopic(next)}
-                aria-label={next ? `Next: ${pageTitle(next)}` : "Next"}
-                className="max-w-[48%] gap-1"
-              >
-                <span className="truncate">{next ? pageTitle(next) : "Next"}</span>
-                <ChevronRight className="h-4 w-4 shrink-0" />
-              </Button>
-            </div>
-          </article>
-        </div>
-      </div>
-    </Background>
-  );
-}
-
-function NavButton({
-  active,
-  label,
-  onClick,
-}: {
-  active: boolean;
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "w-full rounded-md px-3 py-1.5 text-left text-sm transition-colors",
-        active
-          ? "bg-primary/15 font-medium text-foreground"
-          : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
-      )}
+    <StudyLayout
+      title="CS Math"
+      description="The math behind algorithm analysis, with the interview problems that use it."
+      headerExtra={<MonsterHunterToggle className="flex-wrap" />}
+      groups={groups}
+      extras={[{ slug: SYMBOLS, title: "Symbol reference" }]}
+      current={slug}
+      onOpen={openTopic}
+      label={
+        concept
+          ? `TOPIC ${String(pages.indexOf(slug) + 1).padStart(2, "0")} / ${allConcepts.length}`
+          : "REFERENCE"
+      }
     >
-      {label}
-    </button>
+      {concept ? (
+        <ConceptPage concept={concept} monsterHunter={monsterHunter} />
+      ) : (
+        <SymbolPage openTopic={openTopic} />
+      )}
+    </StudyLayout>
   );
 }
