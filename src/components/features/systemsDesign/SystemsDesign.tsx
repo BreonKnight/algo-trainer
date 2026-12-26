@@ -1,429 +1,129 @@
-import { motion, AnimatePresence } from "framer-motion";
-import { BookOpen, Clock, GraduationCap, ChevronRight, X } from "lucide-react";
-import React, { useState, useMemo, useCallback } from "react";
-
 import { useMonsterHunterMode } from "@/components/features/algorithm-trainer/hooks/useMonsterHunterMode";
-import { useTheme } from "@/components/theme/use-theme";
-import { AnimatedHeader } from "@/components/ui/AnimatedHeader";
-import { Background } from "@/components/ui/background";
 import { MonsterHunterToggle } from "@/components/ui/MonsterHunterToggle";
-import { cn } from "@/lib/utils";
+import { CheckYourself, Section, StudyLayout } from "@/components/ui/study-page";
+import { useTopicParam } from "@/components/ui/study-page-utils";
 
-import { chapters, mhChapters } from "./chapters";
+import { BOOK_PARTS, chapters } from "./chapters";
+import type { Chapter } from "./chapters";
 
-interface Chapter {
-  id: number;
-  title: string;
-  theme: string;
-  keyConcepts: string[];
-  mainTakeaways: string[];
-  notableTerms: string[];
-  examples: string[];
-  prerequisites: string[];
-  difficulty: string;
-  readingTime: string;
-  keyDiagrams: string[];
-  realWorldApplications: string[];
-  commonPitfalls: string[];
-  bestPractices: string[];
-}
+const BOOK_URL =
+  "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/";
 
-interface SystemsDesignProps {
-  chapters?: Chapter[];
-  mhChapters?: Chapter[];
-}
-
-const SystemsDesign: React.FC<SystemsDesignProps> = ({
-  chapters: propChapters = chapters,
-  mhChapters: propMhChapters = mhChapters,
-}) => {
-  const [selectedChapter, setSelectedChapter] = useState<Chapter | null>(null);
-  const [showDetailedView, setShowDetailedView] = useState(false);
-  const { enabled: monsterHunterMode } = useMonsterHunterMode();
-  const { theme } = useTheme();
-
-  // Memoize current chapters
-  const currentChapters = useMemo(
-    () => (monsterHunterMode ? propMhChapters : propChapters),
-    [monsterHunterMode, propMhChapters, propChapters]
+function List({ items }: { items: string[] }) {
+  return (
+    <ul className="max-w-prose list-disc space-y-1.5 pl-5 leading-relaxed text-foreground">
+      {items.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
   );
+}
 
-  // Memoize chapter click handler
-  const handleChapterClick = useCallback((chapter: Chapter) => {
-    setSelectedChapter(chapter);
-    setShowDetailedView(true);
-  }, []);
-
-  // Memoize close handler
-  const handleClose = useCallback(() => {
-    setShowDetailedView(false);
-  }, []);
-
-  // Add scroll lock effect
-  React.useEffect(() => {
-    if (showDetailedView) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, [showDetailedView]);
-
-  // Memoize chapter card render function
-  const renderChapterCard = useCallback(
-    (chapter: Chapter) => (
-      <motion.div
-        key={chapter.id}
-        layoutId={`chapter-${chapter.id}`}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        whileHover={{
-          scale: 1.02,
-          y: -5,
-          boxShadow: "0 10px 30px -10px var(--shadow-color)",
-        }}
-        whileTap={{ scale: 0.98 }}
-        className={cn(
-          "rounded-xl p-6 cursor-pointer transition-all duration-200 group",
-          "hover:shadow-lg backdrop-blur-sm",
-          theme === "snes" ? "bg-[var(--snes-cream)]" : "bg-card hover:bg-card/90",
-          "border border-border",
-          "shadow-[0_0_15px_var(--shadow-color)]",
-          "relative overflow-hidden",
-          "before:absolute before:inset-0 before:bg-gradient-to-b before:from-transparent before:to-black/5 before:opacity-0 before:transition-opacity before:duration-200",
-          "hover:before:opacity-100"
-        )}
-        onClick={() => handleChapterClick(chapter)}
-      >
-        <div className="flex justify-between items-start mb-4">
-          <div className="space-y-2">
-            <h2
-              className={cn(
-                "text-xl sm:text-2xl font-semibold group-hover:text-primary transition-colors duration-200 tracking-tight",
-                "text-transparent bg-clip-text bg-gradient-to-r from-[var(--gradient-from)] to-[var(--gradient-to)]"
-              )}
-            >
-              {chapter.title}
-            </h2>
-            <span
-              className={cn(
-                "text-xs sm:text-sm px-3 py-1 rounded-full font-bold inline-block border shadow-sm transition-colors duration-200",
-                chapter.difficulty === "Beginner"
-                  ? "bg-green-500/10 text-green-500 border-green-500/20"
-                  : chapter.difficulty === "Intermediate"
-                    ? "bg-yellow-500/10 text-yellow-500 border-yellow-500/20"
-                    : "bg-red-500/10 text-red-500 border-red-500/20"
-              )}
-            >
-              {chapter.difficulty}
-            </span>
-          </div>
-          <ChevronRight
-            className={cn(
-              "w-5 h-5 transition-transform duration-200 group-hover:translate-x-1",
-              "text-muted-foreground group-hover:text-primary"
-            )}
-          />
+function ChapterPage({ chapter, monsterHunter }: { chapter: Chapter; monsterHunter: boolean }) {
+  const part = BOOK_PARTS.find((p) => p.chapters.includes(chapter.number))!;
+  return (
+    <>
+      <p className="text-xs font-medium text-muted-foreground">
+        Chapter {chapter.number}, {part.name} · {chapter.difficulty} · {chapter.readingTime}
+      </p>
+      <h2 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
+        {monsterHunter ? chapter.monsterHunter.title : chapter.title}
+      </h2>
+      {monsterHunter && (
+        <div className="mt-3 max-w-prose rounded-lg border border-border bg-secondary/40 p-3 text-sm leading-relaxed">
+          <p className="text-xs text-muted-foreground">The Monster Hunter version</p>
+          <p className="mt-1 text-foreground">{chapter.monsterHunter.summary}</p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            The book notes for {chapter.title} follow.
+          </p>
         </div>
+      )}
+      <p className="mt-3 max-w-prose leading-relaxed text-foreground">{chapter.summary}</p>
 
-        <p className={cn("text-base mb-4 line-clamp-2 leading-relaxed", "text-muted-foreground")}>
-          {chapter.theme}
-        </p>
-
-        <div className="flex flex-wrap gap-2 mb-4">
-          {chapter.notableTerms.slice(0, 3).map((term, index) => (
-            <motion.span
-              key={index}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: index * 0.1 }}
-              className={cn(
-                "px-2 py-1 rounded-full text-xs font-medium transition-colors duration-200",
-                "bg-muted/50 text-muted-foreground hover:bg-muted/80",
-                "border border-border/50"
-              )}
-            >
-              {term}
-            </motion.span>
+      <Section title="Key ideas">
+        <dl className="max-w-prose space-y-3">
+          {chapter.keyIdeas.map((idea) => (
+            <div key={idea.term}>
+              <dt className="font-medium text-foreground">{idea.term}</dt>
+              <dd className="mt-0.5 leading-relaxed text-muted-foreground">{idea.detail}</dd>
+            </div>
           ))}
-          {chapter.notableTerms.length > 3 && (
-            <motion.span
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.3 }}
-              className={cn(
-                "px-2 py-1 rounded-full text-xs font-medium transition-colors duration-200",
-                "bg-muted/50 text-muted-foreground hover:bg-muted/80",
-                "border border-border/50"
-              )}
-            >
-              +{chapter.notableTerms.length - 3} more
-            </motion.span>
-          )}
-        </div>
+        </dl>
+      </Section>
 
-        <div className={cn("flex items-center gap-4 text-xs sm:text-sm", "text-muted-foreground")}>
-          <div className="flex items-center gap-1">
-            <Clock className={cn("w-4 h-4", "text-primary")} />
-            <span>{chapter.readingTime}</span>
+      <Section title="Takeaways">
+        <List items={chapter.takeaways} />
+      </Section>
+
+      <Section title="Terms to know">
+        <ul className="flex flex-wrap gap-1.5">
+          {chapter.terms.map((term) => (
+            <li key={term} className="rounded-md bg-secondary px-2 py-0.5 text-xs text-foreground">
+              {term}
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section title="In interviews">
+        <p className="max-w-prose leading-relaxed text-foreground">{chapter.interview}</p>
+        <p className="mt-3 text-xs text-muted-foreground">Examples worth sketching:</p>
+        <List items={chapter.examples} />
+      </Section>
+
+      <Section title="Pitfalls">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <p className="mb-1.5 text-xs text-muted-foreground">Avoid</p>
+            <List items={chapter.pitfalls} />
           </div>
-          <div className="flex items-center gap-1">
-            <GraduationCap className={cn("w-4 h-4", "text-primary")} />
-            <span>{chapter.prerequisites.length} prerequisites</span>
+          <div>
+            <p className="mb-1.5 text-xs text-muted-foreground">Do instead</p>
+            <List items={chapter.practices} />
           </div>
         </div>
-      </motion.div>
-    ),
-    [handleChapterClick, theme]
+      </Section>
+
+      <CheckYourself key={chapter.slug} {...chapter.check} />
+
+      <p className="mt-8 text-xs text-muted-foreground">
+        Source: Martin Kleppmann,{" "}
+        <a
+          href={BOOK_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="italic underline underline-offset-2"
+        >
+          Designing Data-Intensive Applications
+        </a>
+        , O&apos;Reilly Media, 2017. These are study notes, not a substitute for the book.
+      </p>
+    </>
   );
+}
+
+export default function SystemsDesign() {
+  const { enabled: monsterHunter } = useMonsterHunterMode();
+  const [slug, openChapter] = useTopicParam(chapters.map((c) => c.slug));
+  const chapter = chapters.find((c) => c.slug === slug)!;
+  const groups = BOOK_PARTS.map((part) => ({
+    label: part.name,
+    items: chapters
+      .filter((c) => part.chapters.includes(c.number))
+      .map((c) => ({ slug: c.slug, title: c.title })),
+  }));
 
   return (
-    <Background className="min-h-screen">
-      <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8">
-        <header className="mb-10 text-center">
-          <AnimatedHeader
-            title="Designing Data-Intensive Applications"
-            subtitle="Notes on each chapter of the book, with the terms worth knowing for interviews"
-          />
-          <p className="mx-auto mt-4 max-w-2xl text-xs text-muted-foreground">
-            Portions of this content are adapted from Martin Kleppmann&apos;s &ldquo;Designing
-            Data-Intensive Applications&rdquo; and other sources. See footnotes for details.
-          </p>
-          {monsterHunterMode && (
-            <p className="mx-auto mt-2 max-w-2xl text-xs text-muted-foreground">
-              This project is an unofficial fan work inspired by Capcom&apos;s Monster Hunter
-              series. All Monster Hunter names, terms, and concepts are the property of Capcom. This
-              project is not affiliated with or endorsed by Capcom, and no original Monster Hunter
-              assets are used.
-            </p>
-          )}
-          <div className="mt-6 flex justify-center">
-            <MonsterHunterToggle />
-          </div>
-        </header>
-
-        <div className="max-w-5xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <div className="space-y-4">
-              {currentChapters.map((chapter) => (
-                <div key={chapter.id}>{renderChapterCard(chapter)}</div>
-              ))}
-            </div>
-          </motion.div>
-
-          <AnimatePresence>
-            {showDetailedView && selectedChapter && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50"
-                onClick={handleClose}
-              >
-                <motion.div
-                  layoutId={`chapter-${selectedChapter.id}`}
-                  initial={{ scale: 0.95, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.95, opacity: 0 }}
-                  transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                  className={cn(
-                    "rounded-2xl p-6 sm:p-8 max-w-4xl w-full max-h-[90vh] overflow-y-auto",
-                    "shadow-2xl border backdrop-blur-sm",
-                    theme === "light" || theme === "solarized"
-                      ? "bg-white/95"
-                      : theme === "nord"
-                        ? "bg-[#2E3440]/95"
-                        : theme === "snes"
-                          ? "bg-[#fffbe6]/95"
-                          : "bg-[#282A36]/95",
-                    "border-border"
-                  )}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <div className="flex justify-between items-start mb-8">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 mb-2">
-                        <BookOpen className={cn("w-6 h-6", "text-primary")} />
-                        <h2
-                          className={cn(
-                            "text-2xl sm:text-3xl font-bold tracking-tight bg-clip-text text-transparent",
-                            "text-card-foreground"
-                          )}
-                        >
-                          {selectedChapter.title}
-                        </h2>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <span
-                          className={cn(
-                            "text-xs sm:text-sm px-3 py-1 rounded-full font-bold border shadow-sm transition-colors duration-200",
-                            selectedChapter.difficulty === "Beginner"
-                              ? "bg-green-500 text-white border-green-600"
-                              : selectedChapter.difficulty === "Intermediate"
-                                ? "bg-yellow-500 text-white border-yellow-600"
-                                : "bg-red-500 text-white border-red-600"
-                          )}
-                        >
-                          {selectedChapter.difficulty}
-                        </span>
-                        <span
-                          className={cn(
-                            "text-xs sm:text-sm flex items-center gap-1",
-                            "text-muted-foreground"
-                          )}
-                        >
-                          <Clock className="w-4 h-4" />
-                          {selectedChapter.readingTime}
-                        </span>
-                      </div>
-                    </div>
-                    <button
-                      className={cn(
-                        "p-2 rounded-full transition-all duration-300 ease-in-out",
-                        "hover:scale-110 active:scale-95",
-                        "flex items-center justify-center",
-                        theme === "light" && "text-white"
-                      )}
-                      onClick={handleClose}
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-
-                  <div className="space-y-8">
-                    {Object.entries({
-                      Theme: selectedChapter.theme,
-                      Prerequisites: selectedChapter.prerequisites,
-                      "Key Concepts": selectedChapter.keyConcepts,
-                      "Main Takeaways": selectedChapter.mainTakeaways,
-                      "Notable Terms": selectedChapter.notableTerms,
-                      Examples: selectedChapter.examples,
-                      "Key Diagrams": selectedChapter.keyDiagrams,
-                      "Real World Applications": selectedChapter.realWorldApplications,
-                      "Common Pitfalls": selectedChapter.commonPitfalls,
-                      "Best Practices": selectedChapter.bestPractices,
-                    }).map(([title, content]) => (
-                      <motion.div
-                        key={title}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.3 }}
-                        className="space-y-3"
-                      >
-                        <div className="space-y-2">
-                          <h3
-                            className={cn(
-                              "text-xl sm:text-2xl font-semibold tracking-tight flex items-center gap-2 pb-2 border-b",
-                              theme === "light" || theme === "solarized"
-                                ? "border-accent/20"
-                                : theme === "nord"
-                                  ? "border-white/20"
-                                  : "border-accent/20",
-                              "text-card-foreground"
-                            )}
-                          >
-                            {title}
-                          </h3>
-                        </div>
-                        {Array.isArray(content) ? (
-                          title === "Notable Terms" ? (
-                            <div className="flex flex-wrap gap-2">
-                              {content.map((item, index) => (
-                                <motion.span
-                                  key={index}
-                                  whileHover={{ scale: 1.05 }}
-                                  className={cn(
-                                    "px-3 py-1.5 rounded-full text-sm font-medium tracking-wide",
-                                    "transition-transform",
-                                    "text-muted-foreground"
-                                  )}
-                                >
-                                  {item}
-                                </motion.span>
-                              ))}
-                            </div>
-                          ) : (
-                            <ul className="space-y-3">
-                              {content.map((item, index) => (
-                                <motion.li
-                                  key={index}
-                                  initial={{ opacity: 0, x: -20 }}
-                                  animate={{ opacity: 1, x: 0 }}
-                                  transition={{ delay: index * 0.05 }}
-                                  className={cn(
-                                    "flex items-start gap-3 group text-base leading-relaxed",
-                                    "text-muted-foreground"
-                                  )}
-                                >
-                                  <span
-                                    className={cn(
-                                      "mt-2 h-1.5 w-1.5 rounded-full shrink-0",
-                                      "transition-colors duration-200",
-                                      "text-primary group-hover:bg-primary/80"
-                                    )}
-                                  />
-                                  <span className="group-hover:translate-x-1 transition-transform duration-200">
-                                    {item}
-                                  </span>
-                                </motion.li>
-                              ))}
-                            </ul>
-                          )
-                        ) : (
-                          <p
-                            className={cn(
-                              "leading-relaxed text-base sm:text-lg",
-                              "text-muted-foreground"
-                            )}
-                          >
-                            {content}
-                          </p>
-                        )}
-                      </motion.div>
-                    ))}
-                  </div>
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-          <div className="mt-8 text-xs text-muted-foreground">
-            <div className="font-semibold mb-2">Footnotes & Sources:</div>
-            <div className="italic mb-1">
-              Martin Kleppmann, <i>Designing Data-Intensive Applications</i>, O'Reilly Media, 2017.
-            </div>
-            <div className="italic mb-1">
-              <a
-                href="https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline hover:text-primary transition-colors"
-              >
-                Buy the book from O'Reilly
-              </a>
-            </div>
-            <div className="italic mb-1">
-              <a
-                href="https://www.monsterhunter.com/wilds/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline hover:text-primary transition-colors"
-              >
-                Buy Monster Hunter Wilds (official site)
-              </a>
-            </div>
-            <div className="italic">Additional explanations and analogies by AlgoTrainer team.</div>
-          </div>
-        </div>
-      </div>
-    </Background>
+    <StudyLayout
+      title="Designing Data-Intensive Applications"
+      description="Chapter notes adapted from Martin Kleppmann's book, with the terms and questions that come up in system design interviews."
+      headerExtra={<MonsterHunterToggle className="flex-wrap" />}
+      groups={groups}
+      current={slug}
+      onOpen={openChapter}
+      label={`CHAPTER ${String(chapter.number).padStart(2, "0")} / ${chapters.length}`}
+    >
+      <ChapterPage chapter={chapter} monsterHunter={monsterHunter} />
+    </StudyLayout>
   );
-};
-
-export default React.memo(SystemsDesign);
+}
