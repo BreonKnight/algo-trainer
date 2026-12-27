@@ -5,7 +5,7 @@ export const manachersAlgorithmPattern: AlgorithmPattern = {
   description:
     'Computes, in O(n) time, the radius of the longest palindrome centered at each character and at each gap between characters. find_palindromes lists those longest palindromes, one per center and without duplicates; it does not list every palindromic substring (for "abba" it returns "abba" but not "bb").',
   timeComplexity:
-    "O(n) for manacher, which computes every radius. find_palindromes also checks each result against a Python list before adding it, so it is slower than O(n)",
+    'O(n) for manacher, which computes every radius. find_palindromes also slices out each center\'s palindrome, which can total O(n^2) characters (for example in "aaaa")',
   spaceComplexity: "O(n)",
   category: "String",
   pseudocode: `// "#" between letters makes every palindrome odd length in t
@@ -35,11 +35,13 @@ MANACHER(s)
 FIND-PALINDROMES(s)
     p ← MANACHER(s)
     palindromes ← empty list
+    seen ← empty set
     for i ← 0 to length(p) - 1
         if p[i] > 0
             start ← ⌊(i - p[i]) / 2⌋              // radius in t equals length in s
             palindrome ← s[start..start + p[i] - 1]
-            if palindrome is not in palindromes
+            if palindrome is not in seen          // a set lookup, not a scan of the list
+                add palindrome to seen
                 append palindrome to palindromes
     return palindromes
 `,
@@ -104,16 +106,18 @@ find_palindromes("abba") -> ["a", "b", "abba"]
 def find_palindromes(s):
     p = manacher(s)
     palindromes = []
+    seen = set()
     
     for i in range(len(p)):
         # In the transformed string, the palindrome centered at i has
         # radius p[i]; in the original string it has length p[i] and
-        # starts at (i - p[i]) // 2. Odd i is a gap between two letters,
+        # starts at (i - p[i]) // 2. Even i is a gap between two letters,
         # so those centers give the even length palindromes.
         if p[i] > 0:
             start = (i - p[i]) // 2
             palindrome = s[start:start + p[i]]
-            if palindrome not in palindromes:
+            if palindrome not in seen:
+                seen.add(palindrome)
                 palindromes.append(palindrome)
 
     return palindromes`,

@@ -5,16 +5,17 @@ export const matrixSpiralRecursivePattern: AlgorithmPattern = {
   description:
     "A recursive approach to traverse a matrix in a spiral pattern, starting from the outer layer and moving inward.",
   timeComplexity:
-    "O(m*n*min(m, n)) in the worst case: each call copies the inner rings' list into its own with extend, so a cell in an inner ring is copied once per ring outside it. Passing one result list down the recursion would make it O(m*n)",
+    "O(m*n): every ring appends to the same result list, so each cell is visited and appended once",
   spaceComplexity:
-    "O(m*n) for the result lists, plus O(min(m, n)) recursion depth, for a matrix with m rows and n columns",
+    "O(m*n) for the result list, plus O(min(m, n)) recursion depth, for a matrix with m rows and n columns",
   category: "Matrix",
   difficulty: "Medium",
-  pseudocode: `// Return the elements of the rectangle rows top‥bottom, columns left‥right in spiral order
-SPIRAL-TRAVERSAL(A, top, bottom, left, right)
+  pseudocode: `// Append the elements of the rectangle rows top‥bottom, columns left‥right to result in spiral order
+SPIRAL-TRAVERSAL(A, top, bottom, left, right, result)
+    if result is NIL
+        result ← []                     // only the outermost call creates the list
     if top > bottom or left > right
-        return []                       // empty rectangle
-    result ← []
+        return result                   // empty rectangle
     for j ← left to right               // top row, left to right
         append A[top][j] to result
     for i ← top + 1 to bottom           // right column, downward
@@ -26,15 +27,14 @@ SPIRAL-TRAVERSAL(A, top, bottom, left, right)
         for i ← bottom - 1 downto top + 1
             append A[i][left] to result
     // peel off the outer ring and recurse on what is inside
-    append SPIRAL-TRAVERSAL(A, top + 1, bottom - 1, left + 1, right - 1) to result
-    return result
+    return SPIRAL-TRAVERSAL(A, top + 1, bottom - 1, left + 1, right - 1, result)
 `,
   keySteps: [
-    "Return an empty list when the rectangle has no rows or no columns left",
+    "Create the result list in the outermost call only, and return it when the rectangle has no rows or no columns left",
     "Read the top row left to right, then the right column downward",
     "Read the bottom row right to left only if it is a different row from the top",
     "Read the left column upward only if it is a different column from the right",
-    "Recurse on the inner rectangle and append its result",
+    "Recurse on the inner rectangle with the same result list, so no level copies another's output",
   ],
   procedures: {
     "SPIRAL-TRAVERSAL": "spiral_traversal",
@@ -48,16 +48,17 @@ SPIRAL-TRAVERSAL(A, top, bottom, left, right)
     top 1 2 3 4, right 8 12 16, bottom 15 14 13, left 9 5
   inner ring (rows 1..2, columns 1..2):
     top 6 7, right 11, bottom 10, left column has nothing between the top and bottom rows
-  next call has rows 2..1, which is empty, so it returns []
+  next call has rows 2..1, which is empty, so it returns the list as it is
 spiral_traversal(grid, 0, 1, 0, 1) -> [1, 2, 6, 5]
 spiral_traversal(grid, 0, 3, 0, 3) -> [1, 2, 3, 4, 8, 12, 16, 15, 14, 13, 9, 5, 6, 7, 11, 10]
 spiral_traversal([[1, 2, 3], [4, 5, 6]], 0, 1, 0, 2) -> [1, 2, 3, 6, 5, 4]
 `,
-  implementation: `def spiral_traversal(matrix, start_row, end_row, start_col, end_col):
+  implementation: `def spiral_traversal(matrix, start_row, end_row, start_col, end_col, result=None):
+    # Every ring appends to the same list, so nothing is copied between levels
+    if result is None:
+        result = []
     if start_row > end_row or start_col > end_col:
-        return []
-    
-    result = []
+        return result
     
     # Traverse top row
     for j in range(start_col, end_col + 1):
@@ -78,9 +79,7 @@ spiral_traversal([[1, 2, 3], [4, 5, 6]], 0, 1, 0, 2) -> [1, 2, 3, 6, 5, 4]
             result.append(matrix[i][start_col])
     
     # Recursively process inner spiral
-    result.extend(spiral_traversal(matrix, start_row + 1, end_row - 1, start_col + 1, end_col - 1))
-    
-    return result
+    return spiral_traversal(matrix, start_row + 1, end_row - 1, start_col + 1, end_col - 1, result)
 
 # Example usage
 matrix = [

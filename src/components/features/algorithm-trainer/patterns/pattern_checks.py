@@ -1591,6 +1591,28 @@ def a_star_expands_once(ns):
     return path == [0, 1, 2, 3] and len(graph.expanded) == len(set(graph.expanded))
 
 
+def spiral_fills_one_list(ns):
+    grid = random_matrix(4, 5)
+    result = []
+    got = ns["spiral_traversal"](grid, 0, 3, 0, 4, result)
+    return got is result and got == spiral_reference(grid)
+
+
+def manacher_lists_each_center_once(ns):
+    for _ in range(100):
+        s = random_text("ab", 15)
+        p = ns["manacher"](s)
+        expected = []
+        for i, radius in enumerate(p):
+            if radius > 0:
+                start = (i - radius) // 2
+                if s[start : start + radius] not in expected:
+                    expected.append(s[start : start + radius])
+        if ns["find_palindromes"](s) != expected:
+            return False
+    return True
+
+
 EDGE_CASES = {
     "Matrix Traversal Recursive": lambda ns: ns["traverse_matrix"]([], 0, 0, []) is None,
     "Bridges": lambda ns: ns["find_bridges"]({0: [1, 1], 1: [0, 0]}) == []
@@ -1608,7 +1630,13 @@ EDGE_CASES = {
     and ns["find_in_unbounded_array"]([1, 2, 3], 10) == -1
     and ns["find_in_unbounded_array"]([1, 2, 3, 5, 8], 8) == 4,
     "Bit Manipulation": lambda ns: raises(ValueError, ns["BitManipulation"].count_set_bits, -1),
-    "Sliding Window": lambda ns: ns["sliding_window"]([1, 2], 5) == 0,
+    "Sliding Window": lambda ns: ns["sliding_window"]([1, 2], 5) is None
+    and ns["sliding_window"]([], 1) is None
+    and ns["sliding_window"]([3], 0) is None
+    and ns["sliding_window"]([-1, 0], 1) == 0,
+    "Recursion": lambda ns: raises(ValueError, ns["factorial"], -1),
+    "Matrix Spiral Recursive": spiral_fills_one_list,
+    "Manacher's Algorithm": manacher_lists_each_center_once,
     "Grid Traversal": lambda ns: ns["spiral_traversal"]([]) == ns["diagonal_traversal"]([]) == ns["zigzag_traversal"]([]) == [],
     "Fenwick Tree": lambda ns: raises(IndexError, ns["FenwickTree"](4).update, 0, 1),
     "Segment Tree": lambda ns: (lambda a: (ns["SegmentTree"](a).update(2, 10), a == [1, 3, 5, 7, 9, 11])[-1])([1, 3, 5, 7, 9, 11])

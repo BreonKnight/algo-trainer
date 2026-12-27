@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const slidingWindowPattern: AlgorithmPattern = {
   title: "Sliding Window Pattern",
   description:
-    "A sliding window keeps a running result for a run of consecutive elements and updates it as the window moves, instead of recomputing it. This page finds the largest sum of any k consecutive elements: add the element entering the window and subtract the one leaving. It returns 0 when no window of size k fits, which looks the same as a real largest sum of 0.",
+    "A sliding window keeps a running result for a run of consecutive elements and updates it as the window moves, instead of recomputing it. This page finds the largest sum of any k consecutive elements: add the element entering the window and subtract the one leaving. It returns None when no window of size k fits, so that case cannot be mistaken for a real largest sum of 0.",
   timeComplexity: "O(n): one pass, with O(1) work per step",
   spaceComplexity: "O(1)",
   category: "Array",
@@ -23,7 +23,7 @@ export const slidingWindowPattern: AlgorithmPattern = {
   pseudocode: `// Largest sum of any k consecutive elements (fixed size window)
 SLIDING-WINDOW(A, k)
     if A is empty or k ≤ 0 or k > length(A)
-        return 0                                // no window of size k fits
+        return NIL                              // no window of size k fits
     window_sum ← A[0] + A[1] + … + A[k - 1]     // first window
     max_sum ← window_sum
     for i ← k to length(A) - 1
@@ -33,7 +33,7 @@ SLIDING-WINDOW(A, k)
     return max_sum
 `,
   keySteps: [
-    "Return 0 when no window of size k fits: an empty array, k <= 0, or k larger than the array",
+    "Return None when no window of size k fits: an empty array, k <= 0, or k larger than the array",
     "Sum the first k elements to get the first window",
     "Slide one step at a time: subtract the element that leaves and add the one that enters",
     "Keep the largest window sum seen and return it",
@@ -47,12 +47,13 @@ SLIDING-WINDOW(A, k)
   i = 4: drop 1, add 3 -> [5, 1, 3] = 9, max_sum = 9
   i = 5: drop 5, add 2 -> [1, 3, 2] = 6, max_sum = 9
 sliding_window(arr, 3) -> 9
-sliding_window([], 3) -> 0
+sliding_window([], 3) -> None
+sliding_window([-2, 0], 1) -> 0
 `,
   implementation: `def sliding_window(arr, k):
     # No window of size k fits, so there is no sum to report
     if not arr or k <= 0 or k > len(arr):
-        return 0
+        return None
         
     window_sum = sum(arr[:k])
     max_sum = window_sum

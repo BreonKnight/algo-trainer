@@ -826,14 +826,14 @@ export const monsterHunterExplanations: Partial<
   "Matrix Spiral Recursive": {
     title: "Ring by Ring Map Sweep",
     description:
-      "A hunter clears a grid map ring by ring from the outer edge inward. This recursive version reads the outer ring of the current rectangle, then calls itself on the inner rectangle and appends that result.",
+      "A hunter clears a grid map ring by ring from the outer edge inward. This recursive version reads the outer ring of the current rectangle, then calls itself on the inner rectangle, passing the same result list along.",
     example:
       "For a 4×4 grid numbered 1 to 16, the outer ring reads the top row 1, 2, 3, 4, the right column 8, 12, 16, the bottom row 15, 14, 13, and the left column 9, 5. The recursive call on the inner 2×2 rectangle reads 6, 7, 11, 10. Then it calls itself on an empty rectangle and stops.",
     tips: [
       "Read the bottom row only if it is a different row from the top, and the left column only if it differs from the right, or a single row or column is read twice",
       "Stop when start_row > end_row or start_col > end_col",
       "The recursion goes about min(m, n) / 2 levels deep, one per ring",
-      "Each call builds its own list and extends it with the inner result; the iterative version avoids that copying and the recursion",
+      "Every ring appends to one shared result list, so no level copies another's output and the sweep stays O(m*n)",
     ],
   },
   "Matrix Spiral Traversal": {
@@ -1608,7 +1608,7 @@ export const monsterHunterExplanations: Partial<
     tips: [
       "Each slide is one subtraction and one addition, so the pass is O(n) instead of O(n*k)",
       "This version uses O(1) extra space",
-      "It returns 0 when no window fits (empty input, k <= 0, or k too large), which looks the same as a real total of 0",
+      "It returns None when no window fits (empty input, k <= 0, or k too large), so that case is never mistaken for a real total of 0",
       "The window size is fixed; problems like the longest stretch under a limit need a variable window with two pointers",
       "Negative hauls are fine here because the window never shrinks or grows",
     ],
@@ -1636,7 +1636,7 @@ export const monsterHunterExplanations: Partial<
     tips: [
       "Write the base case first; without it the calls never stop and Python raises RecursionError",
       "n <= 1 covers the factorials of both 0 and 1, which are 1",
-      "A negative n also returns 1 here instead of raising an error",
+      "A negative n raises ValueError, because no number of quests can be negative",
       "Factorial makes n calls, so O(n) time and O(n) stack; a loop computes it in O(1) extra space",
       "Python's default recursion limit is about 1000, so factorial(5000) fails without raising the limit",
     ],
