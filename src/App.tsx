@@ -7,6 +7,7 @@ import { NotFoundPage } from "@/app/NotFoundPage";
 import ErrorBoundary from "@/components/common/ErrorBoundary";
 import { ThemeProvider } from "@/components/common/ThemeProvider";
 import { TopBar } from "@/components/features/algorithm-trainer/components/layout/TopBar";
+import { SiteFooter } from "@/components/layouts/SiteFooter";
 import { useTheme } from "@/components/theme/use-theme";
 import { Navigation } from "@/components/ui/navigation";
 import { usesFloatingPlayer } from "@/lib/page-chrome";
@@ -273,17 +274,7 @@ function App() {
         <div className="flex min-h-screen flex-col bg-background">
           <div className="container mx-auto flex flex-1 flex-col">
             <AppContent />
-            <div className="flex-none py-3 text-center text-sm text-secondary">
-              Created by{" "}
-              <a
-                href="https://breon.xyz"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-accent3 hover:text-accent transition-colors"
-              >
-                Breon
-              </a>
-            </div>
+            <SiteFooter />
           </div>
         </div>
       </ThemeProvider>
