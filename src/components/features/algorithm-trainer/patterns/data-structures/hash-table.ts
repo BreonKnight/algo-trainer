@@ -4,11 +4,14 @@ export const hashTablePattern: AlgorithmPattern = {
   title: "Hash Table Implementation",
   description:
     "Implementation of a data structure that maps keys to values using a hash function, providing constant-time average case operations.",
-  timeComplexity: "Average: O(1) for insert/delete/search, Worst: O(n)",
+  timeComplexity:
+    "Average: O(1 + n/size) for put, get, remove and contains, where n is the number of keys and size is the fixed bucket count (1024 by default, never resized). Worst: O(n)",
   category: "Data Structures",
   spaceComplexity: "O(n) for n key-value pairs",
   pseudocode: `// Separate chaining: each bucket is a list of [key, value] pairs
 HASH-TABLE(T, m)                            // m defaults to 1024
+    if m ≤ 0
+        error "size must be positive"
     T.size ← m
     for i ← 0 to m - 1
         T.table[i] ← empty list
@@ -85,6 +88,8 @@ table.get("name") -> 'John'
 `,
   implementation: `class HashTable:
     def __init__(self, size=1024):
+        if size <= 0:
+            raise ValueError("size must be positive")
         self.size = size
         self.table = [[] for _ in range(size)]
     

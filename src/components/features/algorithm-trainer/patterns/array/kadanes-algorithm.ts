@@ -10,7 +10,7 @@ export const kadanesAlgorithmPattern: AlgorithmPattern = {
   pseudocode: `// Largest sum of a contiguous subarray, and the subarray itself
 KADANE(A)
     if A is empty
-        return 0
+        return (0, [])
     current ← A[0]
     best ← A[0]
     start ← 0
@@ -44,7 +44,7 @@ KADANE-SIMPLE(A)
     "At each element, either extend the current run or start a new run there, whichever gives the larger sum",
     "Remember where a new run starts so the best subarray can be returned",
     "Whenever the running sum beats the best, record it along with its start and end",
-    "An empty array returns 0",
+    "An empty array returns (0, []) from the first version and 0 from the simple one",
   ],
   procedures: {
     KADANE: "kadanes_algorithm",
@@ -67,7 +67,7 @@ kadanes_algorithm([-3, -1, -2]) -> (-1, [-1])  (all negative: the best is the la
 `,
   implementation: `def kadanes_algorithm(arr):
     if not arr:
-        return 0
+        return 0, []
     
     current_sum = max_sum = arr[0]
     start = end = temp_start = 0

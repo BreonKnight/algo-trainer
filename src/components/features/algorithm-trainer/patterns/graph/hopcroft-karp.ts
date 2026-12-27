@@ -82,7 +82,9 @@ list(hk.left_match) -> [1, 2, 0]
   Doing many shortest paths per phase is what limits it to O(sqrt(V)) phases,
   for O(E sqrt(V)) in total.
 `,
-  implementation: `class HopcroftKarp:
+  implementation: `from collections import deque
+
+class HopcroftKarp:
     def __init__(self, left_size: int, right_size: int):
         self.left_size = left_size
         self.right_size = right_size
@@ -95,7 +97,7 @@ list(hk.left_match) -> [1, 2, 0]
         self.graph[left].append(right)
 
     def _bfs(self) -> bool:
-        queue = []
+        queue = deque()
         
         # Initialize distances
         for i in range(self.left_size):
@@ -109,7 +111,7 @@ list(hk.left_match) -> [1, 2, 0]
         
         # BFS to find shortest augmenting paths
         while queue:
-            left = queue.pop(0)
+            left = queue.popleft()
             
             for right in self.graph[left]:
                 next_left = self.right_match[right]
@@ -159,11 +161,11 @@ list(hk.left_match) -> [1, 2, 0]
     DFS: "_dfs",
   },
   tips: [
-    "Use adjacency lists for efficient graph representation",
-    "Keep track of distances for BFS optimization",
-    "Handle edge cases like empty graphs",
-    "Consider using a queue for BFS implementation",
-    "Use arrays for efficient matching storage",
+    "Each phase runs one BFS from all free left vertices to set dist, then the DFS only follows a matched edge when dist rises by exactly 1, so every path augmented in a phase is a shortest one.",
+    "Setting dist[left] to infinity when _dfs fails removes that vertex from the rest of the phase, which keeps each phase O(E).",
+    "There are at most O(sqrt(V)) phases, which gives O(E sqrt(V)) overall instead of O(VE) for finding one augmenting path at a time.",
+    "Left and right vertices are numbered separately from 0, and add_edge only stores edges from the left side to the right side.",
+    "After find_max_matching, left_match[i] is the right partner of left vertex i, or -1 if it stayed unmatched.",
   ],
   relatedPatterns: ["Maximum Bipartite Matching", "Ford-Fulkerson Algorithm", "BFS", "DFS"],
 };

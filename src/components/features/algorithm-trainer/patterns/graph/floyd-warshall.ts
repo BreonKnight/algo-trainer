@@ -2,7 +2,8 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 
 export const floydWarshallPattern: AlgorithmPattern = {
   title: "Floyd-Warshall Algorithm",
-  description: "Find shortest paths between all pairs of vertices in a weighted graph",
+  description:
+    "Finds the shortest distance between every pair of vertices in a weighted directed graph. Negative edge weights are allowed, but if the graph has a negative cycle the function returns None. Every vertex must appear as a key in graph, even one with no outgoing edges.",
   timeComplexity: "O(V³)",
   spaceComplexity: "O(V²)",
   pseudocode: `// G.Adj[i] maps each neighbor j to the weight w(i, j)
@@ -20,6 +21,10 @@ FLOYD-WARSHALL(G)
             for each vertex j in G.V
                 if dist[i][k] + dist[k][j] < dist[i][j]
                     dist[i][j] ← dist[i][k] + dist[k][j]
+    // a vertex that reaches itself at negative cost lies on a negative cycle
+    for each vertex v in G.V
+        if dist[v][v] < 0
+            return NIL
     return dist
 `,
   keySteps: [
@@ -27,6 +32,7 @@ FLOYD-WARSHALL(G)
     "Take each vertex k in turn as an allowed intermediate stop",
     "For every pair (i, j), replace dist[i][j] with dist[i][k] + dist[k][j] when that is shorter",
     "After every k has been tried, the table holds all pairs shortest distances",
+    "A negative value on the diagonal means a negative cycle, so return None",
   ],
   procedures: {
     "FLOYD-WARSHALL": "floyd_warshall",
@@ -70,6 +76,10 @@ dist.get("C") -> {"A": 5, "B": 2, "C": 0}
                 if dist[i][k] + dist[k][j] < dist[i][j]:
                     dist[i][j] = dist[i][k] + dist[k][j]
     
+    # A vertex that can reach itself at negative cost lies on a negative cycle,
+    # and then shortest distances are not defined
+    if any(dist[v][v] < 0 for v in vertices):
+        return None
     return dist`,
   category: "Graph",
 };

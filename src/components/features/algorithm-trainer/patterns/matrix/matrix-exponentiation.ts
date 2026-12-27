@@ -3,8 +3,8 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const matrixExponentiationPattern: AlgorithmPattern = {
   title: "Matrix Exponentiation",
   description:
-    "A technique to efficiently compute the power of a matrix using the divide and conquer approach, reducing the time complexity from O(n) to O(log n).",
-  timeComplexity: "O(log n)",
+    "Computes a square matrix raised to a non negative integer power p by repeated squaring, so it needs only O(log p) matrix multiplications instead of p. Each multiplication is the plain O(k^3) triple loop for a k x k matrix, and the recursion is O(log p) calls deep.",
+  timeComplexity: "O(k^3 log p) for a k x k matrix raised to power p",
   spaceComplexity: "O(log n)",
   category: "Matrix",
   difficulty: "Hard",

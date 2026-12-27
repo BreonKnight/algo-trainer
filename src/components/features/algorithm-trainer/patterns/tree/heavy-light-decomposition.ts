@@ -4,7 +4,7 @@ export const heavyLightDecompositionPattern: AlgorithmPattern = {
   title: "Heavy Light Decomposition",
   description:
     "A pattern for implementing and using heavy-light decomposition, a technique for efficiently handling queries on trees.",
-  timeComplexity: "O(n) preprocessing, O(log n) per query",
+  timeComplexity: "O(n) preprocessing, O(log^2 n) per path query, O(log n) per point update",
   spaceComplexity: "O(n)",
   pseudocode: `// tree is an adjacency list rooted at node 0; values[v] is the value of node v
 HEAVY-LIGHT-DECOMPOSITION(tree, values)

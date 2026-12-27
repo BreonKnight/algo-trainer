@@ -2,7 +2,8 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 
 export const bridgesPattern: AlgorithmPattern = {
   title: "Bridges",
-  description: "Find edges in a graph whose removal disconnects the graph",
+  description:
+    "Finds every edge whose removal increases the number of connected components, using one DFS that tracks discovery times and low values (Tarjan's method). It expects an undirected graph as a dict of adjacency lists without parallel edges: a doubled edge is still reported as a bridge. The DFS is recursive, so a very deep graph can hit Python's recursion limit.",
   timeComplexity: "O(V + E)",
   spaceComplexity: "O(V)",
   pseudocode: `// G is undirected; disc[u] is u's discovery time and low[u] the earliest

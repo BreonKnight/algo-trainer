@@ -4,7 +4,7 @@ export const bubbleSortPattern: AlgorithmPattern = {
   title: "Bubble Sort Algorithm",
   description:
     "A simple sorting algorithm that repeatedly steps through the list, compares adjacent elements, and swaps them if they are in the wrong order. The pass through the list is repeated until the list is sorted. The algorithm gets its name from the way smaller elements 'bubble' to the top of the list.",
-  timeComplexity: "O(n²)",
+  timeComplexity: "O(n²) average and worst case, O(n) on already sorted input",
   spaceComplexity: "O(1)",
   pseudocode: `// Each pass bubbles the largest remaining value to the end
 BUBBLE-SORT(A)
@@ -80,9 +80,10 @@ BUBBLE-SORT(A)
   ],
   relatedPatterns: ["Selection Sort", "Insertion Sort", "Cocktail Sort"],
   tips: [
-    "Use for small arrays (n < 50)",
-    "Good choice when data is nearly sorted",
-    "Consider using the optimized version with early termination",
-    "Can be used as a building block in more complex algorithms",
+    "The swapped flag ends the sort after the first pass with no swaps, so already sorted input takes a single pass.",
+    "After pass i the largest i + 1 elements are in their final places, which is why the inner loop stops at n - i - 1.",
+    "Swapping only when arr[j] > arr[j + 1] keeps equal elements in their original order, so the sort is stable.",
+    "It sorts the list in place and also returns it, so the caller's list is changed.",
+    "For small or nearly sorted lists insertion sort usually does fewer operations.",
   ],
 };

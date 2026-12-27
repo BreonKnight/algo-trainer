@@ -13,9 +13,12 @@ export const redBlackTreePattern: AlgorithmPattern = {
     4. If a node is red, both its children are black
     5. Every path from a node to its descendant leaves contains the same number of black nodes
   `,
-  timeComplexity: "O(log n) for search, insert, and delete",
+  timeComplexity:
+    "O(log n) for search and insert, where n is the number of keys; there is no delete",
   spaceComplexity: "O(n)",
-  implementation: `class Node:
+  implementation: `from collections import deque
+
+class Node:
     def __init__(self, key, color='RED'):
         self.key = key
         self.left = None
@@ -134,14 +137,14 @@ class RedBlackTree:
             return []
         
         result = []
-        queue = [self.root]
+        queue = deque([self.root])
         
         while queue:
             level_size = len(queue)
             current_level = []
             
             for _ in range(level_size):
-                node = queue.pop(0)
+                node = queue.popleft()
                 current_level.append({
                     'key': node.key,
                     'color': node.color

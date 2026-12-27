@@ -5,7 +5,7 @@ export const extendedEuclideanPattern: AlgorithmPattern = {
   description:
     "An extension of the Euclidean algorithm that computes the greatest common divisor (GCD) of two integers and finds integers x and y such that ax + by = gcd(a, b).",
   timeComplexity: "O(log min(a, b))",
-  spaceComplexity: "O(1)",
+  spaceComplexity: "O(log min(a, b)) for the recursion stack",
   difficulty: "Medium",
   pseudocode: `// Returns (g, x, y) with g = gcd(a, b) and a·x + b·y = g
 EXTENDED-EUCLIDEAN(a, b)

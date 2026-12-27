@@ -11,7 +11,7 @@ export const greedyPattern: AlgorithmPattern = {
 ACTIVITY-SELECTION(activities)
     sort activities by end time
     selected ← empty list
-    last_end_time ← 0
+    last_end_time ← -∞                  // before every activity, so negative times work
     for each (start, end) in activities
         if start ≥ last_end_time        // does not overlap the last one taken
             append (start, end) to selected
@@ -20,7 +20,7 @@ ACTIVITY-SELECTION(activities)
 `,
   keySteps: [
     "Sort the activities by end time",
-    "Start with no selection and the last end time at 0",
+    "Start with no selection and the last end time at minus infinity",
     "Take an activity when it starts at or after the last end time, then move the last end time to its end",
     "Skip every activity that overlaps the last one taken",
     "Ending first leaves the most room for the rest, which is why this greedy choice is optimal",
@@ -54,7 +54,8 @@ activity_selection([]) -> []
     sorted_activities = sorted(activities, key=lambda x: x[1])
     
     selected = []
-    last_end_time = 0
+    # Start before every interval, so intervals with negative times still count
+    last_end_time = float('-inf')
     
     for start, end in sorted_activities:
         if start >= last_end_time:

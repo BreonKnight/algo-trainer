@@ -6,9 +6,10 @@ export const greedyFractionalKnapsackPattern: AlgorithmPattern = {
   description:
     "A greedy approach to the knapsack problem where items can be broken into smaller pieces, always choosing the item with the highest value per unit weight.",
   timeComplexity: "O(n log n)",
-  spaceComplexity: "O(1)",
+  spaceComplexity: "O(n) for the list of ratios, where n is the number of items",
   pseudocode: `FRACTIONAL-KNAPSACK(values, weights, capacity)
     items ← list of (values[i] / weights[i], values[i], weights[i]) for each i
+                                            // an item of weight 0 gets ratio ∞: it is free to take
     sort items in descending order          // best value per unit of weight first
     total_value ← 0
     remaining ← capacity
@@ -22,7 +23,7 @@ export const greedyFractionalKnapsackPattern: AlgorithmPattern = {
     return total_value
 `,
   keySteps: [
-    "Compute the value per unit of weight for every item",
+    "Compute the value per unit of weight for every item, using infinity for an item that weighs nothing",
     "Sort the items from the highest ratio to the lowest",
     "Take whole items while they fit, subtracting each weight from the remaining capacity",
     "When an item does not fit, take the fraction that fills the remaining capacity and stop",
@@ -47,7 +48,8 @@ fractional_knapsack([60, 100], [10, 20], 100) -> 160
 `,
   implementation: `def fractional_knapsack(values, weights, capacity):
     # Calculate value/weight ratios
-    ratios = [(v/w, v, w) for v, w in zip(values, weights)]
+    # An item that weighs nothing is free to take, so it goes first
+    ratios = [(v / w if w else float('inf'), v, w) for v, w in zip(values, weights)]
     ratios.sort(reverse=True)
     
     total_value = 0

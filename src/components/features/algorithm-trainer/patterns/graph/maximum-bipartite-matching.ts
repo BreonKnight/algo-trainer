@@ -4,8 +4,9 @@ export const maximumBipartiteMatchingPattern: AlgorithmPattern = {
   title: "Maximum Bipartite Matching",
   description:
     "A graph algorithm that finds the maximum matching in a bipartite graph. A matching is a set of edges without common vertices, and a maximum matching is a matching of maximum size.",
-  timeComplexity: "O(V * E)",
-  spaceComplexity: "O(V + E)",
+  timeComplexity: "O(n * m * min(n, m)), where n and m are the left and right set sizes",
+  spaceComplexity:
+    "O(n * m) for the adjacency matrix, plus O(n + m) for match_to, seen and the recursion",
   pseudocode: `// graph[u][v] = 1 when left vertex u may pair with right vertex v.
 // Augmenting path method (Kuhn's algorithm): each left vertex tries to
 // find a partner, displacing an earlier match if that one can move.

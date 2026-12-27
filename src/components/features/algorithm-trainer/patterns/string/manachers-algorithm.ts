@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const manachersAlgorithmPattern: AlgorithmPattern = {
   title: "Manacher's Algorithm",
   description:
-    "An efficient algorithm to find all palindromic substrings in a string in linear time.",
+    'Computes, in O(n) time, the radius of the longest palindrome centered at each character and at each gap between characters. find_palindromes lists those longest palindromes, one per center and without duplicates; it does not list every palindromic substring (for "abba" it returns "abba" but not "bb").',
   timeComplexity: "O(n)",
   spaceComplexity: "O(n)",
   category: "String",

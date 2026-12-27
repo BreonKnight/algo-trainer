@@ -27,7 +27,9 @@ COMPUTE-LPS(pattern)
 
 // Returns the index of the first match, or -1
 KMP-SEARCH(text, pattern)
-    if pattern or text is empty
+    if pattern is empty
+        return 0                        // the empty pattern matches at index 0
+    if text is empty
         return -1
     lps ← COMPUTE-LPS(pattern)
     i ← 0                               // index in text, never moves back
@@ -81,7 +83,10 @@ kmp_search("", "A") -> -1
     return lps
 
 def kmp_search(text, pattern):
-    if not pattern or not text:
+    # An empty pattern matches at index 0, as str.find does
+    if not pattern:
+        return 0
+    if not text:
         return -1
     
     lps = compute_lps(pattern)

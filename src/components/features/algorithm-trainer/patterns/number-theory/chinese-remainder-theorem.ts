@@ -5,9 +5,13 @@ export const chineseRemainderTheoremPattern: AlgorithmPattern = {
   description:
     "A theorem that gives a unique solution to simultaneous congruences with pairwise coprime moduli. It's useful for solving systems of linear congruences.",
   timeComplexity: "O(n log M), where n is the number of congruences and M is the product of moduli",
-  spaceComplexity: "O(1)",
-  pseudocode: `// Solves x ≡ r[i] (mod m[i]) for pairwise coprime moduli; coprimality is not checked
+  spaceComplexity:
+    "O(log M), where M is the product of the moduli (the recursion depth of extended_euclidean and the size of M)",
+  pseudocode: `// Solves x ≡ r[i] (mod m[i]) for pairwise coprime moduli
 CHINESE-REMAINDER-THEOREM(r, m)
+    for every pair i < j
+        if gcd(m[i], m[j]) ≠ 1
+            error "moduli must be pairwise coprime"
     n ← length(r)
     M ← product of all m[i]
     result ← 0
@@ -24,6 +28,7 @@ EXTENDED-EUCLIDEAN(a, b)
     return (g, y1, x1 - ⌊a / b⌋ · y1)
 `,
   keySteps: [
+    "Check that every pair of moduli is coprime, and raise an error if not",
     "Multiply all moduli to get M",
     "For each congruence, let Mi = M / m[i]",
     "Use the extended Euclidean algorithm to get x with Mi * x \u2261 1 (mod m[i])",
@@ -46,8 +51,8 @@ EXTENDED-EUCLIDEAN(a, b)
   Check: 23 = 7*3 + 2 = 4*5 + 3 = 3*7 + 2
 
 extended_euclidean(35, 3) -> (1, -1, 12)
-  The moduli must be pairwise coprime. For [4, 6] the code still returns a
-  number (22), but it does not satisfy the congruences.
+  The moduli must be pairwise coprime. 4 and 6 share the factor 2, so
+  chinese_remainder_theorem([1, 3], [4, 6]) raises ValueError.
 `,
   implementation: `from typing import List, Tuple
 
@@ -80,6 +85,12 @@ def chinese_remainder_theorem(remainders: List[int], moduli: List[int]) -> int:
     Returns:
         Solution to the system of congruences
     """
+    # The formula only works when every pair of moduli shares no factor
+    for i in range(len(moduli)):
+        for j in range(i + 1, len(moduli)):
+            if extended_euclidean(moduli[i], moduli[j])[0] != 1:
+                raise ValueError("moduli must be pairwise coprime")
+
     n = len(remainders)
     M = 1
     for m in moduli:

@@ -5,7 +5,8 @@ export const treeDPPattern: AlgorithmPattern = {
   description:
     "A dynamic programming technique for solving problems on trees by processing nodes in a post-order traversal and combining results from subtrees.",
   timeComplexity: "O(n) where n is number of nodes",
-  spaceComplexity: "O(n)",
+  spaceComplexity:
+    "O(h) for the recursion stack, where h is the tree height; O(n) for a skewed tree",
   pseudocode: `// Largest sum of any path in a binary tree; a path may start and end at any nodes
 MAX-PATH-SUM(root)
     max_sum ← -∞

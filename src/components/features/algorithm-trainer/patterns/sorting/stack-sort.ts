@@ -115,9 +115,10 @@ def stack_sort(arr):
   ],
   relatedPatterns: ["Stack", "Insertion Sort", "Bubble Sort"],
   tips: [
-    "Use for small arrays (n < 50)",
-    "Good for understanding stack operations",
-    "Consider using more efficient algorithms for production",
-    "Can be used as a building block in more complex algorithms",
+    "The output stack keeps its smallest element on top, so popping it at the end gives ascending order.",
+    "Elements moved back to the input stack get pushed again later, so the worst case is O(n²) moves.",
+    "It uses only push, pop, peek and is_empty, so it works with any stack that offers those operations.",
+    "It returns a new list and leaves the input list unchanged.",
+    "Outside of practice, Python's sorted() at O(n log n) is the better choice.",
   ],
 };

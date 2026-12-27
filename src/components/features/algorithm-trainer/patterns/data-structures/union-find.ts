@@ -1,7 +1,7 @@
 export const unionFindPattern = {
   title: "Union Find",
   description:
-    "A data structure that tracks elements partitioned into a number of disjoint (non-overlapping) subsets. It provides near-constant-time operations for adding new sets, merging sets, and finding a representative member of a set.",
+    "Tracks a fixed number of elements (0 to size - 1) split into disjoint sets. With path compression and union by rank, find, union and are_connected take near constant amortized time; there is no method to add a new element, and get_size and get_sets scan every element, so they are O(n).",
   timeComplexity: "O(α(n)) per operation (amortized)",
   spaceComplexity: "O(n)",
   pseudocode: `// parent[x] = x means x is the root (representative) of its set

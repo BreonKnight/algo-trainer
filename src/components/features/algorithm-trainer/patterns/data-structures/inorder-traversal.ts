@@ -130,10 +130,10 @@ def inorder_traversal_iterative(root):
     
     return result`,
   tips: [
-    "Use recursion for a simpler implementation",
-    "Use a stack for iterative implementation",
-    "Inorder traversal visits nodes in sorted order for BSTs",
-    "Use it for validating BST properties",
-    "Consider using it for tree serialization",
+    "On a binary search tree, inorder visits values in sorted order.",
+    "To check that a tree is a valid BST, confirm that each inorder value is greater than the one before it.",
+    "The recursive version uses O(h) stack space and can hit Python's default recursion limit (about 1000) on a deep, skewed tree; the iterative version avoids that.",
+    "In the iterative version, push the whole left chain onto the stack, pop a node and record it, then move to its right child.",
+    "An inorder sequence alone cannot rebuild a tree; you also need the preorder or postorder sequence.",
   ],
 };

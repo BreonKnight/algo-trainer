@@ -3,14 +3,16 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const segmentTreePattern: AlgorithmPattern = {
   title: "Segment Tree",
   description:
-    "A Segment Tree is a data structure that can efficiently answer range queries and perform range updates on an array.",
-  timeComplexity: "O(log n)",
+    "A binary tree over an array where each node stores the sum of its range, so range sum queries and point updates both take O(log n). It supports only point updates; changing a whole range at once would need lazy propagation, which this code does not have.",
+  timeComplexity: "O(n) build, O(log n) per query and per point update",
   spaceComplexity: "O(n)",
   pseudocode: `// Node v covers A[start .. end]; its children are 2v and 2v + 1; the root is node 1 covering A[0 .. n - 1]
 SEGMENT-TREE(A)
+    A ← a copy of A                     // updates never change the caller's list
     n ← length(A)
     T[1 .. 4n] ← all 0
-    BUILD(1, 0, n - 1)
+    if n > 0
+        BUILD(1, 0, n - 1)
 
 BUILD(v, start, end)
     if start = end
@@ -69,10 +71,11 @@ st.tree[1] -> 41
 `,
   implementation: `class SegmentTree:
     def __init__(self, data):
-        self.data = data
+        self.data = list(data)
         self.size = len(data)
         self.tree = [0] * (4 * self.size)
-        self.build(1, 0, self.size - 1)
+        if self.size:
+            self.build(1, 0, self.size - 1)
 
     def build(self, node, start, end):
         if start == end:

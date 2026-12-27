@@ -6,7 +6,7 @@ export const networkFlowPattern: AlgorithmPattern = {
     "Algorithms for maximum flow: Ford-Fulkerson finds augmenting paths with DFS, Edmonds-Karp with BFS, and Dinic's pushes blocking flows through a level graph.",
   timeComplexity:
     "Dinic's: O(V²E), Edmonds-Karp: O(VE²), Ford-Fulkerson Algorithm: O(Ef) where f is the maximum flow",
-  spaceComplexity: "O(V²)",
+  spaceComplexity: "O(V + E)",
   category: "Graph",
   pseudocode: `// G.Adj[u] is a list of edges e with e.to, e.cap (residual capacity) and
 // e.rev, the index of its reverse edge in G.Adj[e.to]. Vertices are 0 to n - 1.

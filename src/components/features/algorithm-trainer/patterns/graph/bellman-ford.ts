@@ -3,10 +3,11 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const bellmanFordPattern: AlgorithmPattern = {
   title: "Bellman-Ford Algorithm",
   description:
-    "Find shortest paths from a source vertex to all other vertices, even with negative edge weights",
+    "Finds the shortest distance from a source vertex to every other vertex, and works with negative edge weights. It returns a dict of distances (infinity for unreachable vertices), or None if a negative cycle can be reached from the source.",
   timeComplexity: "O(V * E)",
   spaceComplexity: "O(V)",
-  pseudocode: `// G.Adj[u] maps each neighbor v to the weight w(u, v)
+  pseudocode: `// G.Adj[u] maps each neighbor v to the weight w(u, v).
+// G.V holds every vertex, including ones that only appear as an edge target.
 BELLMAN-FORD(G, s)
     for each vertex v in G.V
         dist[v] ← ∞
@@ -48,11 +49,13 @@ bellman_ford(cyclic, "A") -> None
 `,
   implementation: `def bellman_ford(graph, source):
     # Initialize distances
-    distances = {vertex: float('infinity') for vertex in graph}
+    # Every vertex, including ones that only appear as an edge target
+    vertices = list(dict.fromkeys([*graph, *(v for edges in graph.values() for v in edges)]))
+    distances = {vertex: float('infinity') for vertex in vertices}
     distances[source] = 0
     
     # Relax edges V-1 times
-    V = len(graph)
+    V = len(vertices)
     for _ in range(V - 1):
         for u in graph:
             for v, weight in graph[u].items():

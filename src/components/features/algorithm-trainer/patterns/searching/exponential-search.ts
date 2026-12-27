@@ -3,11 +3,13 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const exponentialSearchPattern: AlgorithmPattern = {
   title: "Exponential Search",
   description:
-    "A search algorithm for unbounded or infinite sorted arrays. It first finds a range where the target might be present, then performs a binary search within that range.",
+    "Searches a sorted list by doubling an index until it passes the target, then binary searching the last range, which takes O(log i) where i is the target's position. exponential_search uses len(arr); find_in_unbounded_array never asks for the length and treats an index past the end as larger than the target, so it works when the length is unknown.",
   timeComplexity: "O(log n)",
   spaceComplexity: "O(1)",
   pseudocode: `// A is sorted; double a bound until it passes x, then binary search that range
 EXPONENTIAL-SEARCH(A, x)
+    if A is empty
+        return -1
     if A[0] = x
         return 0
     i ← 1
@@ -27,13 +29,24 @@ BINARY-SEARCH(A, x, left, right)
             right ← mid - 1
     return -1
 
-// The doubling loop here only walks forward; its bound is not passed on,
-// and the call searches the whole array again
+// The length of A is unknown: reading past the end gives ∞
 FIND-IN-UNBOUNDED-ARRAY(A, x)
+    if A[0] = x
+        return 0
     i ← 1
     while A[i] < x
         i ← i * 2
-    return EXPONENTIAL-SEARCH(A, x)
+    left ← ⌊i / 2⌋                        // x can only be in A[⌊i / 2⌋ .. i]
+    right ← i
+    while left ≤ right
+        mid ← ⌊(left + right) / 2⌋
+        if A[mid] = x
+            return mid
+        else if A[mid] < x
+            left ← mid + 1
+        else
+            right ← mid - 1               // includes positions past the end
+    return -1
 `,
   keySteps: [
     "Return 0 right away if the first element is the target",
@@ -58,6 +71,9 @@ exponential_search(arr, 5) -> 4
 exponential_search(arr, 20) -> -1  (i grows to 16, the range is [8, 8], and arr[8] = 9)
 binary_search(arr, 7, 0, 8) -> 6
 find_in_unbounded_array(arr, 5) -> 4
+  It never asks for len(arr): it doubles i while arr[i] < 5 (1, 2, 4), then
+  binary searches arr[2..4]. Reading past the end counts as a value that is too large.
+find_in_unbounded_array([1, 2, 3], 10) -> -1
 `,
   implementation: `from typing import List
 
@@ -98,6 +114,8 @@ def exponential_search(arr: List[int], target: int) -> int:
         Index of target if found, -1 otherwise
     """
     # If target is at first position
+    if not arr:
+        return -1
     if arr[0] == target:
         return 0
     
@@ -122,12 +140,30 @@ def find_in_unbounded_array(arr: List[int], target: int) -> int:
     Returns:
         Index of target if found, -1 otherwise
     """
-    # Start with a small range
+    # Only probe indexes, never ask for the length: an index past the end
+    # counts as a value larger than target
+    def value_at(i):
+        try:
+            return arr[i]
+        except IndexError:
+            return float("inf")
+
+    if value_at(0) == target:
+        return 0
     i = 1
-    while arr[i] < target:
+    while value_at(i) < target:
         i = i * 2
-    
-    # Now we have a range where target might be present
-    return exponential_search(arr, target)`,
+    # target can only be in arr[i // 2 .. i], so binary search that range
+    left, right = i // 2, i
+    while left <= right:
+        mid = (left + right) // 2
+        value = value_at(mid)
+        if value == target:
+            return mid
+        if value < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1`,
   category: "Searching",
 };

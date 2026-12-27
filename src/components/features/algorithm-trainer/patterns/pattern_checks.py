@@ -1557,3 +1557,61 @@ def _(ns):
 
     for houses in lists(low=0, high=20):
         assert ns["rob"](houses) == brute(houses) == ns["rob_top_down"](houses), houses
+
+
+# Edge cases: each runs after the main check for that pattern.
+def raises(error, fn, *args):
+    try:
+        fn(*args)
+    except error:
+        return True
+    return False
+
+
+EDGE_CASES = {
+    "Articulation Points": lambda ns: sorted(ns["find_articulation_points"]({-1: [0], 0: [-1, 1], 1: [0]})) == [0],
+    "Bellman-Ford": lambda ns: ns["bellman_ford"]({"a": {"b": 1}}, "a") == {"a": 0, "b": 1},
+    "Dijkstra's Algorithm": lambda ns: ns["dijkstra"]({"a": {"b": 1}}, "a") == {"a": 0, "b": 1},
+    "Kosaraju's Algorithm": lambda ns: sorted(map(sorted, ns["kosaraju"]({1: [2]}))) == [[1], [2]],
+    "Kruskal's Algorithm": lambda ns: ns["kruskal"]({"b": {"a": 1}, "a": {}}) == [("a", "b", 1)],
+    "Floyd-Warshall Algorithm": lambda ns: ns["floyd_warshall"]({0: {1: 1}, 1: {0: -3}}) is None,
+    "Graph Representation": lambda ns: (lambda g: (g.add_edge(0, 3, 0), g.has_edge(0, 3))[-1])(ns["GraphMatrix"](4)),
+    "Jump Search": lambda ns: ns["jump_search"]([], 5) == -1,
+    "Exponential Search": lambda ns: ns["exponential_search"]([], 5) == -1
+    and ns["find_in_unbounded_array"]([1, 2, 3], 10) == -1
+    and ns["find_in_unbounded_array"]([1, 2, 3, 5, 8], 8) == 4,
+    "Bit Manipulation": lambda ns: raises(ValueError, ns["BitManipulation"].count_set_bits, -1),
+    "Sliding Window": lambda ns: ns["sliding_window"]([1, 2], 5) == 0,
+    "Grid Traversal": lambda ns: ns["spiral_traversal"]([]) == ns["diagonal_traversal"]([]) == ns["zigzag_traversal"]([]) == [],
+    "Fenwick Tree": lambda ns: raises(IndexError, ns["FenwickTree"](4).update, 0, 1),
+    "Segment Tree": lambda ns: (lambda a: (ns["SegmentTree"](a).update(2, 10), a == [1, 3, 5, 7, 9, 11])[-1])([1, 3, 5, 7, 9, 11])
+    and ns["SegmentTree"]([]) is not None,
+    "Z Algorithm": lambda ns: ns["z_algorithm"]("a$a", "a") == [0, 2] and ns["z_algorithm"]("abc", "") == [0, 1, 2, 3],
+    "Knuth-Morris-Pratt": lambda ns: ns["kmp_search"]("abc", "") == 0 and ns["kmp_search"]("", "a") == -1,
+    "Radix Sort": lambda ns: ns["radix_sort"]([-8, 27, -100, 3]) == [-100, -8, 3, 27] and ns["radix_sort"]([]) == [],
+    "Chinese Remainder Theorem": lambda ns: raises(ValueError, ns["chinese_remainder_theorem"], [1, 3], [4, 6]),
+    "Sieve of Atkin": lambda ns: [ns["sieve_of_atkin"](n) for n in range(6)] == [[], [], [2], [2, 3], [2, 3], [2, 3, 5]]
+    and [ns["sieve_of_atkin_optimized"](n) for n in range(6)] == [[], [], [2], [2, 3], [2, 3], [2, 3, 5]],
+    "Miller-Rabin Primality Test": lambda ns: ns["mod_exp"](5, 0, 1) == 0,
+    "Fast Fourier Transform": lambda ns: raises(ValueError, ns["fft"], [1, 2, 3]),
+    "Fibonacci": lambda ns: raises(ValueError, ns["fibonacci_dp"], -3),
+    "Probability DP": lambda ns: abs(ns["probability_at_least_k_heads"](3, -1) - 1.0) < 1e-9,
+    "Palindrome Partitioning": lambda ns: ns["palindrome_partitioning"]("") == 0,
+    "Memoization": lambda ns: (ns["fibonacci"](9), ns["fibonacci"].__defaults__ in (None, (None,)))[-1],
+    "Greedy": lambda ns: ns["activity_selection"]([(-5, -3), (-2, -1)]) == [(-5, -3), (-2, -1)]
+    and ns["activity_selection"]([]) == [],
+    "Activity Selection": lambda ns: ns["activity_selection"]([]) == []
+    and (lambda a: (ns["activity_selection"](a), a == [(5, 9), (1, 2)])[-1])([(5, 9), (1, 2)]),
+    "Huffman Coding": lambda ns: ns["build_huffman_tree"]({}) is None
+    and ns["assign_codes"](ns["build_huffman_tree"]({"a": 3})) == {"a": "0"},
+    "Fractional Knapsack": lambda ns: ns["fractional_knapsack"]([5, 60], [0, 10], 5) == 35,
+    "Hash Table": lambda ns: raises(ValueError, ns["HashTable"], 0),
+    "Kadane's Algorithm": lambda ns: ns["kadanes_algorithm"]([]) == (0, []),
+}
+
+for _key, _case in EDGE_CASES.items():
+    def _combined(ns, _main=CHECKS[_key], _case=_case, _key=_key):
+        _main(ns)
+        assert _case(ns), f"{_key}: edge case failed"
+
+    CHECKS[_key] = _combined

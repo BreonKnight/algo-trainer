@@ -10,8 +10,9 @@ KRUSKAL(G)
     edges ← empty list
     for each vertex u in G.V
         for each (v, w) in G.Adj[u]
-            if u < v                             // list each undirected edge once
-                append (w, u, v) to edges
+            (a, b) ← (min(u, v), max(u, v))
+            if (a, b) is not yet in edges        // list each undirected edge once,
+                append (w, a, b) to edges        // even if it is stored one way only
     sort edges by weight
     UNION-FIND(G.V)
     mst ← empty list
@@ -43,7 +44,7 @@ UNION(x, y)
         rank[px] ← rank[px] + 1
 `,
   keySteps: [
-    "List every undirected edge once as (weight, u, v)",
+    "List every undirected edge once as (weight, u, v) with u < v, even when the input stores it in one direction only",
     "Sort the edges by weight",
     "Start a union find with every vertex in its own set",
     "Take each edge in order if its ends are in different sets, and union them",
@@ -95,17 +96,21 @@ kruskal(graph) -> [("B", "D", 1), ("C", "D", 2), ("A", "B", 3)]  (total weight 6
 
 def kruskal(graph):
     # Create edges list with weights
-    edges = []
+    # Collect each undirected edge once, even if it is stored in one direction only
+    edges, seen, vertices = [], set(), set(graph)
     for u in graph:
         for v, weight in graph[u].items():
-            if u < v:  # Avoid duplicates in undirected graph
-                edges.append((weight, u, v))
+            vertices.add(v)
+            a, b = (u, v) if u < v else (v, u)
+            if (a, b) not in seen:
+                seen.add((a, b))
+                edges.append((weight, a, b))
     
     # Sort edges by weight
     edges.sort()
     
     # Initialize Union-Find
-    uf = UnionFind(graph.keys())
+    uf = UnionFind(vertices)
     
     # Build MST
     mst = []

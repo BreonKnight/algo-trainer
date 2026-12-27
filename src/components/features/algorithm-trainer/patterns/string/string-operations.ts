@@ -5,7 +5,8 @@ export const stringOperationsPattern: AlgorithmPattern = {
   category: "String",
   description:
     "Common string manipulation operations including concatenation, substring, and character manipulation.",
-  timeComplexity: "O(n) for most operations",
+  timeComplexity:
+    "O(1) for indexing and len; O(n) for slicing, concatenation, comparison, find, replace, split, join, strip and case conversion",
   spaceComplexity: "O(n) for operations that create new strings",
   pseudocode: `// Each line builds a new string; strings are immutable, so s itself never changes
 STRING-OPERATIONS()

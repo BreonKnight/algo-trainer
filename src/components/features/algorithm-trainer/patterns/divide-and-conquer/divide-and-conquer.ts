@@ -5,8 +5,7 @@ export const divideAndConquerPattern: AlgorithmPattern = {
   description:
     "A problem-solving approach that recursively breaks down a problem into smaller, more manageable subproblems until they become simple enough to solve directly. The solutions to the subproblems are then combined to solve the original problem.",
   timeComplexity: "Varies by algorithm, typically O(n log n) for sorting and searching algorithms",
-  spaceComplexity:
-    "Varies by algorithm, typically O(log n) for recursive algorithms due to the call stack",
+  spaceComplexity: "O(n) for the slices and merge buffers, plus O(log n) for the recursion stack",
   pseudocode: `// Merge sort returns a new sorted list
 MERGE-SORT(arr)
     if length(arr) ≤ 1

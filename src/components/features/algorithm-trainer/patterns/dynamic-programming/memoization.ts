@@ -6,7 +6,7 @@ export const memoizationPattern: AlgorithmPattern = {
     "A top-down dynamic programming technique that stores the results of expensive function calls and returns the cached result when the same inputs occur again.",
   timeComplexity: "O(n)",
   spaceComplexity: "O(n)",
-  pseudocode: `// memo starts empty and is kept between calls
+  pseudocode: `// memo starts empty on each top level call and is passed down the recursion
 FIBONACCI(n, memo)
     if n is a key of memo
         return memo[n]                  // already computed
@@ -36,7 +36,10 @@ fibonacci(50) -> 12586269025
   Fast because each n from 2 to 50 is computed only once.
 fibonacci(0) -> 0
 `,
-  implementation: `def fibonacci(n, memo={}):
+  implementation: `def fibonacci(n, memo=None):
+    # A default of {} would be one dict shared by every call; make a new one per top level call
+    if memo is None:
+        memo = {}
     if n in memo:
         return memo[n]
     if n <= 1:
@@ -49,7 +52,7 @@ fibonacci(0) -> 0
     "Return n itself for the base cases 0 and 1",
     "Otherwise compute FIBONACCI(n - 1) + FIBONACCI(n - 2), store it in memo[n], and return it",
     "Each value is computed once, so the work drops from exponential to O(n)",
-    "In the Python code the memo is a default argument, so it stays filled between calls",
+    "In the Python code memo defaults to None and a new table is made per call; a default of {} would be shared by every call",
   ],
   procedures: {
     FIBONACCI: "fibonacci",

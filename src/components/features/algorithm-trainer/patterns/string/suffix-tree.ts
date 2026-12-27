@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const suffixTreePattern: AlgorithmPattern = {
   title: "Suffix Tree",
   description:
-    "A compressed trie containing all the suffixes of a given string, providing efficient string operations.",
+    "Builds the suffix tree of a string (a compressed trie of all its suffixes) with Ukkonen's algorithm in O(n) time. contains checks whether a pattern is a substring in O(m) for a pattern of length m. A '$' end marker is appended, so the text must not contain '$'.",
   timeComplexity: "O(n) construction time",
   spaceComplexity: "O(n)",
   pseudocode: `// Ukkonen's algorithm. An edge is text[node.start..node.end]; all leaves share one end

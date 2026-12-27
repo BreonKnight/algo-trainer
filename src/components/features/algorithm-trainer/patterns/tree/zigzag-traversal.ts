@@ -15,7 +15,7 @@ ZIGZAG-TRAVERSAL(root)
     left_to_right ← TRUE
     while Q is not empty
         size ← |Q|                      // nodes on this level
-        level ← []
+        level ← empty deque             // adds at either end in O(1)
         repeat size times
             node ← DEQUEUE(Q)
             if left_to_right
@@ -54,7 +54,9 @@ zigzag_traversal(root) -> [[3], [20, 9], [15, 7]]
 
 zigzag_traversal(None) -> []
 `,
-  implementation: `class TreeNode:
+  implementation: `from collections import deque
+
+class TreeNode:
     def __init__(self, val=0, left=None, right=None):
         self.val = val
         self.left = left
@@ -65,26 +67,26 @@ def zigzag_traversal(root):
         return []
     
     result = []
-    queue = [root]
+    queue = deque([root])
     left_to_right = True
     
     while queue:
         level_size = len(queue)
-        current_level = []
+        current_level = deque()
         
         for _ in range(level_size):
-            node = queue.pop(0)
+            node = queue.popleft()
             if left_to_right:
                 current_level.append(node.val)
             else:
-                current_level.insert(0, node.val)
+                current_level.appendleft(node.val)
             
             if node.left:
                 queue.append(node.left)
             if node.right:
                 queue.append(node.right)
         
-        result.append(current_level)
+        result.append(list(current_level))
         left_to_right = not left_to_right
     
     return result`,

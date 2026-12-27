@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const matrixOperationsPattern: AlgorithmPattern = {
   title: "Matrix Operations",
   description:
-    "Common operations on matrices including addition, multiplication, transposition, and determinant calculation.",
+    "Adds, multiplies and transposes matrices stored as lists of rows, with multiplication done by the standard triple loop. add_matrices and multiply_matrices raise ValueError when the dimensions do not fit. There is no determinant calculation.",
   timeComplexity: "Varies by operation: O(n²) for addition, O(n³) for multiplication",
   spaceComplexity: "O(n²) for most operations",
   category: "Matrix",

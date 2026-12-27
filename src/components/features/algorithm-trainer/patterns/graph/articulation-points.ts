@@ -95,12 +95,12 @@ find_articulation_points(graph) -> [2, 3, 5]  (the result comes from a set, so t
                 
                 # u is an articulation point in following cases:
                 # (1) u is root of DFS tree and has two or more children
-                if parent == -1 and children > 1:
+                if parent is None and children > 1:
                     ap.add(u)
                     
                 # (2) If u is not root and low value of one of its child
                 # is more than discovery value of u
-                if parent != -1 and low[v] >= disc[u]:
+                if parent is not None and low[v] >= disc[u]:
                     ap.add(u)
                     
             # Update low value of u for parent function calls
@@ -118,7 +118,7 @@ find_articulation_points(graph) -> [2, 3, 5]  (the result comes from a set, so t
     # in DFS tree rooted with vertex 'i'
     for i in graph:
         if not visited[i]:
-            dfs(i, -1, visited, disc, low, time, ap)
+            dfs(i, None, visited, disc, low, time, ap)
             
     return list(ap)`,
   category: "Graph",

@@ -22,6 +22,8 @@ TOGGLE-BIT(num, i)
 
 // Look at the lowest bit, then shift it away, until num is 0
 COUNT-SET-BITS(num)
+    if num < 0
+        error "num must be non negative"   // in Python, -1 >> 1 stays -1 forever
     count ← 0
     while num ≠ 0
         count ← count + (num AND 1)
@@ -32,7 +34,7 @@ COUNT-SET-BITS(num)
     "Build a mask with only bit i set: 1 << i",
     "Read a bit with AND and compare the result to 0",
     "Set a bit with OR, clear it with AND NOT, flip it with XOR",
-    "Count set bits by adding num AND 1, then shifting num right by one, until num is 0",
+    "Count set bits by adding num AND 1, then shifting num right by one, until num is 0 (only for non negative numbers)",
   ],
   procedures: {
     "GET-BIT": "get_bit",
@@ -74,6 +76,10 @@ BitManipulation.count_set_bits(10) -> 2
     
     @staticmethod
     def count_set_bits(num):
+        # A negative number has infinitely many 1 bits in two's complement,
+        # and num >>= 1 would stay at -1 forever
+        if num < 0:
+            raise ValueError("num must be non negative")
         count = 0
         while num:
             count += num & 1

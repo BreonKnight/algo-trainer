@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const mergeSortPattern: AlgorithmPattern = {
   title: "Merge Sort Algorithm",
   description:
-    "A divide-and-conquer algorithm that recursively breaks down a problem into two or more sub-problems of the same or related type, until these become simple enough to be solved directly. The solutions to the sub-problems are then combined to give a solution to the original problem.",
+    "Merge sort splits the array in half, sorts each half recursively, and merges the two sorted halves into one. This version sorts the list in place and returns it, but merge copies each pair of halves into temporary lists, so it uses O(n) extra space. It is stable, because the merge takes from the left half when two values are equal.",
   timeComplexity: "O(n log n)",
   spaceComplexity: "O(n)",
   pseudocode: `// Sorts A[left..right] in place; MERGE-SORT-WRAPPER(A) calls MERGE-SORT(A, 0, length(A) - 1)

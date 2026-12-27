@@ -4,7 +4,8 @@ export const binarySearchOnAnswerPattern: AlgorithmPattern = {
   title: "Binary Search on Answer Algorithm",
   description:
     "A problem-solving pattern that uses binary search to find an answer in a range of possible values, typically used when the answer space is monotonic.",
-  timeComplexity: "O(log n) * C, where C is the cost of checking a value",
+  timeComplexity:
+    "O(C * log R), where R = max_val - min_val + 1 is the size of the answer range and C is the cost of one check call",
   spaceComplexity: "O(1)",
   pseudocode: `// check is False up to some value and True from then on.
 // Return the first x in [low, high] where check(x) is True

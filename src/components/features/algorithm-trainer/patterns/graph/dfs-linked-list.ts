@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const dfsLinkedListPattern: AlgorithmPattern = {
   title: "DFS on Linked List",
   description:
-    "Apply Depth-First Search on a linked list structure to traverse or search through nodes.",
+    "Walks a singly linked list recursively from the head and returns the node values in order. Nothing branches in a linked list, so this is the same linear walk as the BFS version; the visited set stops it on a cycle, and each node adds a stack frame, so a list longer than Python's recursion limit (about 1000) raises RecursionError.",
   timeComplexity: "O(N)",
   spaceComplexity: "O(N) for recursion stack",
   pseudocode: `// A list has one successor per node, so DFS follows next until NIL.

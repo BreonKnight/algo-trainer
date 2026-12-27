@@ -5,7 +5,7 @@ export const primPattern: AlgorithmPattern = {
   description:
     "Find a minimum spanning tree in a weighted undirected graph starting from a source vertex",
   timeComplexity: "O((V + E) log V) with binary heap",
-  spaceComplexity: "O(V)",
+  spaceComplexity: "O(V + E)",
   pseudocode: `// Lazy Prim: the heap holds (weight, from, to) edges; edges into the tree are skipped
 PRIM(G, start)
     mst ← empty list

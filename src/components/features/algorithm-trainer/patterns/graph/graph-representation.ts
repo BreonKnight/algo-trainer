@@ -5,22 +5,22 @@ export const graphRepresentationPattern: AlgorithmPattern = {
   description:
     "A pattern for representing graphs in memory using different data structures. Common representations include adjacency matrix, adjacency list, and edge list, each with its own trade-offs in terms of space and time complexity.",
   timeComplexity:
-    "Varies by representation:\n- Adjacency Matrix: O(V²) space, O(1) edge lookup\n- Adjacency List: O(V + E) space, O(degree(v)) edge lookup\n- Edge List: O(E) space, O(E) edge lookup",
+    "Varies by representation, where V is the number of vertices and E the number of edges:\n- Adjacency Matrix: O(V²) to create, O(1) add_edge, has_edge and get_weight\n- Adjacency List: O(1) add_edge and get_neighbors, O(degree(v)) has_edge\n- Edge List: O(1) add_edge, O(E log E) sort_by_weight, O(E) to find an edge by scanning",
   spaceComplexity:
     "Varies by representation:\n- Adjacency Matrix: O(V²)\n- Adjacency List: O(V + E)\n- Edge List: O(E)",
   pseudocode: `// Three ways to store the same graph on vertices 0 to n - 1.
 // The matrix and list versions are undirected: each edge is stored both ways.
 
-// Adjacency matrix: O(1) edge lookup, O(n²) space; 0 means no edge
+// Adjacency matrix: O(1) edge lookup, O(n²) space; NIL means no edge
 GRAPH-MATRIX(n)
-    M[0‥n - 1][0‥n - 1] ← 0
+    M[0‥n - 1][0‥n - 1] ← NIL
 
 MATRIX-ADD-EDGE(u, v, w)
     M[u][v] ← w
     M[v][u] ← w
 
 MATRIX-HAS-EDGE(u, v)
-    return M[u][v] ≠ 0
+    return M[u][v] ≠ NIL                // so an edge of weight 0 still counts
 
 GET-WEIGHT(u, v)
     return M[u][v]
@@ -63,8 +63,8 @@ edges = [[0, 1, 2], [0, 2, 3], [1, 2, 1], [2, 3, 4]]
 gm = GraphMatrix(4)
 for u, v, w in edges:
     gm.add_edge(u, v, w)
-  1. Adjacency matrix: both M[u][v] and M[v][u] hold the weight
-list(gm.matrix) -> [[0, 2, 3, 0], [2, 0, 1, 0], [3, 1, 0, 4], [0, 0, 4, 0]]
+  1. Adjacency matrix: both M[u][v] and M[v][u] hold the weight, None means no edge
+list(gm.matrix) -> [[None, 2, 3, None], [2, None, 1, None], [3, 1, None, 4], [None, None, 4, None]]
 gm.has_edge(1, 3) -> False
 gm.get_weight(2, 0) -> 3
 
@@ -89,14 +89,15 @@ triples(ge.get_edges()) -> [[1, 2, 1], [0, 1, 2], [0, 2, 3], [2, 3, 4]]
 class GraphMatrix:
     def __init__(self, vertices: int):
         self.vertices = vertices
-        self.matrix = [[0 for _ in range(vertices)] for _ in range(vertices)]
+        # None means no edge, so an edge of weight 0 still counts as an edge
+        self.matrix = [[None for _ in range(vertices)] for _ in range(vertices)]
     
     def add_edge(self, from_vertex: int, to_vertex: int, weight: int = 1) -> None:
         self.matrix[from_vertex][to_vertex] = weight
         self.matrix[to_vertex][from_vertex] = weight  # For undirected graph
     
     def has_edge(self, from_vertex: int, to_vertex: int) -> bool:
-        return self.matrix[from_vertex][to_vertex] != 0
+        return self.matrix[from_vertex][to_vertex] is not None
     
     def get_weight(self, from_vertex: int, to_vertex: int) -> int:
         return self.matrix[from_vertex][to_vertex]
@@ -141,7 +142,7 @@ class GraphEdgeList:
         self.edges.sort(key=lambda edge: edge.weight)`,
   category: "Graph",
   keySteps: [
-    "Adjacency matrix: an n by n table where M[u][v] holds the edge weight, 0 for no edge",
+    "Adjacency matrix: an n by n table where M[u][v] holds the edge weight, None for no edge",
     "Adjacency list: for each vertex, a list of its neighbors",
     "Edge list: a flat list of (from, to, weight) records",
     "The matrix and list classes store each undirected edge in both directions; the edge list stores it once",

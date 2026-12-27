@@ -5,7 +5,7 @@ export const digitDPPattern: AlgorithmPattern = {
   description:
     "A dynamic programming technique for solving problems involving digits of numbers, such as counting numbers with specific properties in a range.",
   timeComplexity:
-    "O(d * s * t) where d is number of digits, s is state size, t is tight constraint",
+    "O(d * 2 * 10 * 10) = O(d): d digit positions, 2 values of tight, 10 values of prev, and up to 10 digit choices per state, where d is the number of digits in n",
   spaceComplexity: "O(d * s * t)",
   pseudocode: `// Count the numbers 0..n whose decimal digits never have two 1s in a row
 COUNT-WITHOUT-CONSECUTIVE-ONES(n)

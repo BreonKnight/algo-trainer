@@ -56,9 +56,10 @@ int(p[4] - p[1]) -> 9
 `,
   relatedPatterns: ["Sliding Window", "Two Pointers", "Binary Search"],
   tips: [
-    "Initialize prefix array with size n+1 for easier indexing",
-    "Remember to handle edge cases (empty array, single element)",
-    "Consider using 0-based or 1-based indexing consistently",
-    "For 2D arrays, compute both row and column prefix sums",
+    "The result has n + 1 entries with prefix[0] = 0, so prefix[i] is the sum of the first i elements.",
+    "The sum of arr[l..r] inclusive is prefix[r + 1] - prefix[l], answered in O(1) after the O(n) build.",
+    "Prefix sums only answer queries on a fixed array; after an element changes, use a Fenwick tree or segment tree instead.",
+    "For a 2D grid, build one table P[i][j] = grid[i-1][j-1] + P[i-1][j] + P[i][j-1] - P[i-1][j-1] and answer rectangle sums with inclusion and exclusion.",
+    "Counting earlier prefix sums in a dictionary finds subarrays with a given sum in O(n).",
   ],
 };

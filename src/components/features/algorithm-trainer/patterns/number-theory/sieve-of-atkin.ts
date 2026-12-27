@@ -3,12 +3,14 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const sieveOfAtkinPattern: AlgorithmPattern = {
   title: "Sieve of Atkin",
   description:
-    "A modern algorithm for finding all prime numbers up to a given limit. It's more efficient than the Sieve of Eratosthenes for large ranges.",
-  timeComplexity: "O(n / log log n)",
+    "Finds all primes up to n by flipping a candidate each time it solves one of three quadratic forms, then clearing multiples of squares. This version loops over every (x, y) pair up to sqrt(n), so it runs in O(n) and is slower in Python than a plain Sieve of Eratosthenes. sieve_of_atkin_optimized uses residues mod 60 but does the same amount of work.",
+  timeComplexity: "O(n)",
   spaceComplexity: "O(n)",
   difficulty: "Hard",
   pseudocode: `// A number is flipped once per solution of a quadratic form; odd flip counts are candidates
 SIEVE-OF-ATKIN(n)
+    if n < 2
+        return []
     sieve[0..n] ← false
     r ← ⌊√n⌋
     for x ← 1 to r
@@ -26,8 +28,9 @@ SIEVE-OF-ATKIN(n)
         if sieve[x]
             for y ← x² to n step x²
                 sieve[y] ← false
-    sieve[2] ← true                     // the forms never produce 2 or 3
-    sieve[3] ← true
+    for p in {2, 3}                     // the forms never produce 2 or 3
+        if p ≤ n
+            sieve[p] ← true
     return every i with sieve[i]
 
 // Same flips and square removal, but the residues are taken mod 60
@@ -37,7 +40,7 @@ SIEVE-OF-ATKIN-OPTIMIZED(n)
         4x² + y²: z mod 60 ∈ {1, 13, 17, 29, 37, 41, 49, 53}
         3x² + y²: z mod 60 ∈ {7, 19, 31, 43}
         3x² - y²: z mod 60 ∈ {11, 23, 47, 59}
-    primes ← [2, 3, 5]
+    primes ← the numbers 2, 3 and 5 that are at most n
     for i ← 7 to n
         if sieve[i] and i mod 60 is in the wheel {1, 7, 11, 13, ..., 59}
             append i to primes
@@ -48,7 +51,7 @@ SIEVE-OF-ATKIN-OPTIMIZED(n)
     "For each x, y up to sqrt(n), flip z = 4x\u00b2 + y\u00b2, 3x\u00b2 + y\u00b2 or 3x\u00b2 - y\u00b2 when z mod 12 is in that form's residue set",
     "Numbers flipped an odd number of times are candidates",
     "For each candidate x from 5 to sqrt(n), cross out every multiple of x\u00b2",
-    "Set 2 and 3 by hand and collect the numbers still marked",
+    "Set 2 and 3 by hand when they are at most n, and collect the numbers still marked",
   ],
   procedures: {
     "SIEVE-OF-ATKIN": "sieve_of_atkin",
@@ -79,6 +82,8 @@ sieve_of_atkin_optimized(50) -> [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41,
         List of prime numbers up to n
     """
     # Initialize sieve array
+    if n < 2:
+        return []
     sieve = [False] * (n + 1)
     
     # Preliminary work
@@ -107,8 +112,10 @@ sieve_of_atkin_optimized(50) -> [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41,
                 sieve[y] = False
     
     # Add primes 2 and 3
-    sieve[2] = True
-    sieve[3] = True
+    # 2 and 3 divide 12, so the residue tests above never mark them
+    for p in (2, 3):
+        if p <= n:
+            sieve[p] = True
     
     # Generate list of primes
     primes = [i for i, is_prime in enumerate(sieve) if is_prime]
@@ -125,6 +132,8 @@ def sieve_of_atkin_optimized(n: int) -> list[int]:
         List of prime numbers up to n
     """
     # Initialize sieve array
+    if n < 2:
+        return []
     sieve = [False] * (n + 1)
     
     # Wheel factorization using mod 60
@@ -157,12 +166,13 @@ def sieve_of_atkin_optimized(n: int) -> list[int]:
                 sieve[y] = False
     
     # Add primes 2, 3, and 5
-    sieve[2] = True
-    sieve[3] = True
-    sieve[5] = True
+    # 2, 3 and 5 divide 60, so the residue tests above never mark them
+    for p in (2, 3, 5):
+        if p <= n:
+            sieve[p] = True
     
     # Generate list of primes
-    primes = [2, 3, 5]  # Start with known primes
+    primes = [p for p in (2, 3, 5) if p <= n]
     for i in range(7, n + 1):
         if sieve[i] and i % 60 in wheel:
             primes.append(i)

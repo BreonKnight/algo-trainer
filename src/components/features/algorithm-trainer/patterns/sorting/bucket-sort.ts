@@ -4,7 +4,8 @@ export const bucketSortPattern: AlgorithmPattern = {
   title: "Bucket Sort",
   description:
     "A sorting algorithm that works by distributing elements into a number of buckets, then sorting each bucket individually. It's particularly efficient when the input is uniformly distributed over a range.",
-  timeComplexity: "Average: O(n + n²/k), Worst: O(n²), where k is the number of buckets",
+  timeComplexity:
+    "O(n) average for evenly spread values, O(n log n) worst case when most values land in one bucket (list.sort)",
   spaceComplexity: "O(n + k), where k is the number of buckets",
   pseudocode: `// n buckets spread evenly over the range [min(A), max(A)]
 BUCKET-SORT(A)

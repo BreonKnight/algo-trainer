@@ -5,7 +5,7 @@ export const triePattern: AlgorithmPattern = {
   description:
     "A tree-like data structure used to store a dynamic set of strings, commonly used for efficient prefix-based operations.",
   timeComplexity: "O(m) for insertion and search, where m is the length of the string",
-  spaceComplexity: "O(ALPHABET_SIZE * m * n), where n is the number of strings",
+  spaceComplexity: "O(L), where L is the total number of characters in all inserted words",
   pseudocode: `// Each node has a map children (character → node) and a flag end that marks a complete word
 TRIE()
     root ← new node with no children and end ← false

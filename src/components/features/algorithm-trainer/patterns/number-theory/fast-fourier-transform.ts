@@ -10,6 +10,8 @@ export const fastFourierTransformPattern: AlgorithmPattern = {
 // The inverse uses the conjugate root and does not divide by n; the caller does.
 FFT(a, invert)
     n ← length(a)
+    if n is 0 or not a power of 2
+        error "length must be a power of two"
     if n = 1
         return a
     a0 ← [a[0], a[2], ..., a[n - 2]]          // even indices
@@ -82,6 +84,8 @@ def fft(a: List[complex], invert: bool = False) -> List[complex]:
         FFT of the input sequence
     """
     n = len(a)
+    if n == 0 or n & (n - 1):
+        raise ValueError("length must be a power of two")
     if n == 1:
         return a
     

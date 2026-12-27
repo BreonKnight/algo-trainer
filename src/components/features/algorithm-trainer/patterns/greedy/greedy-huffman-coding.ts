@@ -9,6 +9,8 @@ export const greedyHuffmanCodingPattern: AlgorithmPattern = {
   category: "Greedy Algorithms",
   pseudocode: `// Build the Huffman tree from a map of character -> frequency
 BUILD-HUFFMAN-TREE(char_freq)
+    if char_freq is empty
+        return NIL
     Q ← min priority queue keyed on frequency (ties go to the node inserted first)
     for each (char, freq) in char_freq
         INSERT(Q, new leaf node(char, freq))
@@ -25,6 +27,8 @@ BUILD-HUFFMAN-TREE(char_freq)
 ASSIGN-CODES(node, code, codes)
     if node ≠ NIL
         if node is a leaf
+            if code is empty
+                code ← "0"              // a tree with one character is a lone leaf
             codes[node.char] ← code
         ASSIGN-CODES(node.left, code + "0", codes)
         ASSIGN-CODES(node.right, code + "1", codes)
@@ -64,8 +68,9 @@ assign_codes(root) -> {"f": "0", "c": "100", "d": "101", "a": "1100", "b": "1101
   The most common letter, f, gets one bit. Total bits:
   45*1 + 12*3 + 13*3 + 5*4 + 9*4 + 16*3 = 224, against 300 for a fixed 3 bit code.
 
-assign_codes(build_huffman_tree({"x": 3})) -> {"x": ""}
-  With a single character the root is a leaf, so its code is the empty string.
+assign_codes(build_huffman_tree({"x": 3})) -> {"x": "0"}
+  With a single character the root is a leaf. Its path is empty, so it gets "0" to still take one bit.
+build_huffman_tree({}) -> None
 `,
   implementation: `import heapq
 from itertools import count
@@ -80,6 +85,8 @@ class HuffmanNode:
 
 def build_huffman_tree(char_freq):
     # The counter breaks ties, so two nodes are never compared directly
+    if not char_freq:
+        return None
     order = count()
     heap = [(freq, next(order), HuffmanNode(char, freq)) for char, freq in char_freq.items()]
     heapq.heapify(heap)
@@ -99,7 +106,8 @@ def assign_codes(node, code='', codes=None):
         codes = {}
     if node is not None:
         if node.char is not None:
-            codes[node.char] = code
+            # A tree with one character is just a leaf; give it "0" so it still has a code
+            codes[node.char] = code or '0'
         assign_codes(node.left, code + '0', codes)
         assign_codes(node.right, code + '1', codes)
     return codes`,

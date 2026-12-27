@@ -3,9 +3,9 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const bfsLinkedListPattern: AlgorithmPattern = {
   title: "BFS on Linked List",
   description:
-    "Apply Breadth-First Search on a linked list structure to traverse or search through nodes level by level.",
+    "Walks a singly linked list from the head with a queue and returns the node values in order. Each node has at most one next node, so the queue never holds more than one node and this is a plain linear walk; the visited set stops it from looping forever on a cyclic list.",
   timeComplexity: "O(N)",
-  spaceComplexity: "O(1) since linked list is linear",
+  spaceComplexity: "O(n) for the visited set and the result list",
   pseudocode: `// A list has one successor per node, so BFS walks it front to back.
 // The visited set guards against a node being processed twice.
 BFS-LINKED-LIST(head)

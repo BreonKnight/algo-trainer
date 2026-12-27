@@ -5,7 +5,7 @@ export const twoSumTwoPointersPattern: AlgorithmPattern = {
   description:
     "A solution to the Two Sum problem using two pointers technique, which requires the array to be sorted.",
   timeComplexity: "O(n log n) due to sorting",
-  spaceComplexity: "O(1) if modifying input array, O(n) if creating new array",
+  spaceComplexity: "O(n) for the sorted list of (value, index) pairs",
   category: "Array",
   pseudocode: `// Return the original indices [i, j] (i < j) of two values that add to target
 TWO-SUM-TWO-POINTERS(A, target)

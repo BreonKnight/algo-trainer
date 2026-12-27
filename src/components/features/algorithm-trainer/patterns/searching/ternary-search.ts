@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const ternarySearchPattern: AlgorithmPattern = {
   title: "Ternary Search",
   description:
-    "A divide-and-conquer search algorithm that divides the search space into three parts instead of two, useful for finding the maximum or minimum of a unimodal function.",
+    "Splits the search range into three parts with two midpoints and drops the part that cannot hold the answer. ternary_search finds a target in a sorted array, but it makes more comparisons than binary search there; the real use is find_maximum, which finds the peak of a strictly unimodal function on an interval to a given precision.",
   timeComplexity: "O(log3 n)",
   spaceComplexity: "O(1)",
   pseudocode: `// Search a sorted array by splitting the range into three parts

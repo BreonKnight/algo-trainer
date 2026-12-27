@@ -7,9 +7,11 @@ export const greedyActivitySelectionPattern: AlgorithmPattern = {
   timeComplexity: "O(n log n) for sorting, O(n) after sorting",
   spaceComplexity: "O(n) for storing result",
   category: "Greedy Algorithms",
-  pseudocode: `// activities is a nonempty list of (start, finish) pairs
+  pseudocode: `// activities is a list of (start, finish) pairs
 ACTIVITY-SELECTION(activities)
-    sort activities by finish time      // in place
+    if activities is empty
+        return []
+    activities ← activities sorted by finish time   // a copy; the input is unchanged
     selected ← [activities[0]]          // the first to finish is always safe to take
     last_finish ← activities[0].finish
     for i ← 1 to length(activities) - 1
@@ -19,11 +21,10 @@ ACTIVITY-SELECTION(activities)
     return selected
 `,
   keySteps: [
-    "Sort the activities by finish time (the list is sorted in place)",
+    "Return an empty list for no activities; otherwise sort a copy of the activities by finish time",
     "Take the first activity, since it finishes earliest, and record its finish time",
     "Scan the rest in order and take each one that starts at or after the last finish time",
     "Update the last finish time whenever an activity is taken",
-    "The input must not be empty, because the first activity is taken without a check",
   ],
   procedures: {
     "ACTIVITY-SELECTION": "activity_selection",
@@ -43,8 +44,10 @@ activity_selection([(5, 9), (1, 2), (3, 4)]) -> [(1,2),(3,4),(5,9)]
   Sorting by finish time puts (1, 2) first; the other two follow without overlap.
 `,
   implementation: `def activity_selection(activities):
-    # Sort activities by finish time
-    activities.sort(key=lambda x: x[1])
+    if not activities:
+        return []
+    # Sort a copy by finish time, so the caller's list is left as it was
+    activities = sorted(activities, key=lambda x: x[1])
     
     selected = [activities[0]]
     last_finish = activities[0][1]

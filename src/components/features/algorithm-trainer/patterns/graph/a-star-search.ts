@@ -4,7 +4,8 @@ export const aStarSearchPattern: BasePattern = {
   title: "A* Search",
   description:
     "A graph algorithm that finds the shortest path between two nodes using a heuristic function to guide the search. It combines the advantages of Dijkstra's Algorithm (guaranteed shortest path) with the efficiency of greedy best-first search.",
-  timeComplexity: "O(b^d) where b is the branching factor and d is the depth of the solution",
+  timeComplexity:
+    "O(E log E) with a consistent heuristic such as the Euclidean distance used here, where E is the number of edges; stale heap entries are not skipped, so a node can be expanded more than once",
   spaceComplexity: "O(b^d)",
   pseudocode: `// h is the straight line (Euclidean) distance between two nodes
 HEURISTIC(a, b, G)

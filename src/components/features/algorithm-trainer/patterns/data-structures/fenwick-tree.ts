@@ -11,6 +11,8 @@ FENWICK-TREE(n)
     tree[0 .. n] ← all 0
 
 UPDATE(i, delta)
+    if i < 1 or i > n
+        error "position must be between 1 and n"     // at 0, i & -i is 0 and i never moves
     while i ≤ n
         tree[i] ← tree[i] + delta
         i ← i + (i & -i)                 // move to the next range that covers i
@@ -53,6 +55,9 @@ ft.query(5) -> 10
         self.tree = [0] * (size + 1)
 
     def update(self, i, delta):
+        # Positions start at 1: position 0 would never move forward (0 & -0 is 0)
+        if not 1 <= i <= self.size:
+            raise IndexError("position must be between 1 and size")
         while i <= self.size:
             self.tree[i] += delta
             i += i & -i

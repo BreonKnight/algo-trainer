@@ -5,7 +5,8 @@ export const matrixSpiralRecursivePattern: AlgorithmPattern = {
   description:
     "A recursive approach to traverse a matrix in a spiral pattern, starting from the outer layer and moving inward.",
   timeComplexity: "O(m*n)",
-  spaceComplexity: "O(m*n) for recursion stack",
+  spaceComplexity:
+    "O(m*n) for the result lists, plus O(min(m, n)) recursion depth, for a matrix with m rows and n columns",
   category: "Matrix",
   difficulty: "Medium",
   pseudocode: `// Return the elements of the rectangle rows top‥bottom, columns left‥right in spiral order

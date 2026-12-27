@@ -5,7 +5,8 @@ export const quickSortPattern: AlgorithmPattern = {
   description:
     "A highly efficient, comparison-based, divide and conquer sorting algorithm. It works by selecting a 'pivot' element from the array and partitioning the other elements into two sub-arrays according to whether they are less than or greater than the pivot.",
   timeComplexity: "O(n log n) average case, O(n²) worst case",
-  spaceComplexity: "O(log n)",
+  spaceComplexity:
+    "O(log n) average, O(n) worst case for the recursion stack (for example on sorted input or many equal values)",
   pseudocode: `// Sorts A[low..high] in place; QUICK-SORT-WRAPPER(A) calls QUICK-SORT(A, 0, length(A) - 1)
 QUICK-SORT(A, low, high)
     if low < high

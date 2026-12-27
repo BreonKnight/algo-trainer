@@ -6,6 +6,13 @@ export const fordFulkersonPattern: AlgorithmPattern = {
     "Ford-Fulkerson finds the maximum flow from a source to a sink. While some path from source to sink still has spare capacity, it pushes as much flow along that path as the tightest edge allows, and adds the same amount of reverse capacity so a later path can undo it. This version finds each path with depth first search. Choosing shortest paths with breadth first search instead is the Edmonds-Karp algorithm, shown with Dinic's algorithm on the Network Flow page.",
   timeComplexity: "O(E * f), where f is the maximum flow (capacities must be integers)",
   spaceComplexity: "O(V^2) for the capacity matrix",
+  tips: [
+    "The capacity matrix is the residual graph: pushing flow along u to v lowers capacity[u][v] and raises capacity[v][u] so a later path can undo it.",
+    "Each DFS scans a full matrix row per vertex, so one augmenting path costs O(V^2) and the total is O(V^2 * F), where F is the max flow value.",
+    "With integer capacities every augmentation pushes at least 1 unit, so the loop ends; with irrational capacities Ford Fulkerson may never terminate.",
+    "Finding the shortest augmenting path with BFS instead (Edmonds Karp) bounds the number of augmentations by O(V * E), independent of the capacities.",
+    "add_edge uses +=, so parallel edges between the same pair simply add their capacities.",
+  ],
   category: "Graph",
   pseudocode: `// c[u][v] is the residual capacity: what is still free from u to v.
 // Vertices are 0 to n - 1.

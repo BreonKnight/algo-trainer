@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const hungarianAlgorithmPattern: AlgorithmPattern = {
   title: "Hungarian Algorithm",
   description:
-    "An algorithm for solving the assignment problem in polynomial time. It finds the minimum cost matching in a bipartite graph where each edge has a non-negative cost.",
+    "Solves the assignment problem in O(n^3): given an n by n cost matrix, it gives each row (worker) a different column (job) so the total cost is as small as possible. It returns a list where assignment[i] is the column given to row i. Costs may be negative, but the matrix must be square.",
   timeComplexity: "O(n³)",
   spaceComplexity: "O(n²)",
   category: "Graph",

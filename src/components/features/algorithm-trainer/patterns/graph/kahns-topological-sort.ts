@@ -6,6 +6,13 @@ export const kahnsTopologicalSortPattern: AlgorithmPattern = {
     "An algorithm for finding a topological ordering of vertices in a directed acyclic graph (DAG). It works by repeatedly removing vertices with no incoming edges and adding them to the topological order.",
   timeComplexity: "O(V + E) where V is the number of vertices and E is the number of edges",
   spaceComplexity: "O(V) for storing the in-degree array and queue",
+  tips: [
+    "Kahn's algorithm detects a cycle by counting: if fewer than V vertices come out of the queue, the graph has a cycle, and this code returns None.",
+    "add_edge(u, v) means u must come before v; vertices are numbered 0 to V - 1.",
+    "Compute every in degree once before the main loop; each edge is then handled exactly once, for O(V + E) total.",
+    "Use a deque so popleft is O(1); list.pop(0) costs O(V) per call.",
+    "When several vertices have in degree 0 at the same time, any order among them is valid. Swap the deque for a heap to get the smallest order.",
+  ],
   pseudocode: `// G has vertices 0 to n - 1; returns NIL if G has a cycle
 KAHN-TOPOLOGICAL-SORT(G)
     for v ← 0 to n - 1

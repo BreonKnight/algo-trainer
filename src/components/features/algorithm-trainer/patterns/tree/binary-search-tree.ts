@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const binarySearchTreePattern: AlgorithmPattern = {
   title: "Binary Search Tree",
   description:
-    "A pattern for implementing and using a binary search tree, a hierarchical data structure where each node has at most two children.",
+    "A binary search tree keeps every value in a node's left subtree smaller than the node and every value in its right subtree greater than or equal to it, so search, insert, and delete each follow one path down from the root. This class supports insert, search, min, max, and delete. It does not rebalance, so inserting values in sorted order makes a path of n nodes and each operation O(n).",
   timeComplexity: "Average: O(log n) for insert/delete/search, Worst: O(n)",
   spaceComplexity: "O(n) for n nodes",
   category: "Data Structure",

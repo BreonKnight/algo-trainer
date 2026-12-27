@@ -4,7 +4,8 @@ export const shellSortPattern: AlgorithmPattern = {
   title: "Shell Sort Algorithm",
   description:
     "An optimization of insertion sort that allows the exchange of items that are far apart. The idea is to arrange the list of elements so that, starting from any position, taking every hth element produces a sorted list. Such a list is said to be h-sorted. The algorithm starts with a large gap and reduces it until it becomes 1, at which point it becomes a regular insertion sort.",
-  timeComplexity: "O(n log² n) average case, O(n²) worst case",
+  timeComplexity:
+    "O(n²) worst case; no tight average bound is known for the n/2, n/4, ... gap sequence",
   spaceComplexity: "O(1)",
   pseudocode: `// Insertion sort on elements gap apart, with the gap halved each round
 SHELL-SORT(A)
@@ -88,9 +89,9 @@ SHELL-SORT(A)
   ],
   relatedPatterns: ["Insertion Sort", "Comb Sort", "Bubble Sort"],
   tips: [
-    "Choose an efficient gap sequence",
-    "Good for medium-sized arrays",
-    "Consider using different gap sequences for different data distributions",
-    "Can be faster than insertion sort for partially sorted arrays",
+    "Halving the gap (Shell's original sequence) gives O(n²) in the worst case; Knuth's 1, 4, 13, 40, ... gives O(n^1.5) and Ciura's sequence is faster in practice.",
+    "The last pass always has gap 1, which is plain insertion sort, so the result is sorted whatever gaps come before it.",
+    "Shell sort is in place with O(1) extra space, but it is not stable: gapped moves can swap the order of equal elements.",
+    "For nearly sorted data, plain insertion sort is usually the better choice; the large gaps help most when elements are far from their final positions.",
   ],
 };

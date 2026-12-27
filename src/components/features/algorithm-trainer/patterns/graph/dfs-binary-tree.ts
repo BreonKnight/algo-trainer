@@ -5,7 +5,8 @@ export const dfsBinaryTreePattern: AlgorithmPattern = {
   description:
     "Apply Depth-First Search on a binary tree structure to traverse or search through nodes in pre-order, in-order, or post-order.",
   timeComplexity: "O(N)",
-  spaceComplexity: "O(H) where H is the height of the tree",
+  spaceComplexity:
+    "O(N) for the visited set and the three output lists, plus O(H) for the recursion stack, where N is the number of nodes and H is the height of the tree",
   pseudocode: `// One recursive walk records all three depth first orders at once
 DFS-BINARY-TREE(root)
     preorder ← empty list

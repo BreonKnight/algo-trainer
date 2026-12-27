@@ -10,6 +10,8 @@ export const palindromePartitioningPattern: AlgorithmPattern = {
   pseudocode: `// Fewest cuts so that every piece of s is a palindrome
 PALINDROME-PARTITIONING(s)
     n ← length(s)
+    if n = 0
+        return 0                        // nothing to cut
     // pal[i][j] = true when s[i..j] is a palindrome
     pal[0..n-1][0..n-1] ← false
     for i ← 0 to n - 1
@@ -36,6 +38,8 @@ PALINDROME-PARTITIONING(s)
 `,
   implementation: `def palindrome_partitioning(s):
     n = len(s)
+    if n == 0:
+        return 0
     # dp[i][j] represents if substring s[i...j] is a palindrome
     dp = [[False] * n for _ in range(n)]
     

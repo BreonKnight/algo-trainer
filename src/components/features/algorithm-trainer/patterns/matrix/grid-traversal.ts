@@ -7,6 +7,8 @@ export const gridTraversalPattern: AlgorithmPattern = {
   spaceComplexity: "O(1)",
   pseudocode: `// Clockwise spiral: read a side, then move that bound inward
 SPIRAL-TRAVERSAL(G)
+    if G has no rows or no columns
+        return []
     result ← []
     top ← 0
     bottom ← rows(G) - 1
@@ -31,6 +33,8 @@ SPIRAL-TRAVERSAL(G)
 
 // Anti diagonal d holds the cells with i + j = d; the direction flips each time
 DIAGONAL-TRAVERSAL(G)
+    if G has no rows or no columns
+        return []
     result ← []
     m ← rows(G)
     n ← columns(G)
@@ -53,6 +57,8 @@ DIAGONAL-TRAVERSAL(G)
 
 // Even rows left to right, odd rows right to left
 ZIGZAG-TRAVERSAL(G)
+    if G has no rows or no columns
+        return []
     result ← []
     for i ← 0 to rows(G) - 1
         if i is even
@@ -103,6 +109,8 @@ spiral_traversal(wide) -> [1, 2, 3, 4, 8, 7, 6, 5]
     Returns:
         List of elements in spiral order
     """
+    if not grid or not grid[0]:
+        return []
     result = []
     top, bottom = 0, len(grid) - 1
     left, right = 0, len(grid[0]) - 1
@@ -142,6 +150,8 @@ def diagonal_traversal(grid: list[list[int]]) -> list[int]:
     Returns:
         List of elements in diagonal order
     """
+    if not grid or not grid[0]:
+        return []
     result = []
     m, n = len(grid), len(grid[0])
     
@@ -175,6 +185,8 @@ def zigzag_traversal(grid: list[list[int]]) -> list[int]:
     Returns:
         List of elements in zigzag order
     """
+    if not grid or not grid[0]:
+        return []
     result = []
     m, n = len(grid), len(grid[0])
     

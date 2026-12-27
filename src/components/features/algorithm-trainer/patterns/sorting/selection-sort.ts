@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const selectionSortPattern: AlgorithmPattern = {
   title: "Selection Sort Algorithm",
   description:
-    "A simple sorting algorithm that divides the input into a sorted and an unsorted region, and iteratively shrinks the unsorted region by extracting the smallest element and moving it to the sorted region. It has the advantage of making the minimum number of swaps of any sorting algorithm.",
+    "Selection sort repeatedly finds the smallest element in the unsorted part of the array and swaps it to the front of that part, so the sorted prefix grows by one element per pass. It always makes n(n - 1)/2 comparisons, even on sorted input, and one swap per pass; this code swaps even when the minimum is already in place. The long distance swap makes it unstable.",
   timeComplexity: "O(n²)",
   spaceComplexity: "O(1)",
   pseudocode: `// Grow a sorted prefix by swapping in the minimum of the rest
@@ -64,9 +64,10 @@ SELECTION-SORT(A)
   ],
   relatedPatterns: ["Bubble Sort", "Insertion Sort", "Heap Sort"],
   tips: [
-    "Use for small arrays (n < 50)",
-    "Good choice when minimizing swaps is important",
-    "Consider using a min-heap for better performance",
-    "Can be used as a building block in more complex algorithms",
+    "It does at most one swap per pass, so it can suit small arrays where writes are expensive.",
+    "Sorted input gives no speedup, because the comparison count is always n(n - 1)/2; insertion sort is faster on nearly sorted data.",
+    "It is not stable: [2a, 2b, 1] becomes [1, 2b, 2a] after the first swap.",
+    "Add `if min_idx != i` before the swap to skip swapping an element with itself.",
+    "Finding the minimum with a heap instead of a linear scan turns this into heapsort, which runs in O(n log n).",
   ],
 };

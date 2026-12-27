@@ -3,8 +3,8 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const greedyJobSchedulingPattern: AlgorithmPattern = {
   title: "Greedy Job Scheduling",
   description:
-    "A greedy algorithm that schedules jobs to minimize completion time or maximize profit, typically sorting jobs by duration or profit/time ratio.",
-  timeComplexity: "O(n log n)",
+    "A greedy algorithm for job sequencing with deadlines: every job takes one unit of time, and the goal is the most profit from jobs finished by their deadlines. It takes jobs from highest profit down and puts each in the latest free slot at or before its deadline, skipping jobs with no free slot. It returns the total profit and the scheduled jobs in slot order.",
+  timeComplexity: "O(n log n + n * d), where d is the largest deadline",
   spaceComplexity: "O(n)",
   category: "Greedy Algorithms",
   pseudocode: `// jobs is a list of (deadline, profit); every job takes one unit of time

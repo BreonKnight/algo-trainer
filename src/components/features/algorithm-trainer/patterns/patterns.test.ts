@@ -32,4 +32,11 @@ describe("trainer patterns", () => {
       .map(([key]) => key);
     expect(themed).toEqual([]);
   });
+
+  it("uses a deque, not list.pop(0) or list.insert(0, ...), in queue code", () => {
+    const slow = Object.entries(patterns as Record<string, { implementation?: string }>)
+      .filter(([, p]) => /\.pop\(0\)|\.insert\(0,/.test(p.implementation ?? ""))
+      .map(([key]) => key);
+    expect(slow).toEqual([]);
+  });
 });

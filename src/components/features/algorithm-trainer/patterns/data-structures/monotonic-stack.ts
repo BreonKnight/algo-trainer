@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const monotonicStackPattern: AlgorithmPattern = {
   title: "Monotonic Stack Pattern",
   description:
-    "A stack that maintains its elements in a strictly increasing or decreasing order, useful for finding the next/previous greater/smaller element.",
+    "Keeps a stack of indices whose values stay in sorted order, popping from the top whenever a new value would break that order, so each index is pushed and popped once and the whole pass is O(n). next_greater_element pops only on a strictly greater value, so its stack is non increasing and equal values stay; previous_smaller_element pops on greater or equal, so its stack is strictly increasing. Both return -1 where no such element exists.",
   timeComplexity: "O(n) amortized for n elements",
   category: "Data Structures",
   spaceComplexity: "O(n) for stack",

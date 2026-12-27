@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const bTreePattern: AlgorithmPattern = {
   title: "B Tree",
   description:
-    "A B-tree is a self-balancing tree data structure that maintains sorted data and allows searches, sequential access, insertions, and deletions in logarithmic time.",
+    "A B tree stores sorted keys in wide nodes so the tree stays balanced and shallow; with minimum degree t, every node except the root holds t - 1 to 2t - 1 keys. This code supports search and insert in O(t log_t n) time, splitting full nodes on the way down during insert. It does not implement deletion.",
   timeComplexity: "O(log n)",
   spaceComplexity: "O(n)",
   pseudocode: `// t is the minimum degree: a node holds at most 2t - 1 keys; keys and children are 0 indexed

@@ -37,7 +37,7 @@ MILLER-RABIN-TEST(n, k)
 
 // Square and multiply: (base^exp) mod mod
 MOD-EXP(base, exp, mod)
-    result ← 1
+    result ← 1 mod mod                  // 0 when mod is 1
     base ← base mod mod
     while exp > 0
         if exp is odd
@@ -123,7 +123,7 @@ def mod_exp(base: int, exp: int, mod: int) -> int:
     Returns:
         (base^exp) % mod
     """
-    result = 1
+    result = 1 % mod
     base = base % mod
     
     while exp > 0:

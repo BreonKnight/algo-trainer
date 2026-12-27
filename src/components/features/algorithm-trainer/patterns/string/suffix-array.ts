@@ -4,7 +4,8 @@ export const suffixArrayPattern: AlgorithmPattern = {
   title: "Suffix Array",
   description:
     "A data structure that provides efficient string operations by storing all suffixes of a string in sorted order.",
-  timeComplexity: "O(n log n)",
+  timeComplexity:
+    "O(n log^2 n) to build the suffix array (a comparison sort in each of O(log n) doubling rounds); O(n) for the LCP array",
   spaceComplexity: "O(n)",
   pseudocode: `// Prefix doubling: after the round for k, rank orders suffixes by their first 2k characters
 BUILD-SUFFIX-ARRAY(s)

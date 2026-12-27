@@ -9,6 +9,8 @@ export const jumpSearchPattern: AlgorithmPattern = {
   pseudocode: `// A is sorted; jump ahead in blocks of ⌊√n⌋, then scan one block
 JUMP-SEARCH(A, x)
     n ← length(A)
+    if n = 0
+        return -1
     step ← ⌊√n⌋
     prev ← 0
     while A[min(step, n) - 1] < x       // last element of the current block
@@ -63,6 +65,8 @@ def jump_search(arr: List[int], target: int) -> int:
         Index of target if found, -1 otherwise
     """
     n = len(arr)
+    if n == 0:
+        return -1
     step = int(math.sqrt(n))
     prev = 0
     

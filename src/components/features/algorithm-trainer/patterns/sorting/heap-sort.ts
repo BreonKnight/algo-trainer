@@ -5,7 +5,7 @@ export const heapSortPattern: AlgorithmPattern = {
   description:
     "A comparison-based sorting algorithm that uses a binary heap data structure. It divides the input into a sorted and an unsorted region, and iteratively shrinks the unsorted region by extracting the largest element and moving it to the sorted region.",
   timeComplexity: "O(n log n)",
-  spaceComplexity: "O(1)",
+  spaceComplexity: "O(log n) for the recursion in heapify",
   pseudocode: `HEAP-SORT(A)
     n ← length(A)
     for i ← ⌊n / 2⌋ - 1 downto 0          // build a max heap from the last parent up
@@ -102,9 +102,9 @@ def heap_sort(arr):
   ],
   relatedPatterns: ["Binary Heap", "Priority Queue", "Selection Sort"],
   tips: [
-    "Use a max heap for ascending order, min heap for descending order",
-    "Consider using a binary heap implementation for better performance",
-    "Heap sort is often used in hybrid algorithms",
-    "Good choice when memory is limited",
+    "A max heap gives ascending order: each step swaps the largest element to the end and shrinks the heap by one.",
+    "Building the heap from index n // 2 - 1 down to 0 takes O(n), not O(n log n).",
+    "This heapify is recursive and uses O(log n) stack; a while loop that follows the larger child makes the extra space O(1).",
+    "Heap sort is O(n log n) even in the worst case but not stable, which is why introsort falls back to it when quicksort recurses too deep.",
   ],
 };

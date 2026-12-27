@@ -4,8 +4,8 @@ export const bitwiseDPPattern: AlgorithmPattern = {
   title: "Bitwise DP",
   description:
     "A dynamic programming technique that uses bitwise operations to represent and manipulate states. It's particularly useful for problems involving subsets, permutations, or state compression where each state can be represented as a combination of binary flags.",
-  timeComplexity: "O(n * 2^n) where n is the number of elements/states",
-  spaceComplexity: "O(2^n) for storing all possible states",
+  timeComplexity: "O(n^2 * 2^n) where n is the number of cities",
+  spaceComplexity: "O(n * 2^n) for the table of (mask, city) states",
   pseudocode: `// Traveling salesman: shortest tour that starts at city 0, visits every city once and returns
 // dp[mask][pos] = cheapest way to visit exactly the cities in mask, starting at 0 and ending at pos
 TSP-BITWISE-DP(n, cost)

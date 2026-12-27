@@ -4,7 +4,7 @@ export const quickselectPattern: AlgorithmPattern = {
   title: "Quickselect",
   description: "Efficient algorithm to find the k-th smallest element in an unsorted array",
   timeComplexity: "O(n) average, O(n²) worst case",
-  spaceComplexity: "O(1)",
+  spaceComplexity: "O(log n) average, O(n) worst case for the recursion stack",
   pseudocode: `// The kth smallest element (k counts from 1); A is reordered in place
 QUICKSELECT(A, k)
     return SELECT(A, 0, length(A) - 1, k - 1)

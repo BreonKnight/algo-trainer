@@ -4,7 +4,8 @@ export const circularLinkedListPattern: AlgorithmPattern = {
   title: "Circular Linked List Implementation",
   description:
     "Implementation of a linked list where the last element points back to the first element, forming a circle.",
-  timeComplexity: "Access: O(n), Insert/Delete at known position: O(1)",
+  timeComplexity:
+    "Append, prepend, delete: O(n) each, since there is no tail pointer and each one walks the list; traverse: O(n)",
   spaceComplexity: "O(n) for n elements",
   pseudocode: `// The last node points back to L.head instead of NIL
 APPEND(L, data)

@@ -5,12 +5,19 @@ export const radixSortPattern: BasePattern = {
   description:
     "A non-comparative sorting algorithm that sorts data with integer keys by grouping keys by the individual digits which share the same significant position and value.",
   timeComplexity:
-    "O(d * (n + k)) where d is the number of digits, n is the number of elements, and k is the range of input",
+    "O(d * (n + b)) where d is the number of digits in the largest absolute value, n is the number of elements, and b is the base (10 here)",
   spaceComplexity: "O(n + k)",
   category: "Sorting" as PatternCategory,
   difficulty: "Medium",
-  pseudocode: `// Least significant digit first; assumes integers that are 0 or greater
+  pseudocode: `// Least significant digit first, on integers
 RADIX-SORT(A)
+    if A is empty
+        return A
+    if some element of A is negative
+        N ← RADIX-SORT(absolute values of the negatives)
+        P ← RADIX-SORT(the elements that are 0 or greater)
+        A ← the negatives of N in reverse order, then P
+        return A
     max_num ← max(A)
     exp ← 1
     while ⌊max_num / exp⌋ > 0
@@ -75,6 +82,15 @@ list(arr) -> [170, 90, 45, 75]
         arr[i] = output[i]
 
 def radix_sort(arr):
+    if not arr:
+        return arr
+    # Digits only work for non negative numbers, so sort the negatives by
+    # their absolute value and put them, reversed, in front
+    if any(x < 0 for x in arr):
+        negatives = radix_sort([-x for x in arr if x < 0])
+        positives = radix_sort([x for x in arr if x >= 0])
+        arr[:] = [-x for x in reversed(negatives)] + positives
+        return arr
     # Find the maximum number to know number of digits
     max_num = max(arr)
     

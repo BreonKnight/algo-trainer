@@ -5,9 +5,10 @@ export const dijkstraPattern: AlgorithmPattern = {
   description:
     "Find shortest paths from a source vertex to all other vertices in a weighted graph with non-negative edges",
   timeComplexity: "O((V + E) * log V) with binary heap",
-  spaceComplexity: "O(V)",
+  spaceComplexity: "O(V + E)",
   pseudocode: `// G.Adj[u] maps each neighbor v to a nonnegative weight w(u, v).
 // The queue holds (distance, vertex) pairs; stale pairs are skipped when popped.
+// G.V holds every vertex, including ones that only appear as a neighbor.
 DIJKSTRA(G, s)
     for each vertex v in G.V
         dist[v] ← ∞
@@ -49,7 +50,9 @@ dijkstra(graph, "A") -> {"A": 0, "B": 4, "C": 2, "D": 5, "E": 7}
 
 def dijkstra(graph, source):
     # Initialize distances
-    distances = {vertex: float('infinity') for vertex in graph}
+    # Every vertex, including ones that only appear as a neighbor
+    vertices = dict.fromkeys([*graph, *(v for edges in graph.values() for v in edges)])
+    distances = {vertex: float('infinity') for vertex in vertices}
     distances[source] = 0
     
     # Priority queue [(distance, vertex)]
@@ -63,7 +66,7 @@ def dijkstra(graph, source):
             continue
             
         # Check all neighbors
-        for neighbor, weight in graph[current_vertex].items():
+        for neighbor, weight in graph.get(current_vertex, {}).items():
             distance = current_distance + weight
             
             # Update if we find a shorter path

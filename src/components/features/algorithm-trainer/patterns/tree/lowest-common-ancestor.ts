@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const lowestCommonAncestorPattern: AlgorithmPattern = {
   title: "Lowest Common Ancestor",
   description:
-    "An algorithm to find the lowest common ancestor (LCA) of two nodes in a binary tree. The LCA is the lowest node that has both nodes as descendants. This implementation uses a recursive approach to traverse the tree and find the LCA.",
+    "Finds the lowest common ancestor (LCA) of two nodes p and q in a binary tree: the deepest node that has both as descendants, where a node counts as a descendant of itself. The recursive search compares nodes by identity and assumes both nodes are in the tree; if only one is present it returns that node, and if neither is it returns None.",
   timeComplexity: "O(n)",
   spaceComplexity: "O(h) where h is the height of the tree",
   category: "Trees",

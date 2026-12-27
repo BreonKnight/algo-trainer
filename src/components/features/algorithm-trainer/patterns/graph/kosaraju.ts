@@ -5,7 +5,8 @@ export const kosarajuPattern: AlgorithmPattern = {
   description: "Find strongly connected components in a directed graph",
   timeComplexity: "O(V + E)",
   spaceComplexity: "O(V)",
-  pseudocode: `// Two DFS passes: finish order on G, then trees on the reversed graph
+  pseudocode: `// Two DFS passes: finish order on G, then trees on the reversed graph.
+// G.V holds every vertex, including ones that only appear as an edge target.
 KOSARAJU(G)
     for each vertex v in G.V
         visited[v] ← FALSE
@@ -77,6 +78,9 @@ DFS-SECOND(G^T, v, scc)
 kosaraju(graph) -> [[0, 2, 1], [3], [4, 6, 5], [7]]
 `,
   implementation: `def kosaraju(graph):
+    # Give every vertex an entry, including ones that only appear as a target
+    graph = {v: graph.get(v, []) for v in dict.fromkeys([*graph, *(u for vs in graph.values() for u in vs)])}
+
     # Step 1: Perform first DFS and store vertices in order of finishing time
     def dfs_first(v, visited, order):
         visited[v] = True
