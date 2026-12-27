@@ -1,6 +1,5 @@
 import { bitwiseDPPattern } from "@/components/features/algorithm-trainer/patterns/dynamic-programming/bitwise-dp";
 import { digitDPPattern } from "@/components/features/algorithm-trainer/patterns/dynamic-programming/digit-dp";
-import { dynamicProgrammingPattern } from "@/components/features/algorithm-trainer/patterns/dynamic-programming/dynamic-programming";
 import { dynamicProgrammingPattern as dpPattern } from "@/components/features/algorithm-trainer/patterns/dynamic-programming/dynamic-programming";
 import { dynamicProgrammingCoinChangePattern } from "@/components/features/algorithm-trainer/patterns/dynamic-programming/dynamic-programming-coin-change";
 import { dynamicProgrammingIterativePattern } from "@/components/features/algorithm-trainer/patterns/dynamic-programming/dynamic-programming-iterative";
@@ -26,11 +25,6 @@ export const dynamicProgrammingPatterns: Partial<Record<PatternKey, BasePattern>
   },
   "Dynamic Programming Iterative": {
     ...dynamicProgrammingIterativePattern,
-    category: "Dynamic Programming" as PatternCategory,
-    difficulty: "Medium",
-  },
-  "Dynamic Programming Pattern": {
-    ...dynamicProgrammingPattern,
     category: "Dynamic Programming" as PatternCategory,
     difficulty: "Medium",
   },

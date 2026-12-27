@@ -312,7 +312,7 @@ def dfs(graph, start):
     return visited`,
     time: "O(V + E)",
     space: "O(V) for the visited set and the queue or stack",
-    patterns: ["BFS", "DFS Graph", "Grid Traversal"],
+    patterns: ["BFS", "DFS", "Grid Traversal"],
     problems: ["count-islands", "rotting-oranges"],
     leetCode: [
       { title: "Number of Islands", slug: "number-of-islands", difficulty: "Medium" },
@@ -830,7 +830,7 @@ class Trie:
         return self._walk(prefix) is not None`,
     time: "O(L) per operation for a word of length L",
     space: "O(total characters across all inserted words)",
-    patterns: ["Trie", "Trie Operations"],
+    patterns: ["Trie"],
     problems: ["prefix-count"],
     leetCode: [
       {

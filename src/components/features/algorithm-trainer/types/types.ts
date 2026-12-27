@@ -7,7 +7,6 @@ export type PatternKey =
   | "Bellman-Ford"
   | "BFS"
   | "BFS Linked List"
-  | "Binary Indexed Tree"
   | "Binary Search"
   | "Binary Search on Answer"
   | "Binary Search Tree"
@@ -22,7 +21,6 @@ export type PatternKey =
   | "Counting Sort"
   | "DFS"
   | "DFS (Binary Tree)"
-  | "DFS Graph"
   | "DFS Linked List"
   | "Digit DP"
   | "Dijkstra's Algorithm"
@@ -31,7 +29,6 @@ export type PatternKey =
   | "Dynamic Programming"
   | "Coin Change"
   | "Dynamic Programming Iterative"
-  | "Dynamic Programming Pattern"
   | "Edit Distance"
   | "Exponential Search"
   | "Extended Euclidean"
@@ -85,7 +82,6 @@ export type PatternKey =
   | "Monotonic Queue"
   | "Monotonic Stack"
   | "Network Flow"
-  | "Null Pattern"
   | "Palindrome Partitioning"
   | "Prefix Sums"
   | "Prim's Algorithm"
@@ -114,11 +110,9 @@ export type PatternKey =
   | "Suffix Array"
   | "Suffix Tree"
   | "Ternary Search"
-  | "Test Data"
   | "Topological Sort"
   | "Tree (Dynamic Programming)"
   | "Trie"
-  | "Trie Operations"
   | "Two Pointers"
   | "Two Sum"
   | "Two Sum Dictionary"
@@ -154,7 +148,6 @@ export const PATTERN_KEYS: PatternKey[] = [
   "Bellman-Ford",
   "BFS",
   "BFS Linked List",
-  "Binary Indexed Tree",
   "Binary Search",
   "Binary Search on Answer",
   "Binary Search Tree",
@@ -169,7 +162,6 @@ export const PATTERN_KEYS: PatternKey[] = [
   "Counting Sort",
   "DFS",
   "DFS (Binary Tree)",
-  "DFS Graph",
   "DFS Linked List",
   "Digit DP",
   "Dijkstra's Algorithm",
@@ -178,7 +170,6 @@ export const PATTERN_KEYS: PatternKey[] = [
   "Dynamic Programming",
   "Coin Change",
   "Dynamic Programming Iterative",
-  "Dynamic Programming Pattern",
   "Edit Distance",
   "Exponential Search",
   "Extended Euclidean",
@@ -232,7 +223,6 @@ export const PATTERN_KEYS: PatternKey[] = [
   "Monotonic Queue",
   "Monotonic Stack",
   "Network Flow",
-  "Null Pattern",
   "Palindrome Partitioning",
   "Prefix Sums",
   "Prim's Algorithm",
@@ -261,11 +251,9 @@ export const PATTERN_KEYS: PatternKey[] = [
   "Suffix Array",
   "Suffix Tree",
   "Ternary Search",
-  "Test Data",
   "Topological Sort",
   "Tree (Dynamic Programming)",
   "Trie",
-  "Trie Operations",
   "Two Pointers",
   "Two Sum",
   "Two Sum Dictionary",

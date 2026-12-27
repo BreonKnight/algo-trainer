@@ -1,102 +1,5 @@
 import { PatternKey } from "@/components/features/algorithm-trainer/types/types";
 
-// Add Binary Indexed Tree Monster Hunter Pattern
-const binaryIndexedTreeMonsterHunterPattern = new Map<PatternKey, string>([
-  [
-    "Binary Indexed Tree",
-    `# Monster Hunter Binary Indexed Tree Pattern
-# Resource Tracking Strategy
-
-def track_resources(territory_resources, queries):
-    """
-    Track and update resources across territories efficiently.
-    Time: O(log n) per query
-    Space: O(n)
-    
-    Monster Hunter Context:
-    - Like tracking resources across territories
-    - Efficient range queries for resource counts
-    - Quick updates when gathering resources
-    - Optimize resource management
-    
-    Example:
-    territory_resources = [2, 1, 1, 3, 2, 3, 4, 5, 6, 7, 8, 9]
-    queries = [
-        {"type": "sum", "range": [0, 5]},
-        {"type": "update", "index": 3, "value": 6},
-        {"type": "sum", "range": [0, 5]}
-    ]
-    results = track_resources(territory_resources, queries)
-    # Shows efficient resource tracking
-    """
-    class BinaryIndexedTree:
-        def __init__(self, size):
-            self.size = size
-            self.tree = [0] * (size + 1)
-        
-        def update(self, index, value):
-            while index <= self.size:
-                self.tree[index] += value
-                index += index & -index
-        
-        def query(self, index):
-            sum = 0
-            while index > 0:
-                sum += self.tree[index]
-                index -= index & -index
-            return sum
-    
-    # Initialize BIT
-    bit = BinaryIndexedTree(len(territory_resources))
-    for i, value in enumerate(territory_resources):
-        bit.update(i + 1, value)
-    
-    results = []
-    for query in queries:
-        if query["type"] == "sum":
-            start, end = query["range"]
-            results.append(bit.query(end + 1) - bit.query(start))
-        elif query["type"] == "update":
-            index, value = query["index"], query["value"]
-            diff = value - territory_resources[index]
-            bit.update(index + 1, diff)
-            territory_resources[index] = value
-    
-    return results
-
-def manage_territory_resources(territory_resources, queries):
-    """
-    Manage and track resources across territories.
-    
-    Args:
-        territory_resources: List of resource counts in territories
-        queries: List of sum and update operations
-    
-    Returns:
-        Results of sum queries
-    """
-    return track_resources(territory_resources, queries)
-
-// Example usage
-territory_resources = [2, 1, 1, 3, 2, 3, 4, 5, 6, 7, 8, 9]
-queries = [
-    {"type": "sum", "range": [0, 5]},
-    {"type": "update", "index": 3, "value": 6},
-    {"type": "sum", "range": [0, 5]}
-]
-
-results = manage_territory_resources(territory_resources, queries)
-print("Resource tracking results:", results)
-
-// Monster Hunter Tips:
-// 1. Use for efficient resource tracking
-// 2. Quick range queries for planning
-// 3. Fast updates when gathering
-// 4. Optimize resource management
-// 5. Track multiple resource types`,
-  ],
-]);
-
 // Add Bitwise DP Monster Hunter Pattern
 const bitwiseDPMonsterHunterPattern = new Map<PatternKey, string>([
   [
@@ -315,87 +218,6 @@ print("Sorted monster rarities:", sorted_rarities)
 // 3. Plan hunting priorities
 // 4. Consider rarity distributions
 // 5. Optimize for common rarities`,
-  ],
-]);
-
-// Add DFS Graph Monster Hunter Pattern
-const dfsGraphMonsterHunterPattern = new Map<PatternKey, string>([
-  [
-    "DFS Graph",
-    `# Monster Hunter DFS Graph Pattern
-# Territory Exploration Strategy
-
-def explore_territories(territory_graph, start):
-    """
-    Explore connected territories using DFS.
-    Time: O(V + E) where V is vertices and E is edges
-    Space: O(V)
-    
-    Monster Hunter Context:
-    - Like exploring connected territories
-    - Find all reachable areas
-    - Map territory connections
-    - Plan exploration routes
-    
-    Example:
-    territory_graph = {
-        "Base Camp": ["Ancient Forest", "Wildspire Waste"],
-        "Ancient Forest": ["Coral Highlands"],
-        "Wildspire Waste": ["Rotten Vale"],
-        "Coral Highlands": ["Elder's Recess"],
-        "Rotten Vale": ["Elder's Recess"],
-        "Elder's Recess": []
-    }
-    start = "Base Camp"
-    explored = explore_territories(territory_graph, start)
-    # Shows territory exploration path
-    """
-    def dfs(territory, visited, path):
-        visited.add(territory)
-        path.append(territory)
-        
-        for neighbor in territory_graph[territory]:
-            if neighbor not in visited:
-                dfs(neighbor, visited, path)
-    
-    visited = set()
-    path = []
-    dfs(start, visited, path)
-    return path
-
-def map_territory_connections(territory_graph, start):
-    """
-    Map territory connections using DFS.
-    
-    Args:
-        territory_graph: Dictionary of territory connections
-        start: Starting territory
-    
-    Returns:
-        List of explored territories in order
-    """
-    return explore_territories(territory_graph, start)
-
-// Example usage
-territory_graph = {
-    "Base Camp": ["Ancient Forest", "Wildspire Waste"],
-    "Ancient Forest": ["Coral Highlands"],
-    "Wildspire Waste": ["Rotten Vale"],
-    "Coral Highlands": ["Elder's Recess"],
-    "Rotten Vale": ["Elder's Recess"],
-    "Elder's Recess": []
-}
-start = "Base Camp"
-
-explored = map_territory_connections(territory_graph, start)
-print("Explored territories:", explored)
-
-// Monster Hunter Tips:
-// 1. Use for systematic exploration
-// 2. Map all territory connections
-// 3. Plan efficient routes
-// 4. Track visited areas
-// 5. Consider exploration order`,
   ],
 ]);
 
@@ -2174,12 +1996,10 @@ def plan_hunting_routes(territory_map, base_camp):
 
 // Export all patterns
 export const monsterHunterPatternsExtended9 = new Map<PatternKey, string>([
-  ...binaryIndexedTreeMonsterHunterPattern,
   ...bitwiseDPMonsterHunterPattern,
   ...bridgesMonsterHunterPattern,
   ...bucketSortMonsterHunterPattern,
   ...countingSortMonsterHunterPattern,
-  ...dfsGraphMonsterHunterPattern,
   ...doublyLinkedListMonsterHunterPattern,
   ...editDistanceMonsterHunterPattern,
   ...fastAndSlowPointersMonsterHunterPattern,

@@ -27,7 +27,6 @@ export const patternMapping: Record<string, string> = {
 
   // Dynamic Programming
   "Dynamic Programming": "Dynamic Programming",
-  "Dynamic Programming Pattern": "Dynamic Programming Pattern",
   "Dynamic Programming Iterative": "Dynamic Programming Iterative",
   "Coin Change": "Coin Change",
   "State Compression DP": "State Compression DP",
@@ -70,7 +69,6 @@ export const patternMapping: Record<string, string> = {
   "Segment Tree": "Segment Tree",
   "Stack Implementation": "Stack Implementation",
   Trie: "Trie",
-  "Trie Operations": "Trie Operations",
   "Union Find": "Union Find",
 
   // Tree Algorithms
@@ -120,7 +118,6 @@ export const patternMapping: Record<string, string> = {
   Quickselect: "Quickselect",
   Recursion: "Recursion",
   "Sliding Window": "Sliding Window",
-  "Test Data": "Test Data",
   "Two Pointers": "Two Pointers",
 
   // Graph Traversal
@@ -135,11 +132,9 @@ export const patternMapping: Record<string, string> = {
   Greedy: "Greedy",
 
   // Additional Patterns
-  "Binary Indexed Tree": "Binary Indexed Tree",
   "Bitwise DP": "Bitwise DP",
   "Bucket Sort": "Bucket Sort",
   "Counting Sort": "Counting Sort",
-  "DFS Graph": "DFS Graph",
   "Doubly Linked List": "Doubly Linked List",
   "Edit Distance": "Edit Distance",
   "Fast and Slow Pointers": "Fast and Slow Pointers",
@@ -155,5 +150,4 @@ export const patternMapping: Record<string, string> = {
   "Sparse Table": "Sparse Table",
   "String Hashing": "String Hashing",
   "Zigzag Traversal": "Zigzag Traversal",
-  "Null Pattern": "Null Pattern",
 };

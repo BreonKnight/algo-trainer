@@ -3,121 +3,77 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const fordFulkersonPattern: AlgorithmPattern = {
   title: "Ford-Fulkerson Algorithm",
   description:
-    "An algorithm for computing the maximum flow in a flow network. It works by finding augmenting paths from the source to the sink and increasing the flow along these paths until no more augmenting paths can be found.",
-  timeComplexity:
-    "O(E * max_flow) where E is the number of edges and max_flow is the maximum flow value",
-  spaceComplexity: "O(V + E) for storing the residual graph and path information",
-  pseudocode: `1. Initialize residual graph with original capacities
-2. While there exists an augmenting path from source to sink:
-   a. Find an augmenting path using DFS or BFS
-   b. Find the minimum capacity along the path
-   c. Update residual capacities along the path
-   d. Add the flow to the total flow
-3. Return the maximum flow`,
-  example: `Input: Flow Network
-Source: 0, Sink: 5
-Edges with capacities:
-0->1: 10
-0->2: 8
-1->2: 2
-1->3: 4
-2->4: 9
-3->5: 10
-4->3: 6
-4->5: 10
+    "Ford-Fulkerson finds the maximum flow from a source to a sink. While some path from source to sink still has spare capacity, it pushes as much flow along that path as the tightest edge allows, and adds the same amount of reverse capacity so a later path can undo it. This version finds each path with depth first search. Choosing shortest paths with breadth first search instead is the Edmonds-Karp algorithm, shown with Dinic's algorithm on the Network Flow page.",
+  timeComplexity: "O(E * f), where f is the maximum flow (capacities must be integers)",
+  spaceComplexity: "O(V^2) for the capacity matrix",
+  category: "Graph",
+  pseudocode: `max_flow = 0
+while DFS finds a path from source to sink using edges with capacity left:
+    bottleneck = smallest remaining capacity on the path
+    for each edge u -> v on the path:
+        capacity[u][v] -= bottleneck
+        capacity[v][u] += bottleneck   # reverse edge, so flow can be undone
+    max_flow += bottleneck
+return max_flow`,
+  example: `Edges (from, to, capacity), source 0, sink 5:
+(0,1,16) (0,2,13) (1,2,10) (2,1,4) (1,3,12)
+(3,2,9) (2,4,14) (4,3,7) (3,5,20) (4,5,4)
 
-Step 1: Find augmenting path 0->1->3->5
-  - Min capacity: 4
-  - Update flow: 4
-  - Update residual capacities
+DFS paths, trying the lowest numbered node first:
+0 -> 1 -> 2 -> 4 -> 3 -> 5, bottleneck 7
+0 -> 1 -> 2 -> 4 -> 5, bottleneck 3
+0 -> 1 -> 3 -> 2 -> 4 -> 5, bottleneck 1
+0 -> 1 -> 3 -> 5, bottleneck 5
+0 -> 2 -> 1 -> 3 -> 5, bottleneck 6
+0 -> 2 -> 3 -> 5, bottleneck 1 (2 -> 3 is the reverse of the
+   flow pushed on 3 -> 2 earlier, so this path takes that flow back)
+No path is left. Total: 7 + 3 + 1 + 5 + 6 + 1 = 23
 
-Step 2: Find augmenting path 0->2->4->5
-  - Min capacity: 8
-  - Update flow: 12
-  - Update residual capacities
+ff.find_max_flow(0, 5) -> 23`,
+  implementation: `class FordFulkerson:
+    """Maximum flow by repeatedly finding any augmenting path with DFS."""
 
-Step 3: Find augmenting path 0->2->4->3->5
-  - Min capacity: 2
-  - Update flow: 14
-  - Update residual capacities
-
-Final maximum flow: 14`,
-  implementation: `from collections import deque
-from typing import List
-
-class FordFulkerson:
     def __init__(self, vertices: int):
         self.vertices = vertices
-        self.graph = [[0] * vertices for _ in range(vertices)]
-        self.residual_graph = [[0] * vertices for _ in range(vertices)]
-        self.parent = [-1] * vertices
-        self.visited = [False] * vertices
-    
+        # capacity[u][v] is the capacity still left from u to v (the residual graph)
+        self.capacity = [[0] * vertices for _ in range(vertices)]
+
     def add_edge(self, from_vertex: int, to_vertex: int, capacity: int) -> None:
         # += so that two edges between the same pair add their capacities
-        self.graph[from_vertex][to_vertex] += capacity
-        self.residual_graph[from_vertex][to_vertex] += capacity
-    
-    def _bfs(self, source: int, sink: int) -> bool:
-        # Reset visited array and parent array
-        self.visited = [False] * self.vertices
-        self.parent = [-1] * self.vertices
-        
-        # Initialize queue with source
-        queue = deque([source])
-        self.visited[source] = True
-        
-        # BFS to find augmenting path
-        while queue:
-            current = queue.popleft()
-            
-            for v in range(self.vertices):
-                if not self.visited[v] and self.residual_graph[current][v] > 0:
-                    queue.append(v)
-                    self.parent[v] = current
-                    self.visited[v] = True
-                    
-                    if v == sink:
-                        return True
-        
-        return False
-    
+        self.capacity[from_vertex][to_vertex] += capacity
+
+    def _augment(self, u: int, sink: int, flow: int, visited: list) -> int:
+        """Push up to flow units from u to sink along one path; return the amount pushed."""
+        if u == sink:
+            return flow
+        visited[u] = True
+        for v in range(self.vertices):
+            if not visited[v] and self.capacity[u][v] > 0:
+                pushed = self._augment(v, sink, min(flow, self.capacity[u][v]), visited)
+                if pushed > 0:
+                    self.capacity[u][v] -= pushed
+                    self.capacity[v][u] += pushed  # Lets a later path undo this flow
+                    return pushed
+        return 0
+
     def find_max_flow(self, source: int, sink: int) -> int:
         max_flow = 0
-        
-        # Find augmenting paths and update flow
-        while self._bfs(source, sink):
-            # Find minimum capacity in the path
-            path_flow = float('inf')
-            v = sink
-            
-            while v != source:
-                u = self.parent[v]
-                path_flow = min(path_flow, self.residual_graph[u][v])
-                v = u
-            
-            # Update residual capacities
-            v = sink
-            while v != source:
-                u = self.parent[v]
-                self.residual_graph[u][v] -= path_flow
-                self.residual_graph[v][u] += path_flow
-                v = u
-            
-            max_flow += path_flow
-        
-        return max_flow`,
-  category: "Graph",
+        while True:
+            pushed = self._augment(source, sink, float("inf"), [False] * self.vertices)
+            if pushed == 0:
+                return max_flow  # No augmenting path is left
+            max_flow += pushed
+
+
+ff = FordFulkerson(6)
+for u, v, c in [(0, 1, 16), (0, 2, 13), (1, 2, 10), (2, 1, 4), (1, 3, 12),
+                (3, 2, 9), (2, 4, 14), (4, 3, 7), (3, 5, 20), (4, 5, 4)]:
+    ff.add_edge(u, v, c)
+print(ff.find_max_flow(0, 5))  # 23`,
   keySteps: [
-    "1. Initialize the residual graph with original capacities",
-    "2. Implement BFS to find augmenting paths",
-    "3. Find the minimum capacity along the augmenting path",
-    "4. Update residual capacities in both directions",
-    "5. Accumulate the flow and repeat until no more augmenting paths exist",
-    "6. Use adjacency matrix for dense graphs or adjacency list for sparse graphs",
-    "7. Keep track of parent pointers for path reconstruction",
-    "8. Handle edge cases like disconnected graphs",
-    "9. Consider using a queue for BFS implementation",
-    "10. Use residual capacities to track remaining flow capacity",
+    "Keep a residual capacity for every pair of nodes",
+    "Find any path from source to sink with capacity left, using DFS",
+    "Push the bottleneck amount along it and add reverse capacity",
+    "Stop when no path is left; the total pushed is the maximum flow",
   ],
 };

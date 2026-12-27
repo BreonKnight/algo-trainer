@@ -577,7 +577,7 @@ def fibonacci_check(name):
     return run
 
 
-@check("Fibonacci", "Dynamic Programming", "Dynamic Programming Pattern")
+@check("Fibonacci")
 def _(ns):
     fibonacci_check("fibonacci_dp")(ns)
 
@@ -632,10 +632,9 @@ def _(ns):
 @check("State Compression DP")
 def _(ns):
     for n in range(1, 7):
-        dist = random_matrix(n, n, 1, 20)
-        for i in range(n):
-            dist[i][i] = 0
-        assert ns["tsp"](dist) == tsp_reference(dist), dist
+        cost = random_matrix(n, n, 1, 20)
+        best = min(sum(cost[w][p[w]] for w in range(n)) for p in itertools.permutations(range(n)))
+        assert ns["min_cost_assignment"](cost) == best, cost
 
 
 @check("Bitwise DP")
@@ -675,16 +674,19 @@ def _(ns):
 @check("Interval Scheduling")
 def _(ns):
     for _ in range(80):
-        acts = []
-        for _ in range(rng.randint(1, 7)):
-            s = rng.randint(0, 20)
-            acts.append((s, s + rng.randint(1, 6)))
+        jobs = []
+        for _ in range(rng.randint(0, 7)):
+            start = rng.randint(0, 15)
+            jobs.append((start, start + rng.randint(1, 6), rng.randint(1, 9)))
         best = 0
-        for r in range(len(acts) + 1):
-            for combo in itertools.combinations(sorted(acts, key=lambda a: a[1]), r):
+        for r in range(len(jobs) + 1):
+            for combo in itertools.combinations(sorted(jobs, key=lambda j: j[1]), r):
                 if all(a[1] <= b[0] for a, b in zip(combo, combo[1:])):
-                    best = max(best, r)
-        assert len(ns["interval_scheduling"](list(acts))) == best, acts
+                    best = max(best, sum(j[2] for j in combo))
+        total, chosen = ns["weighted_interval_scheduling"](list(jobs))
+        chosen = sorted(chosen, key=lambda j: j[1])
+        assert total == best == sum(j[2] for j in chosen), (jobs, total, chosen)
+        assert all(a[1] <= b[0] for a, b in zip(chosen, chosen[1:])), chosen
 
 
 @check("Fractional Knapsack")
@@ -894,7 +896,7 @@ def _(ns):
         assert order[0] == 0 and order_respects_bfs(graph, 0, order), (graph, order)
 
 
-@check("DFS", "DFS Graph")
+@check("DFS")
 def _(ns):
     for _ in range(60):
         graph = random_adjacency(rng.randint(1, 8))
@@ -934,10 +936,12 @@ def _(ns):
 def _(ns):
     for _ in range(60):
         n = rng.randint(1, 8)
-        graph = {i: [v for v in range(i + 1, n) if rng.random() < 0.4] for i in range(n)}
+        graph = {i: [v for v in range(i + 1, n) if rng.random() < 0.4] for i in range(n) if rng.random() < 0.8}
+        nodes = set(graph) | {v for vs in graph.values() for v in vs}
         order = ns["topological_sort"](graph)
         pos = {v: i for i, v in enumerate(order)}
-        assert sorted(order) == list(range(n)) and all(pos[u] < pos[v] for u in graph for v in graph[u]), graph
+        assert sorted(order) == sorted(nodes) and all(pos[u] < pos[v] for u in graph for v in graph[u]), graph
+    assert ns["topological_sort"]({0: [1], 1: [2], 2: [0]}) is None
 
 
 @check("Kahn's Topological Sort")
@@ -968,10 +972,11 @@ def _(ns):
 @check("Strongly Connected Components")
 def _(ns):
     for _ in range(60):
-        n = rng.randint(1, 7)
+        n = rng.randint(1, 8)
         graph = random_adjacency(n, 0.3)
-        got = {frozenset(c) for c in ns["kosaraju"]([graph[i] for i in range(n)])}
-        assert got == brute_sccs(graph), (graph, got)
+        got = ns["tarjan_scc"]([graph[i] for i in range(n)])
+        assert sorted(sum(got, [])) == list(range(n))
+        assert {frozenset(c) for c in got} == brute_sccs(graph), (graph, got)
 
 
 @check("Articulation Points")
@@ -1145,18 +1150,18 @@ def _(ns):
 
 @check("Floyd Cycle Detection")
 def _(ns):
-    for n in range(0, 8):
+    for n in range(0, 9):
         head = linked(ns, list(range(n)))
-        assert not ns["has_cycle"](head)
+        assert not ns["has_cycle"](head) and ns["find_cycle_start"](head) is None
         for target in range(n):
             head = linked(ns, list(range(n)))
-            nodes = []
-            node = head
+            nodes, node = [], head
             while node:
                 nodes.append(node)
                 node = node.next
             nodes[-1].next = nodes[target]
             assert ns["has_cycle"](head), (n, target)
+            assert ns["find_cycle_start"](head) is nodes[target], (n, target)
 
 
 def walk(head, attr="next", value="data", limit=1000):
@@ -1249,7 +1254,7 @@ def _(ns):
             assert (tree.search(v) is not None) == (v in ref), (t, v)
 
 
-@check("Trie", "Trie Operations")
+@check("Trie")
 def _(ns):
     for _ in range(40):
         trie, ref = ns["Trie"](), set()
@@ -1312,7 +1317,7 @@ def _(ns):
                 assert uf.are_connected(x, y) == (y in g)
 
 
-@check("Binary Indexed Tree", "Fenwick Tree")
+@check("Fenwick Tree")
 def _(ns):
     n = 15
     ft, ref = ns["FenwickTree"](n), [0] * (n + 1)
@@ -1539,3 +1544,16 @@ def _(ns):
             tail = tail.next
         tail.next = ll.head
         assert ns["has_cycle"](ll.head)
+
+
+@check("Dynamic Programming")
+def _(ns):
+    def brute(houses):
+        best = 0
+        for mask in range(1 << len(houses)):
+            if mask & (mask >> 1) == 0:
+                best = max(best, sum(h for i, h in enumerate(houses) if mask >> i & 1))
+        return best
+
+    for houses in lists(low=0, high=20):
+        assert ns["rob"](houses) == brute(houses) == ns["rob_top_down"](houses), houses

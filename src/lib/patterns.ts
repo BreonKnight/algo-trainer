@@ -21,7 +21,6 @@ export const PATTERN_KEYS = [
 
   // Dynamic Programming Patterns
   "Dynamic Programming",
-  "Dynamic Programming Pattern",
   "Dynamic Programming Iterative",
   "Coin Change",
   "State Compression DP",
@@ -50,7 +49,6 @@ export const PATTERN_KEYS = [
   "Union Find",
   "Lowest Common Ancestor",
   "Trie",
-  "Trie Operations",
 
   // String Patterns
   "String Operations",
@@ -89,7 +87,6 @@ export const PATTERN_KEYS = [
   "Recursion",
   "Sliding Window",
   "Two Pointers",
-  "Test Data",
 
   // Greedy Patterns
   "Activity Selection",

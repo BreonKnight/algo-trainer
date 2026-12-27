@@ -81,17 +81,6 @@ export const monsterHunterExplanations: Partial<
       "Use it for efficient territory analysis",
     ],
   },
-  "Dynamic Programming Pattern": {
-    title: "Dynamic Programming Pattern",
-    description:
-      "A method for solving complex problems by breaking them down into simpler subproblems.",
-    example: "Solving the Fibonacci sequence using dynamic programming.",
-    tips: [
-      "Identify the subproblems",
-      "Store solutions to subproblems",
-      "Build up to the final solution",
-    ],
-  },
   "Dynamic Programming Iterative": {
     title: "Dynamic Programming Iterative",
     description:
@@ -1028,20 +1017,6 @@ export const monsterHunterExplanations: Partial<
       "Use it for efficient pair finding",
     ],
   },
-  "Trie Operations": {
-    title: "Monster Territory Trie Operations",
-    description:
-      "Operations on a trie data structure for efficient string storage and retrieval. Like organizing your monster names in a way that makes it easy to find similar names.",
-    example:
-      "Imagine you have a list of monster names and you need to find all names that start with a specific prefix. Trie Operations helps you do this efficiently.",
-    tips: [
-      "Use a trie data structure",
-      "Insert strings into the trie",
-      "Search for strings in the trie",
-      "Handle edge cases like empty strings",
-      "Use it for efficient string storage and retrieval",
-    ],
-  },
   "Binary Search Tree": {
     title: "Monster Territory Binary Search Tree",
     description:
@@ -1378,20 +1353,6 @@ export const monsterHunterExplanations: Partial<
       "Can be extended to 2D arrays for territory analysis",
     ],
   },
-  "Binary Indexed Tree": {
-    title: "Monster Territory Resource Tracker",
-    description:
-      "Like a monster hunter efficiently tracking resources across territories, Binary Indexed Tree provides efficient prefix sum operations and updates.",
-    example:
-      "Imagine you need to quickly calculate the total resources in any range of territories and update individual territory values - Binary Indexed Tree helps you do this efficiently.",
-    tips: [
-      "Use binary representation for efficient updates",
-      "Calculate prefix sums using bit manipulation",
-      "Handle both point updates and range queries",
-      "Consider using it for dynamic resource tracking",
-      "Use it for efficient monster resource management",
-    ],
-  },
   "Bitwise DP": {
     title: "Monster Territory State Compressor",
     description:
@@ -1432,20 +1393,6 @@ export const monsterHunterExplanations: Partial<
       "Place elements in their correct positions",
       "Use it for sorting monster characteristics with limited range",
       "Consider using it for stable sorting of monster attributes",
-    ],
-  },
-  "DFS Graph": {
-    title: "Monster Territory Graph Explorer",
-    description:
-      "Like a monster hunter exploring a network of connected territories, DFS Graph traverses a graph using depth-first search to discover all reachable territories.",
-    example:
-      "Imagine you need to explore a network of monster territories to find all connected areas - DFS Graph helps you systematically visit each territory and its connections.",
-    tips: [
-      "Use recursion or a stack for traversal",
-      "Mark visited territories to avoid cycles",
-      "Explore all connected territories",
-      "Consider using it for cycle detection",
-      "Use it for topological sorting of monster territories",
     ],
   },
   "Doubly Linked List": {
@@ -1686,20 +1633,6 @@ export const monsterHunterExplanations: Partial<
       "Use it for advanced pattern matching in monster databases",
     ],
   },
-  "Test Data": {
-    title: "Monster Territory Test Generator",
-    description:
-      "Like a monster hunter preparing test scenarios for different hunting situations, Test Data provides tools for generating and managing test cases.",
-    example:
-      "Imagine you need to test different hunting strategies with various monster configurations - Test Data helps you generate and manage these test scenarios.",
-    tips: [
-      "Generate diverse test cases",
-      "Include edge cases",
-      "Test different monster configurations",
-      "Use it for strategy validation",
-      "Consider using it for performance testing",
-    ],
-  },
   Trie: {
     title: "Monster Territory Prefix Tree",
     description:
@@ -1726,20 +1659,6 @@ export const monsterHunterExplanations: Partial<
       "Reverse the order of nodes at even levels",
       "Use it for systematic territory exploration",
       "Consider using it for territory tree operations",
-    ],
-  },
-  "Null Pattern": {
-    title: "Training Ground Pattern",
-    description:
-      "A placeholder pattern used for testing and fallback purposes, like a training ground where new hunters can practice their skills.",
-    example:
-      "When a specific pattern isn't available, this pattern provides a safe fallback, similar to how new hunters start in a training area before facing real monsters.",
-    tips: [
-      "Use as a fallback when specific patterns aren't available",
-      "Practice basic concepts in a safe environment",
-      "Learn the fundamentals before moving to complex patterns",
-      "Test new strategies without risk",
-      "Perfect for initial training sessions",
     ],
   },
   "Shell Sort": {

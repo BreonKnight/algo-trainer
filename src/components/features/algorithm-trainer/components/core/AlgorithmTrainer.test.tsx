@@ -110,6 +110,17 @@ describe("AlgorithmTrainer", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Sliding Window");
   });
 
+  it("opens the current page for an old link to a retired pattern", () => {
+    renderPage("/algorithm-trainer?pattern=Trie%20Operations");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Trie");
+  });
+
+  it("reopens the current page when the saved pattern was retired", () => {
+    localStorage.setItem("selectedPattern", "DFS Graph");
+    renderPage();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("DFS");
+  });
+
   it("links to the interview problems that use the pattern", () => {
     renderPage("/algorithm-trainer?pattern=Sliding%20Window");
     const practice = screen.getByRole("navigation", { name: "Practice problems" });

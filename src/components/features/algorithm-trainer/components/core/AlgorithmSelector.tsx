@@ -12,6 +12,7 @@ import { useState, useRef, useEffect, KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 
 import { monsterHunterPatternsByCategory } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterPatternsCombined";
+import { currentPatternNames } from "@/components/features/algorithm-trainer/retired-patterns";
 import { PatternKey } from "@/components/features/algorithm-trainer/types/types";
 
 // Group patterns by their category
@@ -31,7 +32,13 @@ export function AlgorithmSelector({ currentPattern, onPatternChange }: Algorithm
   const [searchQuery, setSearchQuery] = useState("");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [favorites, setFavorites] = useState<string[]>([]);
+  const [favorites, setFavorites] = useState<string[]>(() => {
+    try {
+      return currentPatternNames(JSON.parse(localStorage.getItem("algorithmFavorites") ?? "[]"));
+    } catch {
+      return [];
+    }
+  });
   const [activeIndex, setActiveIndex] = useState(-1);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [, setDropdownRef] = useState<HTMLDivElement | null>(null);
@@ -49,14 +56,6 @@ export function AlgorithmSelector({ currentPattern, onPatternChange }: Algorithm
   // useDismiss for click outside and Escape
   const dismiss = useDismiss(context);
   const { getReferenceProps, getFloatingProps } = useInteractions([dismiss]);
-
-  // Load favorites from localStorage
-  useEffect(() => {
-    const savedFavorites = localStorage.getItem("algorithmFavorites");
-    if (savedFavorites) {
-      setFavorites(JSON.parse(savedFavorites));
-    }
-  }, []);
 
   // Save favorites to localStorage
   useEffect(() => {

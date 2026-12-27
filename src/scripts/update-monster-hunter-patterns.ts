@@ -11,7 +11,6 @@ const patternKeyUpdates = {
   "Prime Factorization": "Sieve of Eratosthenes",
 
   // Remove these as they're not valid algorithm patterns
-  "Test Data": null,
 };
 
 // 2. Missing Monster Hunter Themed Implementations
@@ -28,7 +27,6 @@ const missingImplementations = [
   "Ford-Fulkerson Algorithm",
   "Kahn's Topological Sort",
   "Graph Representation",
-  "DFS Graph",
 
   // String Algorithms
   "Rabin-Karp",

@@ -99,7 +99,7 @@ const allPatterns = new Map<PatternKey, string>(
     ...Array.from(monsterHunterPatterns.entries()),
   ]
     .map(([key, value]) => [key, value] as const)
-    .filter(([key]) => PATTERN_KEYS.includes(key as PatternKey) || key === "Null Pattern")
+    .filter(([key]) => PATTERN_KEYS.includes(key as PatternKey))
 );
 
 // Organize patterns by category
@@ -113,7 +113,6 @@ export const monsterHunterPatternsByCategory = {
     "Prefix Sums",
     "Kadane's Algorithm",
     "Quickselect",
-    "Union Find",
     "Floyd Cycle Detection",
     "Memoization",
     "Bit Manipulation",
@@ -157,7 +156,6 @@ export const monsterHunterPatternsByCategory = {
     "Red-Black Tree",
     "Fenwick Tree",
     "Segment Tree",
-    "Binary Indexed Tree",
     "Suffix Tree",
     "Hash Table",
     "Linked List",
@@ -173,7 +171,6 @@ export const monsterHunterPatternsByCategory = {
     "Monotonic Stack",
     "Monotonic Queue",
     "Trie",
-    "Trie Operations",
     "Sparse Table",
     "Zigzag Traversal",
     "Heavy Light Decomposition",
@@ -185,7 +182,6 @@ export const monsterHunterPatternsByCategory = {
     "DFS",
     "BFS",
     "DFS (Binary Tree)",
-    "DFS Graph",
     "Dijkstra's Algorithm",
     "Kosaraju's Algorithm",
     "Articulation Points",
@@ -220,7 +216,6 @@ export const monsterHunterPatternsByCategory = {
 
   "Dynamic Programming": [
     "Dynamic Programming",
-    "Dynamic Programming Pattern",
     "Dynamic Programming Iterative",
     "Coin Change",
     "State Compression DP",

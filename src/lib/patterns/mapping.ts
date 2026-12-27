@@ -28,7 +28,6 @@ export const patternMapping: PatternMapping = {
 
   // Dynamic Programming Patterns
   "Dynamic Programming": "Dynamic Programming",
-  "Dynamic Programming Pattern": "Dynamic Programming Pattern",
   "Dynamic Programming Iterative": "Dynamic Programming Iterative",
   "Coin Change": "Coin Change",
   "State Compression DP": "State Compression DP",
@@ -56,7 +55,6 @@ export const patternMapping: PatternMapping = {
   "Ford-Fulkerson Algorithm": "Ford-Fulkerson Algorithm",
   "Kahn's Topological Sort": "Kahn's Topological Sort",
   "Graph Representation": "Graph Representation",
-  "DFS Graph": "DFS Graph",
 
   // Data Structure Patterns
   "B Tree": "B Tree",
@@ -69,7 +67,6 @@ export const patternMapping: PatternMapping = {
   "AVL Tree": "AVL Tree",
   "Binary Search Tree": "Binary Search Tree",
   "Red-Black Tree": "Red-Black Tree",
-  "Binary Indexed Tree": "Binary Indexed Tree",
   "Doubly Linked List": "Doubly Linked List",
   "Hash Table": "Hash Table",
   "Heap Implementation": "Heap Implementation",
@@ -77,7 +74,6 @@ export const patternMapping: PatternMapping = {
   "Stack Implementation": "Stack Implementation",
   "Lowest Common Ancestor": "Lowest Common Ancestor",
   Trie: "Trie",
-  "Trie Operations": "Trie Operations",
   "Monotonic Queue": "Monotonic Queue",
   "Monotonic Stack": "Monotonic Stack",
   "Sparse Table": "Sparse Table",
@@ -129,8 +125,6 @@ export const patternMapping: PatternMapping = {
   "Fast and Slow Pointers": "Fast and Slow Pointers",
   Fibonacci: "Fibonacci",
   "Interval Scheduling": "Interval Scheduling",
-  "Test Data": "Test Data",
-  "Null Pattern": "Null Pattern",
 
   // Greedy Patterns
   "Activity Selection": "Activity Selection",

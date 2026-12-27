@@ -47,57 +47,6 @@ export const monsterHunterPatternsExtended2 = new Map<PatternKey, string>([
   ],
 
   [
-    "Trie Operations" as PatternKey,
-    `class MonsterHunterTrie:
-    """
-    Trie for organizing monster names and information.
-    Operations: O(key_length)
-    Space: O(ALPHABET_SIZE * key_length * n)
-    
-    Monster Hunter Context:
-    - Like organizing monster encyclopedia
-    - Each path represents a monster name
-    - Leaf nodes contain monster information
-    
-    Example:
-    Trie structure:
-    Root
-    |-- R
-    |   |-- a
-    |   |   |-- t
-    |   |   |   |-- h
-    |   |   |   |   |-- a
-    |   |   |   |   |   |-- l
-    |   |   |   |   |   |   |-- o
-    |   |   |   |   |   |   |   |-- s (info)
-    |-- N
-    |   |-- e
-    |   |   |-- r
-    |   |   |   |-- g
-    |   |   |   |   |-- i (info)
-    """
-    def __init__(self):
-        self.root = {}
-        self.end_symbol = "*"
-    
-    def insert(self, monster_name, info):
-        node = self.root
-        for char in monster_name:
-            if char not in node:
-                node[char] = {}
-            node = node[char]
-        node[self.end_symbol] = info
-    
-    def search(self, monster_name):
-        node = self.root
-        for char in monster_name:
-            if char not in node:
-                return None
-            node = node[char]
-        return node.get(self.end_symbol)`,
-  ],
-
-  [
     "Graph" as PatternKey,
     `class MonsterHunterGraph:
     """

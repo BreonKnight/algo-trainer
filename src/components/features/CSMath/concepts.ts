@@ -612,7 +612,7 @@ export const allConcepts: Concept[] = [
     ],
     interview:
       "Say what the vertices and edges are before choosing an algorithm: courses and prerequisites (topological sort), cells and their neighbors (grid BFS), places and weighted roads (Dijkstra). Give complexity in terms of V and E.",
-    patterns: ["BFS", "DFS Graph", "Topological Sort", "Dijkstra's Algorithm"],
+    patterns: ["BFS", "DFS", "Topological Sort", "Dijkstra's Algorithm"],
     problems: ["course-order", "network-delay", "rotting-oranges"],
     check: {
       question:

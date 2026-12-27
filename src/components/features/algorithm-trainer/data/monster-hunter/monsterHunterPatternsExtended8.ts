@@ -511,83 +511,6 @@ print("Territory exploration results:", explored)
   ],
 ]);
 
-// Add Dynamic Programming Pattern Monster Hunter Pattern
-const dynamicProgrammingMonsterHunterPattern = new Map<PatternKey, string>([
-  [
-    "Dynamic Programming Pattern",
-    `# Monster Hunter Dynamic Programming Pattern
-# Resource Management Strategy
-
-def optimize_resources(resources, capacity):
-    """
-    Optimize resource usage using dynamic programming.
-    Time: O(n * capacity)
-    Space: O(capacity)
-    
-    Monster Hunter Context:
-    - Like managing limited resources
-    - Choose optimal item combinations
-    - Maximize effectiveness
-    - Plan for different scenarios
-    
-    Example:
-    resources = [
-        {'name': 'Potion', 'value': 10, 'weight': 1},
-        {'name': 'Mega Potion', 'value': 20, 'weight': 2},
-        {'name': 'Max Potion', 'value': 30, 'weight': 3}
-    ]
-    capacity = 5
-    optimal = optimize_resources(resources, capacity)
-    # Shows optimal resource combination
-    """
-    n = len(resources)
-    dp = [[0] * (capacity + 1) for _ in range(n + 1)]
-    
-    for i in range(1, n + 1):
-        for w in range(capacity + 1):
-            if resources[i-1]['weight'] <= w:
-                dp[i][w] = max(
-                    dp[i-1][w],
-                    dp[i-1][w-resources[i-1]['weight']] + resources[i-1]['value']
-                )
-            else:
-                dp[i][w] = dp[i-1][w]
-    
-    return dp[n][capacity]
-
-def plan_resource_usage(resources, capacity):
-    """
-    Plan optimal resource usage.
-    
-    Args:
-        resources: List of resources with values and weights
-        capacity: Maximum weight capacity
-    
-    Returns:
-        Maximum value achievable
-    """
-    return optimize_resources(resources, capacity)
-
-# Example usage
-resources = [
-    {'name': 'Potion', 'value': 10, 'weight': 1},
-    {'name': 'Mega Potion', 'value': 20, 'weight': 2},
-    {'name': 'Max Potion', 'value': 30, 'weight': 3}
-]
-capacity = 5
-
-max_value = plan_resource_usage(resources, capacity)
-print("Maximum value achievable:", max_value)
-
-# Monster Hunter Tips:
-# 1. Consider resource value vs weight
-# 2. Plan for different quest types
-# 3. Account for emergency situations
-# 4. Balance healing and buff items
-# 5. Optimize inventory space`,
-  ],
-]);
-
 // Add Fractional Knapsack Monster Hunter Pattern
 const fractionalKnapsackMonsterHunterPattern = new Map<PatternKey, string>([
   [
@@ -1053,7 +976,6 @@ export const monsterHunterPatternsExtended8 = new Map<PatternKey, string>([
   ...jobSchedulingMonsterHunterPattern,
   ...kruskalMonsterHunterPattern,
   ...divideAndConquerMonsterHunterPattern,
-  ...dynamicProgrammingMonsterHunterPattern,
   ...fractionalKnapsackMonsterHunterPattern,
   ...kosarajuMonsterHunterPattern,
   ...stringOperationsMonsterHunterPattern,

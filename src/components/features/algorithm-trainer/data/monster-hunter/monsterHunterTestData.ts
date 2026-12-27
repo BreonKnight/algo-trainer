@@ -284,24 +284,6 @@ Expected Output: "Rathalos Wing"
 # Like organizing your material box by rarity for quick access!`,
   ],
   [
-    "Trie Operations" as PatternKey,
-    `# Monster Hunter Trie Operations Challenge
-# You are organizing monster names and information!
-
-# Test Case 1: Basic Insertion and Search
-Input: {
-    "operations": [
-        {"type": "insert", "name": "Rathalos", "info": {"weakness": "Flash", "habitat": "Ancient Forest"}},
-        {"type": "insert", "name": "Nergigante", "info": {"weakness": "Dragon", "habitat": "Elder's Recess"}},
-        {"type": "search", "name": "Rathalos"}
-    ]
-}
-Expected Output: {"weakness": "Flash", "habitat": "Ancient Forest"}
-
-# Monster Hunter Tip:
-# Like having a quick reference guide for monster information!`,
-  ],
-  [
     "Kosaraju's Algorithm" as PatternKey,
     `# Monster Hunter Kosaraju's Algorithm Challenge
 
@@ -712,18 +694,6 @@ Expected Output: 6
 
 # Monster Hunter Tip:
 # Like narrowing down the best spot to hunt!`,
-  ],
-  [
-    "Test Data" as PatternKey,
-    `# Monster Hunter Test Data Challenge
-# You are testing your monster hunting strategies!
-
-# Test Case 1: Basic Test
-Input: [1, 2, 3]
-Expected Output: [1, 2, 3]
-
-# Monster Hunter Tip:
-# Like running a test hunt before the real thing!`,
   ],
   [
     "Topological Sort" as PatternKey,
@@ -1428,18 +1398,6 @@ Expected Output: 4
 # Like improving your hunting strategy step by step!`,
   ],
   [
-    "Dynamic Programming Pattern" as PatternKey,
-    `# Monster Hunter Dynamic Programming Pattern Challenge
-# You are finding patterns in monster behavior!
-
-# Test Case 1: Basic Pattern Recognition
-Input: "abcabcabc"
-Expected Output: true
-
-# Monster Hunter Tip:
-# Like recognizing patterns in monster movements!`,
-  ],
-  [
     "Exponential Search" as PatternKey,
     `# Monster Hunter Exponential Search Challenge
 # You are searching for a rare monster in an unbounded territory!
@@ -1814,25 +1772,6 @@ Expected Output: [[8, 5], [5, 3]]
 # Like predicting how territories will grow over time!`,
   ],
   [
-    "Binary Indexed Tree" as PatternKey,
-    `# Monster Hunter Binary Indexed Tree Challenge
-# You are tracking resources across territories!
-
-# Test Case 1: Basic Resource Tracking
-Input: {
-    "territory_resources": [2, 1, 1, 3, 2, 3, 4, 5, 6, 7, 8, 9],
-    "queries": [
-        {"type": "sum", "range": [0, 5]},
-        {"type": "update", "index": 3, "value": 6},
-        {"type": "sum", "range": [0, 5]}
-    ]
-}
-Expected Output: [12, null, 17]
-
-# Monster Hunter Tip:
-# Like efficiently tracking and updating resources across territories!`,
-  ],
-  [
     "Bitwise DP" as PatternKey,
     `# Monster Hunter Bitwise DP Challenge
 # You are tracking monster states efficiently!
@@ -1876,28 +1815,6 @@ Expected Output: [0, 0, 2, 2, 3, 3, 3, 5]
 
 # Monster Hunter Tip:
 # Like organizing monsters by rarity level!`,
-  ],
-  [
-    "DFS Graph" as PatternKey,
-    `# Monster Hunter DFS Graph Challenge
-# You are exploring connected territories!
-
-# Test Case 1: Basic Territory Exploration
-Input: {
-    "territory_graph": {
-        "Base Camp": ["Ancient Forest", "Wildspire Waste"],
-        "Ancient Forest": ["Coral Highlands"],
-        "Wildspire Waste": ["Rotten Vale"],
-        "Coral Highlands": ["Elder's Recess"],
-        "Rotten Vale": ["Elder's Recess"],
-        "Elder's Recess": []
-    },
-    "start": "Base Camp"
-}
-Expected Output: ["Base Camp", "Ancient Forest", "Coral Highlands", "Elder's Recess", "Wildspire Waste", "Rotten Vale"]
-
-# Monster Hunter Tip:
-# Like exploring all connected territories systematically!`,
   ],
   [
     "Doubly Linked List" as PatternKey,
@@ -2284,18 +2201,6 @@ Expected Output: {
 
 # Monster Hunter Tip:
 # Like efficiently storing and searching monster names!`,
-  ],
-  [
-    "Null Pattern" as PatternKey,
-    `# Monster Hunter Null Pattern Challenge
-# This is a placeholder pattern for testing and fallback purposes.
-
-# Test Case 1: Basic Test
-Input: null
-Expected Output: null
-
-# Monster Hunter Tip:
-# Like a training ground for new hunters!`,
   ],
   [
     "Shell Sort" as PatternKey,

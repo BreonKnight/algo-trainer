@@ -24,7 +24,6 @@ export const patternMapping: Record<string, PatternKey> = {
 
   // Dynamic Programming Patterns
   "Dynamic Programming": "Dynamic Programming",
-  "Dynamic Programming Pattern": "Dynamic Programming Pattern",
   "Dynamic Programming Iterative": "Dynamic Programming Iterative",
   "Coin Change": "Coin Change",
   "State Compression DP": "State Compression DP",
@@ -105,7 +104,6 @@ export const patternMapping: Record<string, PatternKey> = {
 
   // New additions
   Trie: "Trie",
-  "Trie Operations": "Trie Operations",
 };
 
 // Function to get the corresponding Monster Hunter pattern key

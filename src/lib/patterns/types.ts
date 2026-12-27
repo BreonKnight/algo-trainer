@@ -68,7 +68,6 @@ export const PATTERN_KEYS = [
 
   // Dynamic Programming Patterns
   "Dynamic Programming",
-  "Dynamic Programming Pattern",
   "Dynamic Programming Iterative",
   "Coin Change",
   "State Compression DP",
@@ -96,7 +95,6 @@ export const PATTERN_KEYS = [
   "Ford-Fulkerson Algorithm",
   "Kahn's Topological Sort",
   "Graph Representation",
-  "DFS Graph",
 
   // Data Structure Patterns
   "B Tree",
@@ -109,7 +107,6 @@ export const PATTERN_KEYS = [
   "AVL Tree",
   "Binary Search Tree",
   "Red-Black Tree",
-  "Binary Indexed Tree",
   "Doubly Linked List",
   "Hash Table",
   "Heap Implementation",
@@ -117,7 +114,6 @@ export const PATTERN_KEYS = [
   "Stack Implementation",
   "Lowest Common Ancestor",
   "Trie",
-  "Trie Operations",
   "Monotonic Queue",
   "Monotonic Stack",
   "Sparse Table",
@@ -170,8 +166,6 @@ export const PATTERN_KEYS = [
   "Fast and Slow Pointers",
   "Fibonacci",
   "Interval Scheduling",
-  "Test Data",
-  "Null Pattern",
 
   // Greedy Patterns
   "Activity Selection",

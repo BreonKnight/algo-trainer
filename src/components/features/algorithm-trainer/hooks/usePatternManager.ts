@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 
 import { monsterHunterPatternsByCategory } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterPatternsCombined";
+import { currentPatternName } from "@/components/features/algorithm-trainer/retired-patterns";
 import { PatternKey } from "@/components/features/algorithm-trainer/types/types";
 
 // Get all patterns in predefined order
@@ -11,11 +12,15 @@ const getOrderedPatterns = () => {
 export function usePatternManager(requestedPattern?: string | null) {
   const orderedPatterns = getOrderedPatterns();
   const [selectedPattern, setSelectedPattern] = useState<PatternKey>(() => {
-    const known = (name: string | null | undefined): name is PatternKey =>
-      !!name && orderedPatterns.includes(name as PatternKey);
-    const saved = localStorage.getItem("selectedPattern");
-    if (known(requestedPattern)) return requestedPattern;
-    return known(saved) ? saved : (orderedPatterns[0] as PatternKey);
+    const known = (name: string | null | undefined) =>
+      name && orderedPatterns.includes(currentPatternName(name) as PatternKey)
+        ? (currentPatternName(name) as PatternKey)
+        : null;
+    return (
+      known(requestedPattern) ??
+      known(localStorage.getItem("selectedPattern")) ??
+      (orderedPatterns[0] as PatternKey)
+    );
   });
   const [currentPatternIndex, setCurrentPatternIndex] = useState(() =>
     Math.max(0, orderedPatterns.indexOf(selectedPattern))

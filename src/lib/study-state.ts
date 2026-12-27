@@ -1,4 +1,5 @@
 import { guideEntries } from "@/components/features/algorithm-practice/guide";
+import { currentPatternName } from "@/components/features/algorithm-trainer/retired-patterns";
 import { allConcepts } from "@/components/features/CSMath/concepts";
 import { loadAttempts, summarize } from "@/components/features/interview/history/attempts";
 import { problems } from "@/components/features/interview/problems";
@@ -137,7 +138,9 @@ export function loadStudyState(): StudyState {
     done: new Set(allTutorials.filter((t) => isTutorialDone(t.id)).map((t) => t.id)),
     quiz: loadQuizResults(),
     solved: new Set(solved),
-    trainer: new Set(Object.keys(readJson<Record<string, number>>(TRAINER_KEY, {}))),
+    trainer: new Set(
+      Object.keys(readJson<Record<string, number>>(TRAINER_KEY, {})).map(currentPatternName)
+    ),
     otherReviews: [...checkReviews(), ...interviewReviews(attempts, problems)],
   };
 }

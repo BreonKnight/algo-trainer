@@ -71,11 +71,6 @@ export const dataStructurePatterns = createPatternRecord<BasePattern>({
     difficulty: "Hard",
   },
   "B Tree": { ...bTreePattern, category: "Data Structures" as PatternCategory, difficulty: "Hard" },
-  "Binary Indexed Tree": {
-    ...fenwickTreePattern,
-    category: "Data Structures" as PatternCategory,
-    difficulty: "Hard",
-  },
   "Fenwick Tree": {
     ...fenwickTreePattern,
     category: "Data Structures" as PatternCategory,
@@ -87,11 +82,6 @@ export const dataStructurePatterns = createPatternRecord<BasePattern>({
     difficulty: "Hard",
   },
   Trie: { ...triePattern, category: "Data Structures" as PatternCategory, difficulty: "Medium" },
-  "Trie Operations": {
-    ...triePattern,
-    category: "Data Structures" as PatternCategory,
-    difficulty: "Medium",
-  },
   "Fast and Slow Pointers": {
     ...fastAndSlowPointersPattern,
     category: "Data Structures" as PatternCategory,

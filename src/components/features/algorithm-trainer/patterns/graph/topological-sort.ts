@@ -1,84 +1,69 @@
 import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/types";
 
 export const topologicalSortPattern: AlgorithmPattern = {
-  title: "Topological Sort",
+  title: "Topological Sort (Depth First)",
   description:
-    "Algorithm for ordering vertices in a directed acyclic graph (DAG) such that for each directed edge u->v, vertex u comes before v in the ordering.",
+    "A topological order lists the nodes of a directed graph so that every edge points forward, which is only possible when there is no cycle. This page builds the order with depth first search: a node is added once everything it points to is finished, and reversing that finishing order gives a valid order. Kahn's algorithm, on its own page, gets the same result by repeatedly removing nodes with no incoming edges.",
   timeComplexity: "O(V + E)",
-  spaceComplexity: "O(V)",
-  pseudocode: `1. Initialize:
-   a. Create empty result list
-   b. Create map to track in-degree of each vertex
-   c. Create queue for vertices with 0 in-degree
-2. Build in-degree map:
-   a. For each edge u->v:
-      - Increment in-degree of v
-3. Add all vertices with 0 in-degree to queue
-4. While queue not empty:
-   a. Remove vertex u from queue
-   b. Add u to result
-   c. For each neighbor v of u:
-      - Decrement in-degree of v
-      - If v's in-degree becomes 0:
-        * Add v to queue
-5. If result size < V, graph has cycle
-6. Return result`,
-  example: `Graph:
-A -> B -> C
-|         ^
-v         |
-D --------|
-
-In-degrees:
-A: 0
-B: 1
-C: 2
-D: 1
-
-Process:
-1. Start with A (in-degree 0)
-2. Process B (in-degree becomes 0)
-3. Process D (in-degree becomes 0)
-4. Process C (in-degree becomes 0)
-
-Result: [A, B, D, C]`,
-  implementation: `from collections import defaultdict, deque
-
-def topological_sort(graph):
-    # Create in-degree map
-    in_degree = defaultdict(int)
-    for u in graph:
-        for v in graph[u]:
-            in_degree[v] += 1
-    
-    # Initialize queue with 0 in-degree vertices
-    queue = deque([u for u in graph if in_degree[u] == 0])
-    result = []
-    
-    # Process vertices
-    while queue:
-        u = queue.popleft()
-        result.append(u)
-        
-        # Update neighbors
-        for v in graph[u]:
-            in_degree[v] -= 1
-            if in_degree[v] == 0:
-                queue.append(v)
-    
-    # Check for cycle
-    if len(result) != len(graph):
-        return []  # Graph has cycle
-    
-    return result
-
-# Example usage:
-graph = {
-    'A': ['B', 'D'],
-    'B': ['C'],
-    'C': [],
-    'D': ['C']
-}
-print(topological_sort(graph))  # ['A', 'B', 'D', 'C']`,
+  spaceComplexity: "O(V) for the colors and the order, plus recursion depth up to V",
   category: "Graph",
+  pseudocode: `color every node white (not seen)
+for each white node u: visit(u)
+return the finished list reversed
+
+visit(u):
+    color u gray (on the current path)
+    for each edge u -> v:
+        if v is gray: there is a cycle, stop
+        if v is white: visit(v)
+    color u black (finished) and append u to the finished list`,
+  example: `Getting dressed: shirt -> tie, shirt -> belt, tie -> jacket,
+pants -> shoes, pants -> belt, belt -> jacket, socks -> shoes
+
+Visiting in name order (belt, jacket, pants, shirt, shoes, socks, tie):
+belt -> jacket: jacket finishes, then belt
+pants -> shoes: shoes finishes, then pants
+shirt -> tie -> jacket (done): tie finishes, then shirt
+socks: shoes is done, socks finishes
+Finished order: jacket, belt, shoes, pants, tie, shirt, socks
+
+Reversed: ['socks', 'shirt', 'tie', 'pants', 'shoes', 'belt', 'jacket']
+topological_sort({"a": ["b"], "b": ["a"]}) -> None (a cycle)`,
+  implementation: `def topological_sort(graph):
+    """Depth first topological sort.
+
+    graph maps each node to the nodes it points to. Returns an order where
+    every edge goes forward, or None if the graph has a cycle.
+    """
+    nodes = set(graph) | {v for targets in graph.values() for v in targets}
+    WHITE, GRAY, BLACK = 0, 1, 2  # Not seen, on the current path, finished
+    color = {node: WHITE for node in nodes}
+    finished = []
+
+    def visit(u):
+        color[u] = GRAY
+        for v in graph.get(u, []):
+            if color[v] == GRAY:
+                return False  # An edge back into the current path: a cycle
+            if color[v] == WHITE and not visit(v):
+                return False
+        color[u] = BLACK
+        finished.append(u)  # u finishes only after everything it points to
+        return True
+
+    for node in sorted(nodes, key=str):
+        if color[node] == WHITE and not visit(node):
+            return None
+    return finished[::-1]
+
+
+graph = {
+    "shirt": ["tie", "belt"],
+    "tie": ["jacket"],
+    "pants": ["shoes", "belt"],
+    "belt": ["jacket"],
+    "socks": ["shoes"],
+}
+print(topological_sort(graph))  # ['socks', 'shirt', 'tie', 'pants', 'shoes', 'belt', 'jacket']
+print(topological_sort({"a": ["b"], "b": ["a"]}))  # None`,
 };

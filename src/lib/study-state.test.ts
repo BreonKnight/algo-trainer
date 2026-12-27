@@ -44,6 +44,11 @@ describe("study storage", () => {
     expect(loadStudyState().trainer?.has("Binary Search")).toBe(true);
   });
 
+  it("counts a run saved under a retired pattern name for the page that replaced it", () => {
+    localStorage.setItem("quiz.trainer", JSON.stringify({ "Binary Indexed Tree": NOW }));
+    expect(loadStudyState().trainer?.has("Fenwick Tree")).toBe(true);
+  });
+
   it("adds interview problems that need another look to the reviews", () => {
     localStorage.setItem(
       "interview.attempts",
