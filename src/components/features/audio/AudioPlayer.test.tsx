@@ -125,8 +125,60 @@ describe("AudioPlayer", () => {
     expect(frame.getAttribute("src")).toContain("autoplay=1");
     expect(frame.getAttribute("style") ?? "").not.toMatch(/-9999|opacity: 0/);
     expect(frame.className).toContain("h-[200px]");
-    expect(frame.className).toContain("w-full");
-    expect((region as HTMLElement).className).toContain("w-[356px]");
+    expect(frame.className).toContain("w-[200px]");
+    expect((region as HTMLElement).className).toContain("right-4");
+  });
+
+  it("switches between the smallest allowed video and a wide one, and remembers it", () => {
+    seed(A);
+    const { unmount } = renderPlayer();
+    press("Play background music");
+    press("Make the video bigger");
+    expect(video()?.className).toContain("w-[356px]");
+    expect(video()?.className).toContain("h-[200px]");
+    expect(JSON.parse(localStorage.getItem("music.player") ?? "{}")).toMatchObject({
+      size: "large",
+    });
+    press("Make the video smaller");
+    expect(video()?.className).toContain("w-[200px]");
+    press("Make the video bigger");
+    unmount();
+    renderPlayer();
+    press("Play background music");
+    expect(video()?.className).toContain("w-[356px]");
+  });
+
+  it("moves to the other side of the screen and remembers it", () => {
+    seed(A);
+    const { unmount } = renderPlayer();
+    press("Play background music");
+    press("Move the player to the left");
+    expect(card()?.className).toMatch(/\bleft-4\b/);
+    expect(card()?.className).not.toMatch(/\bright-4\b/);
+    expect(JSON.parse(localStorage.getItem("music.player") ?? "{}")).toMatchObject({
+      side: "left",
+    });
+    unmount();
+    renderPlayer();
+    press("Play background music");
+    expect(card()?.className).toMatch(/\bleft-4\b/);
+    press("Move the player to the right");
+    expect(card()?.className).toMatch(/\bright-4\b/);
+  });
+
+  it("keeps the video at least 200 by 200 at either size", () => {
+    seed(A);
+    renderPlayer();
+    press("Play background music");
+    for (const label of ["Make the video bigger", "Make the video smaller"]) {
+      const cls = video()?.className ?? "";
+      const w = Number(cls.match(/\bw-\[(\d+)px\]/)?.[1]);
+      const h = Number(cls.match(/\bh-\[(\d+)px\]/)?.[1]);
+      expect(w).toBeGreaterThanOrEqual(200);
+      expect(h).toBeGreaterThanOrEqual(200);
+      expect(cls).not.toMatch(/max-w-/);
+      press(label);
+    }
   });
 
   it("asks YouTube to report back once the video loads", () => {

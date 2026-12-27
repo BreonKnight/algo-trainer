@@ -89,3 +89,25 @@ export function addCustomTrack(link: string, title: string): { track: Track } | 
 export function removeCustomTrack(id: string) {
   saveCustomTracks(loadCustomTracks().filter((t) => t.id !== id));
 }
+
+export interface PlayerLayout {
+  size: "small" | "large";
+  side: "left" | "right";
+}
+
+const LAYOUT_KEY = "music.player";
+
+export function loadPlayerLayout(): PlayerLayout {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) ?? "{}");
+    return {
+      size: saved?.size === "large" ? "large" : "small",
+      side: saved?.side === "left" ? "left" : "right",
+    };
+  } catch {
+    return { size: "small", side: "right" };
+  }
+}
+
+export const savePlayerLayout = (layout: PlayerLayout) =>
+  localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));

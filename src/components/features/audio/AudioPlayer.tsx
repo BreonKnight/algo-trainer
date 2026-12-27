@@ -1,16 +1,28 @@
 import * as Slider from "@radix-ui/react-slider";
-import { Pause, Play, SkipForward, Volume2, X } from "lucide-react";
+import {
+  ArrowLeftRight,
+  Maximize2,
+  Minimize2,
+  Pause,
+  Play,
+  SkipForward,
+  Volume2,
+  X,
+} from "lucide-react";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import {
+  type PlayerLayout,
   type Track,
   YOUTUBE_ORIGIN,
   addCustomTrack,
   loadCustomTracks,
+  loadPlayerLayout,
   nextSongIndex,
   playerEvent,
   removeCustomTrack,
+  savePlayerLayout,
 } from "@/components/features/audio/playlist";
 import { PlaylistDialog } from "@/components/features/audio/PlaylistDialog";
 import { Button } from "@/components/ui/button";
@@ -38,6 +50,7 @@ export const AudioPlayer = memo(function AudioPlayer({ onPlayStateChange }: Audi
   const [loads, setLoads] = useState(0);
   const [volume, setVolume] = useState(50);
   const [unavailable, setUnavailable] = useState(false);
+  const [layout, setLayout] = useState<PlayerLayout>(loadPlayerLayout);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const failures = useRef(0);
   const live = useRef({ tracks, currentId, open, isPlaying });
@@ -152,6 +165,12 @@ export const AudioPlayer = memo(function AudioPlayer({ onPlayStateChange }: Audi
     else setCurrentId(next);
   };
 
+  const changeLayout = (change: Partial<PlayerLayout>) => {
+    const next = { ...layout, ...change };
+    setLayout(next);
+    savePlayerLayout(next);
+  };
+
   const onVideoLoad = () => {
     iframeRef.current?.contentWindow?.postMessage(
       JSON.stringify({ event: "listening", id: "algo-trainer-music", channel: "widget" }),
@@ -165,6 +184,7 @@ export const AudioPlayer = memo(function AudioPlayer({ onPlayStateChange }: Audi
     sendCommand("setVolume", value[0]);
   };
 
+  const large = layout.size === "large";
   const playLabel = isPlaying ? "Pause background music" : "Play background music";
   const PlayIcon = isPlaying ? Pause : Play;
 
@@ -227,7 +247,11 @@ export const AudioPlayer = memo(function AudioPlayer({ onPlayStateChange }: Audi
         createPortal(
           <section
             aria-label="Now playing"
-            className="fixed bottom-4 right-4 z-[10000] w-[356px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-xl"
+            className={cn(
+              "fixed z-[10000] flex overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-xl",
+              layout.side === "left" ? "left-4 bottom-20" : "right-4 bottom-4",
+              large ? "flex-col" : "flex-row"
+            )}
           >
             <iframe
               key={`${current.id}-${loads}`}
@@ -235,19 +259,27 @@ export const AudioPlayer = memo(function AudioPlayer({ onPlayStateChange }: Audi
               src={embedUrl(current.id)}
               onLoad={onVideoLoad}
               title="YouTube music player"
-              className="block h-[200px] w-full"
+              className={cn("block h-[200px] w-[200px] shrink-0", large && "sm:w-[356px]")}
               allow="autoplay; encrypted-media; picture-in-picture"
             />
-            <div className="flex items-center gap-2 p-2">
-              <p className="min-w-0 flex-1 truncate text-sm" title={current.title}>
-                {current.title}
-              </p>
+            <div
+              className={cn(
+                "flex items-center gap-1 p-1",
+                large ? "flex-row pl-3" : "flex-col justify-center"
+              )}
+            >
+              {large && (
+                <p className="min-w-0 flex-1 truncate text-sm" title={current.title}>
+                  {current.title}
+                </p>
+              )}
               <Button
                 onClick={togglePlay}
                 variant="ghost"
                 size="sm"
                 className={cn(controlClass, "border-none")}
                 aria-label={playLabel}
+                title={current.title}
               >
                 <PlayIcon size={16} />
               </Button>
@@ -260,6 +292,30 @@ export const AudioPlayer = memo(function AudioPlayer({ onPlayStateChange }: Audi
                 aria-label="Skip to next song"
               >
                 <SkipForward size={16} />
+              </Button>
+              <Button
+                onClick={() => changeLayout({ size: large ? "small" : "large" })}
+                variant="ghost"
+                size="sm"
+                className={cn(controlClass, "border-none hidden sm:inline-flex")}
+                aria-label={large ? "Make the video smaller" : "Make the video bigger"}
+                title={large ? "Smaller" : "Bigger"}
+              >
+                {large ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+              </Button>
+              <Button
+                onClick={() => changeLayout({ side: layout.side === "left" ? "right" : "left" })}
+                variant="ghost"
+                size="sm"
+                className={cn(controlClass, "border-none")}
+                aria-label={
+                  layout.side === "left"
+                    ? "Move the player to the right"
+                    : "Move the player to the left"
+                }
+                title="Move to the other side"
+              >
+                <ArrowLeftRight size={16} />
               </Button>
               <Button
                 onClick={close}
