@@ -6,28 +6,45 @@ export const dijkstraPattern: AlgorithmPattern = {
     "Find shortest paths from a source vertex to all other vertices in a weighted graph with non-negative edges",
   timeComplexity: "O((V + E) * log V) with binary heap",
   spaceComplexity: "O(V)",
-  pseudocode: `1. Initialize distances to all vertices as infinite except source (= 0)
-2. Create priority queue and add source with distance 0
-3. While priority queue is not empty:
-   - Extract vertex u with minimum distance
-   - For each neighbor v of u:
-     - If dist[u] + weight(u,v) < dist[v]:
-       - Update dist[v]
-       - Add v to priority queue`,
-  example: `Graph (Monster Hunter Rise Areas):
-Shrine Ruins → Frost Islands (4)
-Shrine Ruins → Sandy Plains (2)
-Sandy Plains → Flooded Forest (3)
-Frost Islands → Lava Caverns (5)
-Flooded Forest → Lava Caverns (2)
+  pseudocode: `// G.Adj[u] maps each neighbor v to a nonnegative weight w(u, v).
+// The queue holds (distance, vertex) pairs; stale pairs are skipped when popped.
+DIJKSTRA(G, s)
+    for each vertex v in G.V
+        dist[v] ← ∞
+    dist[s] ← 0
+    Q ← min priority queue containing (0, s)
+    while Q ≠ ∅
+        (d, u) ← EXTRACT-MIN(Q)
+        if d > dist[u]
+            continue                        // a shorter path to u was already settled
+        for each (v, w) in G.Adj[u]
+            if d + w < dist[v]
+                dist[v] ← d + w             // relax edge (u, v)
+                INSERT(Q, (dist[v], v))
+    return dist
+`,
+  keySteps: [
+    "Set every distance to infinity, the source to 0, and push (0, source) on a min heap",
+    "Pop the pair with the smallest distance; skip it if it is larger than the best known distance",
+    "Relax each outgoing edge: if d + w beats dist[v], update dist[v] and push (dist[v], v)",
+    "When the heap is empty, return the distance map",
+  ],
+  procedures: {
+    DIJKSTRA: "dijkstra",
+  },
+  example: `graph = {"A": {"B": 4, "C": 2}, "B": {"E": 5}, "C": {"D": 3}, "D": {"E": 2}, "E": {}}
+  Source: A
 
-Source: Shrine Ruins
-Result:
-Shrine Ruins: 0
-Sandy Plains: 2
-Frost Islands: 4
-Flooded Forest: 5
-Lava Caverns: 7`,
+  Always pop the closest pair from the heap:
+  pop (0, A): B = 4, C = 2
+  pop (2, C): D = 2 + 3 = 5
+  pop (4, B): E = 4 + 5 = 9
+  pop (5, D): E = min(9, 5 + 2) = 7, push (7, E)
+  pop (7, E): no outgoing edges
+  pop (9, E): 9 > dist[E] = 7, so this stale pair is skipped
+
+dijkstra(graph, "A") -> {"A": 0, "B": 4, "C": 2, "D": 5, "E": 7}
+`,
   implementation: `from heapq import heappush, heappop
 
 def dijkstra(graph, source):

@@ -7,20 +7,46 @@ export const extendedEuclideanPattern: AlgorithmPattern = {
   timeComplexity: "O(log min(a, b))",
   spaceComplexity: "O(1)",
   difficulty: "Medium",
-  pseudocode: `
-1. If b is 0, return (a, 1, 0)
-2. Recursively compute (gcd, x1, y1) = extendedEuclidean(b, a mod b)
-3. Update x and y:
-   x = y1
-   y = x1 - (a/b) * y1
-4. Return (gcd, x, y)
-  `,
-  example: `
-# Find GCD and coefficients for 35 and 15
-result = extended_euclidean(35, 15)
-# Result will be (5, 1, -2)
-# Because 35*1 + 15*(-2) = 5
-  `,
+  pseudocode: `// Returns (g, x, y) with g = gcd(a, b) and a·x + b·y = g
+EXTENDED-EUCLIDEAN(a, b)
+    if b = 0
+        return (a, 1, 0)                // a·1 + 0·0 = a
+    (g, x1, y1) ← EXTENDED-EUCLIDEAN(b, a mod b)
+    x ← y1
+    y ← x1 - ⌊a / b⌋ · y1
+    return (g, x, y)
+
+// x with a·x ≡ 1 (mod m); exists only when gcd(a, m) = 1
+MODULAR-INVERSE(a, m)
+    (g, x, y) ← EXTENDED-EUCLIDEAN(a, m)
+    if g ≠ 1
+        error "a and m are not coprime"
+    return x mod m                      // shift x into 0..m-1
+`,
+  keySteps: [
+    "Base case: when b = 0, the gcd is a, with x = 1 and y = 0",
+    "Otherwise recurse on (b, a mod b), exactly like plain Euclid",
+    "On the way back, set x = y1 and y = x1 - (a // b) * y1",
+    "The result satisfies a*x + b*y = gcd(a, b)",
+    "For a modular inverse, require gcd 1 and return x mod m",
+  ],
+  procedures: {
+    "EXTENDED-EUCLIDEAN": "extended_euclidean",
+    "MODULAR-INVERSE": "modular_inverse",
+  },
+  example: `extended_euclidean(35, 15) -> (5, 1, -2)
+
+  Going down (as in plain Euclid):
+    (35, 15) -> (15, 5) -> (5, 0): b is 0, return (5, 1, 0)
+
+  Coming back up, x = y1 and y = x1 - (a // b) * y1:
+    (15, 5):  x = 0, y = 1 - 3 * 0 = 1       gives (5, 0, 1)     15*0 + 5*1 = 5
+    (35, 15): x = 1, y = 0 - 2 * 1 = -2      gives (5, 1, -2)    35*1 + 15*(-2) = 5
+
+extended_euclidean(15, 5) -> (5, 0, 1)
+modular_inverse(3, 11) -> 4  (because 3 * 4 = 12, which is 1 mod 11)
+  modular_inverse(6, 9) raises ValueError, since gcd(6, 9) = 3.
+`,
   implementation: `def extended_euclidean(a: int, b: int) -> tuple[int, int, int]:
     """
     Extended Euclidean Algorithm to find GCD and coefficients.

@@ -6,23 +6,46 @@ export const shellSortPattern: AlgorithmPattern = {
     "An optimization of insertion sort that allows the exchange of items that are far apart. The idea is to arrange the list of elements so that, starting from any position, taking every hth element produces a sorted list. Such a list is said to be h-sorted. The algorithm starts with a large gap and reduces it until it becomes 1, at which point it becomes a regular insertion sort.",
   timeComplexity: "O(n log² n) average case, O(n²) worst case",
   spaceComplexity: "O(1)",
-  pseudocode: `1. Start with a gap sequence (e.g., n/2, n/4, n/8, ..., 1)
-2. For each gap:
-   a. Perform insertion sort on elements at positions i, i+gap, i+2*gap, ...
-   b. Reduce the gap and repeat
-3. When gap becomes 1, perform final insertion sort`,
-  example: `arr = [12, 34, 54, 2, 3]
-n = 5
+  pseudocode: `// Insertion sort on elements gap apart, with the gap halved each round
+SHELL-SORT(A)
+    n ← length(A)
+    gap ← ⌊n / 2⌋
+    while gap > 0
+        for i ← gap to n - 1
+            temp ← A[i]
+            j ← i
+            while j ≥ gap and A[j - gap] > temp
+                A[j] ← A[j - gap]       // shift the larger value up by gap
+                j ← j - gap
+            A[j] ← temp
+        gap ← ⌊gap / 2⌋
+    return A
+`,
+  keySteps: [
+    "Start with gap = n // 2",
+    "For each i from gap to n - 1, insert A[i] into its chain of elements gap apart by shifting larger values up",
+    "Halve the gap with integer division and repeat",
+    "The last round uses gap 1, which is a plain insertion sort on a nearly sorted array",
+  ],
+  procedures: {
+    "SHELL-SORT": "shell_sort",
+  },
+  example: `shell_sort([12, 34, 54, 2, 3]) -> [2, 3, 12, 34, 54]
+  n = 5
 
-Step 1: gap = 5/2 = 2
-Compare and swap elements at positions i and i+2
-[12, 34, 54, 2, 3] -> [12, 2, 54, 34, 3]
+  gap = 5 // 2 = 2: insertion sort each chain of elements 2 apart
+    i = 2: 54 vs 12, already in order
+    i = 3: 2 vs 34, shift 34 right -> [12, 34, 54, 34, 3] then place 2 -> [12, 2, 54, 34, 3]
+    i = 4: 3 vs 54, shift; 3 vs 12, shift; place 3 -> [3, 2, 12, 34, 54]
+  after gap 2: [3, 2, 12, 34, 54]
 
-Step 2: gap = 2/2 = 1
-Perform insertion sort
-[12, 2, 54, 34, 3] -> [2, 3, 12, 34, 54]
+  gap = 2 // 2 = 1: plain insertion sort, with little left to move
+    i = 1: 2 < 3, shift 3 and place 2 -> [2, 3, 12, 34, 54]
+    the rest are already in order
+  after gap 1: [2, 3, 12, 34, 54]
 
-Final result: [2, 3, 12, 34, 54]`,
+  gap = 0, so the loop ends.
+`,
   implementation: `def shell_sort(arr):
     n = len(arr)
     

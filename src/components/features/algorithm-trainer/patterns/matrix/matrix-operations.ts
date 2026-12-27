@@ -8,41 +8,66 @@ export const matrixOperationsPattern: AlgorithmPattern = {
   spaceComplexity: "O(n²) for most operations",
   category: "Matrix",
   difficulty: "Medium",
-  pseudocode: `// Matrix Addition
-function addMatrices(a, b):
-    result = new matrix of same size
-    for each element (i,j):
-        result[i][j] = a[i][j] + b[i][j]
-    return result
+  pseudocode: `ADD-MATRICES(A, B)
+    if A and B differ in rows or columns
+        error "Matrices must have the same dimensions"
+    let m, n be the rows and columns of A
+    let C[0‥m-1][0‥n-1] be a new matrix
+    for i ← 0 to m - 1
+        for j ← 0 to n - 1
+            C[i][j] ← A[i][j] + B[i][j]
+    return C
 
-// Matrix Multiplication
-function multiplyMatrices(a, b):
-    result = new matrix of size a.rows × b.cols
-    for each element (i,j):
-        sum = 0
-        for k = 0 to a.cols-1:
-            sum += a[i][k] * b[k][j]
-        result[i][j] = sum
-    return result
+// A is m × n and B is n × p
+MULTIPLY-MATRICES(A, B)
+    if columns of A ≠ rows of B
+        error "columns of A must equal rows of B"
+    let C[0‥m-1][0‥p-1] be a new matrix filled with 0
+    for i ← 0 to m - 1
+        for j ← 0 to p - 1
+            for k ← 0 to n - 1
+                C[i][j] ← C[i][j] + A[i][k] · B[k][j]
+    return C
 
-// Matrix Transpose
-function transpose(matrix):
-    result = new matrix of size matrix.cols × matrix.rows
-    for each element (i,j):
-        result[j][i] = matrix[i][j]
-    return result`,
-  example: `Matrix Addition:
-[1, 2]   [5, 6]   [6,  8]
-[3, 4] + [7, 8] = [10, 12]
+// Row i of the result is column i of A
+TRANSPOSE(A)
+    let m, n be the rows and columns of A
+    let T[0‥n-1][0‥m-1] be a new matrix
+    for i ← 0 to n - 1
+        for j ← 0 to m - 1
+            T[i][j] ← A[j][i]
+    return T
+`,
+  keySteps: [
+    "Addition needs equal shapes and adds matching cells; otherwise raise an error",
+    "Multiplication needs the column count of A to equal the row count of B",
+    "Each product cell C[i][j] is the sum of A[i][k] * B[k][j] over k",
+    "Transpose builds a new matrix whose row i is column i of the input, so an m x n matrix becomes n x m",
+  ],
+  procedures: {
+    "ADD-MATRICES": "add_matrices",
+    "MULTIPLY-MATRICES": "multiply_matrices",
+    TRANSPOSE: "transpose",
+  },
+  example: `a = [[1, 2], [3, 4]]
+b = [[5, 6], [7, 8]]
 
-Matrix Multiplication:
-[1, 2]   [5, 6]   [19, 22]
-[3, 4] × [7, 8] = [43, 50]
+  add_matrices adds matching cells
+  [1, 2]   [5, 6]   [ 6,  8]
+  [3, 4] + [7, 8] = [10, 12]
+add_matrices(a, b) -> [[6, 8], [10, 12]]
 
-Matrix Transpose:
-[1, 2, 3]    [1, 4]
-[4, 5, 6] →  [2, 5]
-             [3, 6]`,
+  multiply_matrices: cell (i, j) is row i of a times column j of b
+  [1, 2]   [5, 6]   [1*5 + 2*7, 1*6 + 2*8]   [19, 22]
+  [3, 4] x [7, 8] = [3*5 + 4*7, 3*6 + 4*8] = [43, 50]
+multiply_matrices(a, b) -> [[19, 22], [43, 50]]
+
+  transpose: rows become columns
+  [1, 2]    [1, 3]
+  [3, 4] -> [2, 4]
+transpose(a) -> [[1, 3], [2, 4]]
+transpose([[1, 2, 3], [4, 5, 6]]) -> [[1, 4], [2, 5], [3, 6]]  (works on any shape)
+`,
   implementation: `def add_matrices(a, b):
     if len(a) != len(b) or len(a[0]) != len(b[0]):
         raise ValueError("Matrices must have the same dimensions")

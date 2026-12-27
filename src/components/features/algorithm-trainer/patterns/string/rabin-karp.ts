@@ -7,33 +7,50 @@ export const rabinKarpPattern: AlgorithmPattern = {
   timeComplexity: "Average: O(n + m), Worst: O(nm) where n is text length and m is pattern length",
   spaceComplexity: "O(1)",
   category: "String",
-  pseudocode: `
-1. Calculate hash value of pattern
-2. Calculate hash value of first window of text
-3. For each position in text:
-   a. If current window hash matches pattern hash:
-      - Compare characters one by one
-      - If all characters match, return position
-   b. Calculate hash of next window using rolling hash
-4. Return -1 if pattern not found
-  `,
-  example: `Input:
-Text: "GEEKS FOR GEEKS"
-Pattern: "GEEK"
+  pseudocode: `// Returns the index of the first match, or -1
+RABIN-KARP(text, pattern)
+    d ← 256                             // alphabet size
+    q ← 101                             // prime modulus
+    m ← length(pattern)
+    n ← length(text)
+    if m > n
+        return -1
+    h ← d^(m - 1) mod q                 // weight of the leftmost character
+    p ← 0
+    t ← 0
+    for i ← 0 to m - 1
+        p ← (d · p + code(pattern[i])) mod q
+        t ← (d · t + code(text[i])) mod q
+    for i ← 0 to n - m
+        if p = t                        // equal hashes may be a collision
+            if text[i..i+m-1] = pattern, compared letter by letter
+                return i
+        if i < n - m                    // roll the hash to the next window
+            t ← (d · (t - code(text[i]) · h) + code(text[i + m])) mod q
+            if t < 0
+                t ← t + q
+    return -1
+`,
+  example: `rabin_karp("GEEKS FOR GEEKS", "GEEK") -> 0  (it returns the first match)
+  d = 256 (alphabet size), q = 101 (prime modulus)
 
-Step 1: Calculate pattern hash
-hash("GEEK") = 71 + 69 + 69 + 75 = 284
+  hash(s) = (s[0] * d^3 + s[1] * d^2 + s[2] * d + s[3]) mod q, computed left to right
+  hash("GEEK") = 27
 
-Step 2: Calculate first window hash
-hash("GEEK") = 71 + 69 + 69 + 75 = 284
-Match found at position 0
+  window 0 "GEEK": hash 27 == 27, compare the letters: equal, return 0
 
-Step 3: Move window
-hash("EEKS") = 69 + 69 + 75 + 83 = 296
-No match
+  If it kept going, each next hash comes from the previous one in O(1):
+  t = (d * (t - code(left letter) * d^3) + code(new letter)) mod q
+    window 1 "EEKS": 46
+    window 2 "EKS ": 46   (a different string with the same hash; equal hashes
+                           are only a hint, which is why the letters are compared)
+    ...
+    window 10 "GEEK": 27, a second match that is never reached
 
-Step 4: Continue until end
-Found matches at positions 0 and 10`,
+rabin_karp("FOR GEEKS", "GEEK") -> 4
+rabin_karp("GEEKS", "FOR") -> -1
+rabin_karp("AB", "ABC") -> -1  (pattern longer than text)
+`,
   implementation: `def rabin_karp(text, pattern):
     d = 256  # Number of characters in input alphabet
     q = 101  # A prime number
@@ -85,10 +102,13 @@ if result != -1:
 else:
     print("Pattern not found")`,
   keySteps: [
-    "Initialize hash parameters and calculate initial hash values",
-    "Use rolling hash to efficiently compute window hashes",
-    "Compare hash values and verify matches character by character",
-    "Handle hash value updates for next window",
-    "Return position of first match or -1 if not found",
+    "Return -1 if the pattern is longer than the text",
+    "Precompute h = d^(m - 1) mod q, the weight of the leftmost character",
+    "Hash the pattern and the first window of the text",
+    "At each window, if the hashes are equal, compare the letters and return the index on a real match",
+    "Roll the hash: remove the left character, shift, add the next character, and fix a negative result",
   ],
+  procedures: {
+    "RABIN-KARP": "rabin_karp",
+  },
 };

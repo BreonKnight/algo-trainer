@@ -10,4 +10,26 @@ describe("trainer patterns", () => {
     );
     expect(missing).toEqual([]);
   });
+
+  it("writes examples and code in Python, with no mangled names", () => {
+    const javascript = /console\.log|\b(const|let|var) \w+ =|===|!==|=>|;\s*$/m;
+    const problems: string[] = [];
+    for (const [key, p] of Object.entries(patterns as Record<string, Record<string, unknown>>)) {
+      for (const field of ["example", "pseudocode", "implementation", "description"]) {
+        const text = String(p[field] ?? "");
+        if (/(Pattern){2,}/.test(text)) problems.push(`${key} ${field}: mangled name`);
+        if (field !== "description" && javascript.test(text)) {
+          problems.push(`${key} ${field}: ${text.match(javascript)?.[0]}`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it("keeps Monster Hunter wording out of the normal pages", () => {
+    const themed = Object.entries(patterns as Record<string, Record<string, unknown>>)
+      .filter(([, p]) => /monster|hunter/i.test(JSON.stringify(p)))
+      .map(([key]) => key);
+    expect(themed).toEqual([]);
+  });
 });

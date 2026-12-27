@@ -7,16 +7,41 @@ export const greedyActivitySelectionPattern: AlgorithmPattern = {
   timeComplexity: "O(n log n) for sorting, O(n) after sorting",
   spaceComplexity: "O(n) for storing result",
   category: "Greedy Algorithms",
-  pseudocode: `1. Sort activities by finish time\n2. Select first activity\n3. For each remaining activity:\n   a. If start time >= last finish time:\n      - Select activity\n      - Update last finish time\n4. Return selected activities`,
-  example: `Activities: [(1,4), (3,5), (0,6), (5,7), (3,8), (5,9), (6,10), (8,11)]
-Sorted by finish: [(1,4), (3,5), (0,6), (5,7), (3,8), (5,9), (6,10), (8,11)]
+  pseudocode: `// activities is a nonempty list of (start, finish) pairs
+ACTIVITY-SELECTION(activities)
+    sort activities by finish time      // in place
+    selected ← [activities[0]]          // the first to finish is always safe to take
+    last_finish ← activities[0].finish
+    for i ← 1 to length(activities) - 1
+        if activities[i].start ≥ last_finish
+            append activities[i] to selected
+            last_finish ← activities[i].finish
+    return selected
+`,
+  keySteps: [
+    "Sort the activities by finish time (the list is sorted in place)",
+    "Take the first activity, since it finishes earliest, and record its finish time",
+    "Scan the rest in order and take each one that starts at or after the last finish time",
+    "Update the last finish time whenever an activity is taken",
+    "The input must not be empty, because the first activity is taken without a check",
+  ],
+  procedures: {
+    "ACTIVITY-SELECTION": "activity_selection",
+  },
+  example: `activity_selection([(1, 4), (3, 5), (0, 6), (5, 7), (3, 8), (5, 9), (6, 10), (8, 11)]) -> [(1,4),(5,7),(8,11)]
+  Already sorted by finish time. Take (1, 4); last finish = 4
+    (3, 5):  3 < 4, skip
+    (0, 6):  0 < 4, skip
+    (5, 7):  5 >= 4, take it; last finish = 7
+    (3, 8):  3 < 7, skip
+    (5, 9):  5 < 7, skip
+    (6, 10): 6 < 7, skip
+    (8, 11): 8 >= 7, take it; last finish = 11
+  Result: 3 activities
 
-Selected:
-1. (1,4)
-2. (5,7)
-3. (8,11)
-
-Result: 3 activities`,
+activity_selection([(5, 9), (1, 2), (3, 4)]) -> [(1,2),(3,4),(5,9)]
+  Sorting by finish time puts (1, 2) first; the other two follow without overlap.
+`,
   implementation: `def activity_selection(activities):
     # Sort activities by finish time
     activities.sort(key=lambda x: x[1])

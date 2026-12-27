@@ -7,18 +7,51 @@ export const digitDPPattern: AlgorithmPattern = {
   timeComplexity:
     "O(d * s * t) where d is number of digits, s is state size, t is tight constraint",
   spaceComplexity: "O(d * s * t)",
-  pseudocode: `1. Convert number to string for digit processing
-2. Define DP state: (position, tight, state)
-3. Initialize memoization table
-4. For each digit position:
-   a. For each possible state:
-      - Calculate transitions based on digit constraints
-      - Update DP table
-5. Return the result for the target state`,
-  example: `Problem: Count numbers with no consecutive 1s up to n=5
-Numbers: 0, 1, 2, 3, 4, 5
-Valid numbers: 0, 1, 2, 3, 4, 5
-Result: 6 numbers`,
+  pseudocode: `// Count the numbers 0..n whose decimal digits never have two 1s in a row
+COUNT-WITHOUT-CONSECUTIVE-ONES(n)
+    s ← decimal digits of n
+    len ← length(s)
+    return DP(0, true, 0)
+
+// pos: index of the digit being chosen
+// tight: the digits so far equal the prefix of s, so this digit is capped at s[pos]
+// prev: the digit placed just before
+DP(pos, tight, prev)                    // memoized on (pos, tight, prev)
+    if pos = len
+        return 1                        // one valid number has been built
+    if tight
+        limit ← s[pos]
+    else
+        limit ← 9
+    total ← 0
+    for d ← 0 to limit
+        new_tight ← tight and d = limit
+        if prev = 1 and d = 1
+            continue                    // two 1s in a row is not allowed
+        total ← total + DP(pos + 1, new_tight, d)
+    return total
+`,
+  example: `count_numbers_without_consecutive_ones(25) -> 25
+  Count the numbers from 0 to 25 whose decimal digits never have two 1s in a row.
+  Brute force would check all 26 numbers; only 11 breaks the rule, so the answer is 25.
+  Digit DP gets the same count by building numbers digit by digit, without listing them.
+
+  State: (pos, tight, prev)
+    pos   = which digit we are choosing
+    tight = the digits so far equal n's prefix, so this digit can be at most n's digit
+    prev  = the digit just placed (to forbid 1 after 1)
+
+  dp(0, tight=True, prev=0): the first digit can be 0, 1 or 2 (n starts with 2)
+    first digit 0: dp(1, False, 0) = 10   (00..09, the second digit is free)
+    first digit 1: dp(1, False, 1) = 9    (10, 12..19, the second digit cannot be 1)
+    first digit 2: dp(1, True, 2)  = 6    (20..25, still tight, so the second digit is 0..5)
+  Total: 10 + 9 + 6 = 25
+
+  Leading zeros make 7 look like 07; that is fine here because a 0 never breaks the rule.
+
+count_numbers_without_consecutive_ones(120) -> 110
+  The numbers 11, 110..119 are the 11 that break the rule out of 121.
+`,
   implementation: `from functools import lru_cache
 
 
@@ -42,10 +75,14 @@ def count_numbers_without_consecutive_ones(n):
     return dp(0, True, 0)`,
   category: "Dynamic Programming",
   keySteps: [
-    "Convert the number to string for digit processing",
-    "Define the DP state (position, tight constraint, state)",
-    "Implement the recursive DP function with memoization",
-    "Handle digit constraints and transitions",
-    "Calculate the final result",
+    "Write n as a string of digits and choose them one position at a time, left to right",
+    "Track three things: the position, whether the prefix still matches n (tight), and the previous digit",
+    "While tight, the current digit can go up to n's digit at that position; otherwise up to 9",
+    "Skip a 1 placed right after a 1, and count 1 when every position is filled",
+    "Memoize on (pos, tight, prev) so each state is solved once",
   ],
+  procedures: {
+    "COUNT-WITHOUT-CONSECUTIVE-ONES": "count_numbers_without_consecutive_ones",
+    DP: "dp",
+  },
 };

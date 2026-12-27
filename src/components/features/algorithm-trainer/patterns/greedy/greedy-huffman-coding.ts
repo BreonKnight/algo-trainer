@@ -7,8 +7,66 @@ export const greedyHuffmanCodingPattern: AlgorithmPattern = {
   timeComplexity: "O(n log n)",
   spaceComplexity: "O(n)",
   category: "Greedy Algorithms",
-  pseudocode: `1. Create a leaf node for each unique character and build a min heap\n2. While the heap has more than one node:\n   a. Extract two nodes with minimum frequencies\n   b. Create a new internal node with frequency equal to the sum of the two nodes\n   c. Make the first extracted node as left child and the second as right child\n   d. Add the new node to the heap\n3. The remaining node is the root of the Huffman tree\n4. Traverse the tree to assign codes to characters`,
-  example: `Characters: {a:5, b:9, c:12, d:13, e:16, f:45}\n\nStep 1: Create leaf nodes and heap\nStep 2: Combine nodes\n   - Combine a(5) and b(9) -> 14\n   - Combine c(12) and d(13) -> 25\n   - Combine 14 and e(16) -> 30\n   - Combine 25 and 30 -> 55\n   - Combine 55 and f(45) -> 100\n\nHuffman Tree:\n     100\n    /   \\\n   55    f(45)\n  /   \\\n30    25\n/ \\   / \\\n14  e c  d\n/ \\\na  b\n\nCodes:\na: 0000\nb: 0001\ne: 001\nc: 010\nd: 011\nf: 1`,
+  pseudocode: `// Build the Huffman tree from a map of character -> frequency
+BUILD-HUFFMAN-TREE(char_freq)
+    Q ← min priority queue keyed on frequency (ties go to the node inserted first)
+    for each (char, freq) in char_freq
+        INSERT(Q, new leaf node(char, freq))
+    while Q holds more than one node
+        x ← EXTRACT-MIN(Q)
+        y ← EXTRACT-MIN(Q)
+        z ← new internal node with frequency x.freq + y.freq
+        z.left ← x
+        z.right ← y
+        INSERT(Q, z)
+    return the only node left in Q      // the root
+
+// Walk the tree: a left edge adds 0, a right edge adds 1
+ASSIGN-CODES(node, code, codes)
+    if node ≠ NIL
+        if node is a leaf
+            codes[node.char] ← code
+        ASSIGN-CODES(node.left, code + "0", codes)
+        ASSIGN-CODES(node.right, code + "1", codes)
+    return codes
+`,
+  keySteps: [
+    "Put one leaf per character into a min heap ordered by frequency",
+    "Pop the two smallest nodes; the first popped becomes the left child of a new node whose frequency is their sum",
+    "Push the new node back and repeat until one node, the root, is left",
+    "Walk the tree from the root, adding 0 for a left edge and 1 for a right edge",
+    "Each leaf's path is its code, so frequent characters get shorter codes",
+  ],
+  procedures: {
+    "BUILD-HUFFMAN-TREE": "build_huffman_tree",
+    "ASSIGN-CODES": "assign_codes",
+  },
+  example: `root = build_huffman_tree({"a": 5, "b": 9, "c": 12, "d": 13, "e": 16, "f": 45})
+  Always merge the two smallest. The first one popped becomes the left child.
+    a(5) + b(9)    -> 14
+    c(12) + d(13)  -> 25
+    14 + e(16)     -> 30
+    25 + 30        -> 55
+    f(45) + 55     -> 100
+
+              100
+            0/   \\1
+          f(45)   55
+                0/   \\1
+               25     30
+             0/ \\1  0/  \\1
+            c    d  14   e
+                  0/ \\1
+                  a   b
+
+  The root holds the total frequency, 100.
+assign_codes(root) -> {"f": "0", "c": "100", "d": "101", "a": "1100", "b": "1101", "e": "111"}
+  The most common letter, f, gets one bit. Total bits:
+  45*1 + 12*3 + 13*3 + 5*4 + 9*4 + 16*3 = 224, against 300 for a fixed 3 bit code.
+
+assign_codes(build_huffman_tree({"x": 3})) -> {"x": ""}
+  With a single character the root is a leaf, so its code is the empty string.
+`,
   implementation: `import heapq
 from itertools import count
 

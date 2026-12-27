@@ -6,44 +6,53 @@ export const kahnsTopologicalSortPattern: AlgorithmPattern = {
     "An algorithm for finding a topological ordering of vertices in a directed acyclic graph (DAG). It works by repeatedly removing vertices with no incoming edges and adding them to the topological order.",
   timeComplexity: "O(V + E) where V is the number of vertices and E is the number of edges",
   spaceComplexity: "O(V) for storing the in-degree array and queue",
-  pseudocode: `1. Calculate in-degree for each vertex
-2. Add all vertices with in-degree 0 to a queue
-3. While queue is not empty:
-   a. Remove a vertex from queue
-   b. Add it to the topological order
-   c. For each neighbor of the vertex:
-      - Decrease its in-degree by 1
-      - If in-degree becomes 0, add to queue
-4. If topological order contains all vertices, return it
-   Otherwise, the graph has a cycle`,
-  example: `Input: Directed Acyclic Graph
-Vertices: 5
-Edges: (0,1), (0,2), (1,3), (2,3), (3,4)
+  pseudocode: `// G has vertices 0 to n - 1; returns NIL if G has a cycle
+KAHN-TOPOLOGICAL-SORT(G)
+    for v ← 0 to n - 1
+        inDegree[v] ← 0
+    for u ← 0 to n - 1
+        for each v in G.Adj[u]
+            inDegree[v] ← inDegree[v] + 1
+    Q ← ∅
+    for v ← 0 to n - 1
+        if inDegree[v] = 0
+            ENQUEUE(Q, v)
+    order ← empty list
+    count ← 0
+    while Q ≠ ∅
+        u ← DEQUEUE(Q)
+        append u to order
+        count ← count + 1
+        for each v in G.Adj[u]
+            inDegree[v] ← inDegree[v] - 1     // remove edge (u, v)
+            if inDegree[v] = 0
+                ENQUEUE(Q, v)
+    if count = n
+        return order
+    return NIL          // vertices on a cycle never reach in degree 0
+`,
+  example: `g = Graph(5)
+for u, v in [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4]]:
+    g.add_edge(u, v)
+      0 -> 1 -> 3 -> 4
+      0 -> 2 -> 3
 
-Step 1: Calculate in-degrees
-Vertex 0: 0
-Vertex 1: 1
-Vertex 2: 1
-Vertex 3: 2
-Vertex 4: 1
+  In degrees: 0:0  1:1  2:1  3:2  4:1, so the queue starts as [0]
+  dequeue 0: 1 and 2 drop to 0, queue [1, 2]           order [0]
+  dequeue 1: 3 drops to 1                              order [0, 1]
+  dequeue 2: 3 drops to 0, queue [3]                   order [0, 1, 2]
+  dequeue 3: 4 drops to 0, queue [4]                   order [0, 1, 2, 3]
+  dequeue 4                                            order [0, 1, 2, 3, 4]
+  All 5 vertices were output, so there is no cycle.
 
-Step 2: Add vertex 0 to queue (in-degree = 0)
+g.topological_sort() -> [0, 1, 2, 3, 4]
 
-Step 3: Process queue
-- Remove 0, add to order [0]
-- Decrease in-degree of 1 and 2
-- Add 1 and 2 to queue (in-degree = 0)
-- Remove 1, add to order [0,1]
-- Decrease in-degree of 3
-- Remove 2, add to order [0,1,2]
-- Decrease in-degree of 3
-- Add 3 to queue (in-degree = 0)
-- Remove 3, add to order [0,1,2,3]
-- Decrease in-degree of 4
-- Add 4 to queue (in-degree = 0)
-- Remove 4, add to order [0,1,2,3,4]
-
-Final topological order: [0,1,2,3,4]`,
+c = Graph(3)
+for u, v in [[0, 1], [1, 2], [2, 1]]:
+    c.add_edge(u, v)
+  1 and 2 point at each other, so neither ever reaches in degree 0.
+c.topological_sort() -> None
+`,
   implementation: `from collections import deque
 from typing import Optional, List
 
@@ -87,15 +96,13 @@ class Graph:
         return order if count == self.vertices else None`,
   category: "Graph",
   keySteps: [
-    "1. Calculate in-degree for each vertex in the graph",
-    "2. Initialize a queue with vertices having in-degree 0",
-    "3. Process the queue by removing vertices and updating in-degrees",
-    "4. Add processed vertices to the topological order",
-    "5. Check if all vertices were processed to detect cycles",
-    "6. Use adjacency list for efficient neighbor traversal",
-    "7. Handle edge cases like empty graphs and disconnected components",
-    "8. Consider using a priority queue for lexicographically smallest order",
-    "9. Track visited vertices to detect cycles",
-    "10. Return null if a cycle is detected",
+    "Count the incoming edges (in degree) of every vertex",
+    "Enqueue every vertex with in degree 0",
+    "Dequeue a vertex, append it to the order, and lower the in degree of each of its neighbors",
+    "Enqueue a neighbor as soon as its in degree reaches 0",
+    "If fewer than n vertices were output, the graph has a cycle and the result is None",
   ],
+  procedures: {
+    "KAHN-TOPOLOGICAL-SORT": "topological_sort",
+  },
 };

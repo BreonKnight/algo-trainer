@@ -6,45 +6,54 @@ export const zigzagTraversalPattern: AlgorithmPattern = {
     "A level-order traversal of a binary tree where nodes are visited in alternating directions (left-to-right, then right-to-left).",
   timeComplexity: "O(n)",
   spaceComplexity: "O(n)",
-  pseudocode: `
+  pseudocode: `// Level order with a queue; every other level is built right to left
 ZIGZAG-TRAVERSAL(root)
     if root = NIL
-        return empty array
-    
-    result = empty array
-    queue = empty queue
-    ENQUEUE(queue, root)
-    left-to-right = TRUE
-    
-    while queue is not empty
-        level-size = size of queue
-        current-level = empty array
-        
-        for i = 1 to level-size
-            node = DEQUEUE(queue)
-            if left-to-right
-                APPEND(current-level, node.val)
+        return []
+    result ← []
+    Q ← [root]
+    left_to_right ← TRUE
+    while Q is not empty
+        size ← |Q|                      // nodes on this level
+        level ← []
+        repeat size times
+            node ← DEQUEUE(Q)
+            if left_to_right
+                append node.val to the end of level
             else
-                PREPEND(current-level, node.val)
-            
+                insert node.val at the front of level
             if node.left ≠ NIL
-                ENQUEUE(queue, node.left)
+                ENQUEUE(Q, node.left)
             if node.right ≠ NIL
-                ENQUEUE(queue, node.right)
-        
-        APPEND(result, current-level)
-        left-to-right = ¬left-to-right
-    
-    return result`,
-  example: `# Example usage:
-root = TreeNode(3)
-root.left = TreeNode(9)
-root.right = TreeNode(20)
-root.right.left = TreeNode(15)
-root.right.right = TreeNode(7)
+                ENQUEUE(Q, node.right)
+        append level to result
+        left_to_right ← not left_to_right
+    return result
+`,
+  keySteps: [
+    "Return an empty list for an empty tree; otherwise start a queue with the root and a left to right flag",
+    "Record the queue length so one pass of the loop handles exactly one level",
+    "Dequeue each node, adding its value to the end of the level list, or to the front when the flag is off",
+    "Always enqueue the left child before the right child, so the queue itself stays in left to right order",
+    "Append the level to the result and flip the flag",
+  ],
+  procedures: {
+    "ZIGZAG-TRAVERSAL": "zigzag_traversal",
+  },
+  example: `root = TreeNode(3, TreeNode(9), TreeNode(20, TreeNode(15), TreeNode(7)))
+      3
+     / \\
+    9   20
+       /  \\
+      15   7
 
-result = zigzag_traversal(root)
-print(result)  # [[3], [20, 9], [15, 7]]`,
+zigzag_traversal(root) -> [[3], [20, 9], [15, 7]]
+  level 0, left to right: queue [3]       level [3]
+  level 1, right to left: queue [9, 20]   9 then 20 go to the front, level [20, 9]
+  level 2, left to right: queue [15, 7]   level [15, 7]
+
+zigzag_traversal(None) -> []
+`,
   implementation: `class TreeNode:
     def __init__(self, val=0, left=None, right=None):
         self.val = val

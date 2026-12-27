@@ -7,29 +7,54 @@ export const floydCycleDetectionPattern: AlgorithmPattern = {
   timeComplexity: "O(n)",
   spaceComplexity: "O(1)",
   category: "Graph",
-  pseudocode: `slow = fast = head
-while fast and fast.next:
-    slow = slow.next
-    fast = fast.next.next
-    if slow is fast:            # Phase 1: they met inside the cycle
-        slow = head
-        while slow is not fast: # Phase 2: walk both one step at a time
-            slow = slow.next
-            fast = fast.next
-        return slow             # The first node of the cycle
-return None                     # fast reached the end: no cycle`,
-  example: `List: 1 -> 2 -> 3 -> 4 -> 5 -> back to 3
+  pseudocode: `// Phase 1: fast gains one step per turn, so inside a cycle it catches slow
+HAS-CYCLE(head)
+    slow ← head
+    fast ← head
+    while fast ≠ NIL and fast.next ≠ NIL
+        slow ← slow.next
+        fast ← fast.next.next
+        if slow = fast
+            return TRUE
+    return FALSE
 
-Phase 1 (slow, fast):
-start (1, 1)
-step 1 (2, 3)
-step 2 (3, 5)
-step 3 (4, 4) -> they meet at 4
+// Phase 2: the cycle start is as far from head as it is from the meeting point
+FIND-CYCLE-START(head)
+    slow ← head
+    fast ← head
+    while fast ≠ NIL and fast.next ≠ NIL
+        slow ← slow.next
+        fast ← fast.next.next
+        if slow = fast
+            slow ← head
+            while slow ≠ fast
+                slow ← slow.next
+                fast ← fast.next
+            return slow
+    return NIL                              // fast ran off the end: no cycle
+`,
+  example: `nodes = [ListNode(v) for v in range(1, 6)]
+for a, b in zip(nodes, nodes[1:]):
+    a.next = b
+nodes[4].next = nodes[2]
+head = nodes[0]
+  List: 1 -> 2 -> 3 -> 4 -> 5 -> back to 3
 
-Phase 2: slow goes back to 1, fast stays at 4
-(1, 4) -> (2, 5) -> (3, 3) -> they meet at 3
+has_cycle(head) -> True
+  Phase 1 (slow, fast):
+  start   (1, 1)
+  step 1  (2, 3)
+  step 2  (3, 5)
+  step 3  (4, 4)   they meet at 4
 
-has_cycle(head) -> True, find_cycle_start(head).val -> 3`,
+find_cycle_start(head).val -> 3
+  Phase 2: slow goes back to 1, fast stays at 4
+  (1, 4), then (2, 5), then (3, 3): they meet at 3
+
+straight = ListNode(1, ListNode(2, ListNode(3)))
+has_cycle(straight) -> False
+find_cycle_start(straight) -> None
+`,
   implementation: `class ListNode:
     def __init__(self, val=0, next=None):
         self.val = val
@@ -71,9 +96,14 @@ for a, b in zip(nodes, nodes[1:]):
 nodes[-1].next = nodes[2]
 print(has_cycle(nodes[0]), find_cycle_start(nodes[0]).val)  # True 3`,
   keySteps: [
-    "Move slow one step and fast two steps until they meet or fast reaches the end",
-    "If they meet, there is a cycle",
-    "Move one pointer back to the head",
-    "Move both one step at a time; they meet at the start of the cycle",
+    "Start slow and fast at the head",
+    "Move slow one step and fast two steps per turn",
+    "If fast reaches the end there is no cycle; if they meet there is one",
+    "To find the start, reset slow to the head and move both one step at a time",
+    "The node where they meet again is the first node of the cycle",
   ],
+  procedures: {
+    "HAS-CYCLE": "has_cycle",
+    "FIND-CYCLE-START": "find_cycle_start",
+  },
 };

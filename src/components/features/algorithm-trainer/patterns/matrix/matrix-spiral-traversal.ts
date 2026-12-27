@@ -8,45 +8,56 @@ export const matrixSpiralTraversalPattern: AlgorithmPattern = {
   spaceComplexity: "O(1) for traversal, O(m*n) if storing results",
   category: "Matrix",
   difficulty: "Medium",
-  pseudocode: `function spiralTraversal(matrix):
-    if matrix is empty:
+  pseudocode: `// Walk the outer ring clockwise, shrink the bounds, repeat
+SPIRAL-TRAVERSAL(A)
+    if A has no rows or no columns
         return []
-    
-    result = []
-    top = 0, bottom = rows-1
-    left = 0, right = cols-1
-    
-    while top <= bottom and left <= right:
-        # Traverse top row
-        for j from left to right:
-            result.push(matrix[top][j])
-        top++
-        
-        # Traverse right column
-        for i from top to bottom:
-            result.push(matrix[i][right])
-        right--
-        
-        if top <= bottom:
-            # Traverse bottom row
-            for j from right to left:
-                result.push(matrix[bottom][j])
-            bottom--
-        
-        if left <= right:
-            # Traverse left column
-            for i from bottom to top:
-                result.push(matrix[i][left])
-            left++
-    
-    return result`,
-  example: `Matrix:
-[1,  2,  3,  4]
-[5,  6,  7,  8]
-[9,  10, 11, 12]
-[13, 14, 15, 16]
-
-Spiral Traversal: 1,2,3,4,8,12,16,15,14,13,9,5,6,7,11,10`,
+    result ← []
+    top ← 0
+    bottom ← rows(A) - 1
+    left ← 0
+    right ← columns(A) - 1
+    while top ≤ bottom and left ≤ right
+        for j ← left to right                   // top row
+            append A[top][j] to result
+        top ← top + 1
+        for i ← top to bottom                   // right column
+            append A[i][right] to result
+        right ← right - 1
+        if top ≤ bottom                         // bottom row, if one is left
+            for j ← right downto left
+                append A[bottom][j] to result
+            bottom ← bottom - 1
+        if left ≤ right                         // left column, if one is left
+            for i ← bottom downto top
+                append A[i][left] to result
+            left ← left + 1
+    return result
+`,
+  keySteps: [
+    "Keep four bounds: top, bottom, left and right",
+    "Read the top row and move top down, then read the right column and move right in",
+    "Read the bottom row and move bottom up only if a row is still left",
+    "Read the left column and move left in only if a column is still left",
+    "Repeat while top <= bottom and left <= right",
+  ],
+  procedures: {
+    "SPIRAL-TRAVERSAL": "spiral_traversal",
+  },
+  example: `grid = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]
+  [ 1,  2,  3,  4]
+  [ 5,  6,  7,  8]
+  [ 9, 10, 11, 12]
+  [13, 14, 15, 16]
+  first ring: top row 1 2 3 4 (top = 1), right column 8 12 16 (right = 2),
+    bottom row 15 14 13 (bottom = 2), left column 9 5 (left = 1)
+  second ring: top row 6 7 (top = 2), right column 11 (right = 1),
+    bottom row 10 (bottom = 1), left column has no rows left (left = 2)
+  now top > bottom, so the loop stops
+spiral_traversal(grid) -> [1, 2, 3, 4, 8, 12, 16, 15, 14, 13, 9, 5, 6, 7, 11, 10]
+spiral_traversal([[1], [2], [3]]) -> [1, 2, 3]
+spiral_traversal([]) -> []
+`,
   implementation: `def spiral_traversal(matrix):
     if not matrix or not matrix[0]:
         return []

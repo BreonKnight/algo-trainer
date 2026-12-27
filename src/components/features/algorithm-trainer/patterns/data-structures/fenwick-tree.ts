@@ -6,38 +6,47 @@ export const fenwickTreePattern: AlgorithmPattern = {
     "A Fenwick Tree (or Binary Indexed Tree) is a data structure that can efficiently update elements and calculate prefix sums in a table of numbers.",
   timeComplexity: "O(log n)",
   spaceComplexity: "O(n)",
-  pseudocode: `class FenwickTree:
-    def __init__(self, size):
-        self.size = size
-        self.tree = [0] * (size + 1)
+  pseudocode: `// Indices are 1 based; tree[i] holds the sum of the last (i & -i) values ending at position i
+FENWICK-TREE(n)
+    tree[0 .. n] ← all 0
 
-    def update(self, i, delta):
-        while i <= self.size:
-            self.tree[i] += delta
-            i += i & -i  # Get the least significant bit
+UPDATE(i, delta)
+    while i ≤ n
+        tree[i] ← tree[i] + delta
+        i ← i + (i & -i)                 // move to the next range that covers i
 
-    def query(self, i):
-        sum = 0
-        while i > 0:
-            sum += self.tree[i]
-            i -= i & -i  # Get the least significant bit
-        return sum
+QUERY(i)                                // sum of positions 1 .. i
+    sum ← 0
+    while i > 0
+        sum ← sum + tree[i]
+        i ← i - (i & -i)                 // drop the lowest set bit
+    return sum
 
-    def range_query(self, l, r):
-        return self.query(r) - self.query(l - 1)`,
-  example: `# Create a Fenwick Tree of size 5
-fenwick_tree = FenwickTree(5)
+RANGE-QUERY(l, r)                       // sum of positions l .. r
+    return QUERY(r) - QUERY(l - 1)
+`,
+  example: `ft = FenwickTree(5)
+  values to add at positions 1..5: [3, 2, 5, 1, 4]
+ft.update(1, 3)
+  touches tree[1], tree[2], tree[4]
+ft.update(2, 2)
+  touches tree[2], tree[4]
+ft.update(3, 5)
+  touches tree[3], tree[4]
+ft.update(4, 1)
+ft.update(5, 4)
+ft.tree -> [0, 3, 5, 5, 11, 4]
+  tree[2] = 3 + 2, tree[4] = 3 + 2 + 5 + 1, tree[0] is unused
 
-# Update values
-fenwick_tree.update(1, 3)
-fenwick_tree.update(2, 2)
-fenwick_tree.update(3, 5)
-fenwick_tree.update(4, 1)
-fenwick_tree.update(5, 4)
+ft.query(3) -> 10
+  i = 3 adds tree[3] = 5, then i = 2 adds tree[2] = 5, then i = 0 stops
+ft.range_query(2, 4) -> 8
+  query(4) - query(1) = 11 - 3
 
-# Query prefix sums
-print(fenwick_tree.query(3))  # 10 (3 + 2 + 5)
-print(fenwick_tree.range_query(2, 4))  # 8 (2 + 5 + 1)`,
+ft.update(3, -5)
+  position 3 drops from 5 to 0
+ft.query(5) -> 10
+`,
   implementation: `class FenwickTree:
     def __init__(self, size):
         self.size = size
@@ -59,10 +68,15 @@ print(fenwick_tree.range_query(2, 4))  # 8 (2 + 5 + 1)`,
         return self.query(r) - self.query(l - 1)`,
   category: "Data Structures",
   keySteps: [
-    "1. Initialize the Fenwick Tree with a given size",
-    "2. Implement the update operation to add a delta to an index",
-    "3. Implement the query operation to get prefix sums",
-    "4. Implement the range query operation to get sums between indices",
-    "5. Use bit manipulation for efficient updates and queries",
+    "Keep a 1 based array where tree[i] stores the sum of the last (i & -i) positions ending at i",
+    "To add delta at position i, add it to tree[i] and move up with i += i & -i until past n",
+    "To get the prefix sum up to i, add tree[i] and move down with i -= i & -i until i is 0",
+    "A range sum l..r is query(r) minus query(l - 1)",
   ],
+  procedures: {
+    "FENWICK-TREE": "FenwickTree",
+    UPDATE: "update",
+    QUERY: "query",
+    "RANGE-QUERY": "range_query",
+  },
 };

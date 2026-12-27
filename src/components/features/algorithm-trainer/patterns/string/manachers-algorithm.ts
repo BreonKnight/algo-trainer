@@ -7,26 +7,70 @@ export const manachersAlgorithmPattern: AlgorithmPattern = {
   timeComplexity: "O(n)",
   spaceComplexity: "O(n)",
   category: "String",
-  pseudocode: `
-Manacher's steps:
-1. Transform string by adding boundaries:
-   - Insert special char between each char
-   - Add special chars at start and end
-2. For each center position i:
-   a. Use previously computed values if possible
-   b. Expand around center while matches found
-   c. Update right boundary and center
-3. Extract palindrome lengths from array
-`,
-  example: `String: "ababa"
-Transform: "#a#b#a#b#a#"
-Centers:   0123456789
-P array:   [0,1,0,3,0,5,0,3,0,1,0]
+  pseudocode: `// "#" between letters makes every palindrome odd length in t
+// p[i] = radius of the palindrome centered at t[i]; [.., right] is the rightmost one found
+MANACHER(s)
+    t ← "#" + s with "#" between letters + "#"
+    n ← length(t)
+    p[0..n-1] ← 0
+    center ← 0
+    right ← 0
+    for i ← 0 to n - 1
+        if i < right
+            mirror ← 2 · center - i
+            p[i] ← min(right - i, p[mirror])     // reuse the mirror's radius
+        a ← i + p[i] + 1
+        b ← i - p[i] - 1
+        while a < n and b ≥ 0 and t[a] = t[b]
+            p[i] ← p[i] + 1
+            a ← a + 1
+            b ← b - 1
+        if i + p[i] > right
+            center ← i
+            right ← i + p[i]
+    return p
 
-Palindromes found:
-- a (length 1)
-- aba (length 3)
-- ababa (length 5)`,
+// The longest palindrome at each center, each listed once
+FIND-PALINDROMES(s)
+    p ← MANACHER(s)
+    palindromes ← empty list
+    for i ← 0 to length(p) - 1
+        if p[i] > 0
+            start ← ⌊(i - p[i]) / 2⌋              // radius in t equals length in s
+            palindrome ← s[start..start + p[i] - 1]
+            if palindrome is not in palindromes
+                append palindrome to palindromes
+    return palindromes
+`,
+  keySteps: [
+    'Put "#" around and between the letters so every palindrome in t has odd length',
+    "Track the center and right edge of the palindrome that reaches furthest right",
+    "For i inside that palindrome, start p[i] at min(right - i, p[mirror])",
+    "Expand around i while the characters on both sides match",
+    "A radius p[i] in t is a palindrome of length p[i] in s starting at (i - p[i]) // 2",
+  ],
+  procedures: {
+    MANACHER: "manacher",
+    "FIND-PALINDROMES": "find_palindromes",
+  },
+  example: `manacher("ababa") -> [0, 1, 0, 3, 0, 5, 0, 3, 0, 1, 0]
+
+  t = "#a#b#a#b#a#"
+  index:  0  1  2  3  4  5  6  7  8  9  10
+  t:      #  a  #  b  #  a  #  b  #  a  #
+  p:      0  1  0  3  0  5  0  3  0  1  0
+
+  p[5] = 5: the whole string "ababa" is centered at t[5].
+  At i = 7, i < right = 10, so p[7] starts at min(10 - 7, p[3]) = 3
+  and the next comparison (t[11] is past the end) stops it.
+
+find_palindromes("ababa") -> ["a", "aba", "ababa"]
+  Only the longest palindrome at each center is kept, so "b" and "bab"
+  (centered at t[3] and t[7], whose longest is "aba") are not listed.
+
+find_palindromes("abba") -> ["a", "b", "abba"]
+  "abba" comes from p[4] = 4 at the "#" between the two b's, an even length palindrome.
+`,
   implementation: `def manacher(s):
     # Transform string
     t = '#' + '#'.join(s) + '#'

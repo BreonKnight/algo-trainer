@@ -7,30 +7,64 @@ export const kadanesAlgorithmPattern: AlgorithmPattern = {
     "A dynamic programming algorithm for finding the maximum subarray sum in a one-dimensional array.",
   timeComplexity: "O(n)",
   spaceComplexity: "O(1)",
-  pseudocode: `
-Kadane's Algorithm steps:
-1. Initialize:
-   - current_sum = max_sum = arr[0]
-2. For each element from index 1:
-   a. current_sum = max(element, current_sum + element)
-   b. max_sum = max(max_sum, current_sum)
-3. Return max_sum
+  pseudocode: `// Largest sum of a contiguous subarray, and the subarray itself
+KADANE(A)
+    if A is empty
+        return 0
+    current ← A[0]
+    best ← A[0]
+    start ← 0
+    end ← 0
+    temp_start ← 0                      // where the current run began
+    for i ← 1 to length(A) - 1
+        if A[i] > current + A[i]
+            current ← A[i]              // start a new run at i
+            temp_start ← i
+        else
+            current ← current + A[i]    // extend the current run
+        if current > best
+            best ← current
+            start ← temp_start
+            end ← i
+    return (best, A[start‥end])
+
+// Same scan without tracking the subarray
+KADANE-SIMPLE(A)
+    if A is empty
+        return 0
+    current ← A[0]
+    best ← A[0]
+    for each x in A[1‥length(A) - 1]
+        current ← max(x, current + x)
+        best ← max(best, current)
+    return best
 `,
-  example: `Array: [-2, 1, -3, 4, -1, 2, 1, -5, 4]
-
-Steps:
--2: curr=-2, max=-2
-1:  curr=1,  max=1
--3: curr=-2, max=1
-4:  curr=4,  max=4
--1: curr=3,  max=4
-2:  curr=5,  max=5
-1:  curr=6,  max=6
--5: curr=1,  max=6
-4:  curr=5,  max=6
-
-Maximum subarray sum: 6
-Subarray: [4, -1, 2, 1]`,
+  keySteps: [
+    "Start both the running sum and the best sum at the first element",
+    "At each element, either extend the current run or start a new run there, whichever gives the larger sum",
+    "Remember where a new run starts so the best subarray can be returned",
+    "Whenever the running sum beats the best, record it along with its start and end",
+    "An empty array returns 0",
+  ],
+  procedures: {
+    KADANE: "kadanes_algorithm",
+    "KADANE-SIMPLE": "kadanes_algorithm_simple",
+  },
+  example: `arr = [-2, 1, -3, 4, -1, 2, 1, -5, 4]
+  start with current = best = -2
+  i  A[i]  current  best  subarray so far
+  1    1      1       1   [1]        (1 > -2 + 1, new run at 1)
+  2   -3     -2       1   [1]
+  3    4      4       4   [4]        (4 > -2 + 4, new run at 3)
+  4   -1      3       4   [4]
+  5    2      5       5   [4, -1, 2]
+  6    1      6       6   [4, -1, 2, 1]
+  7   -5      1       6   [4, -1, 2, 1]
+  8    4      5       6   [4, -1, 2, 1]
+kadanes_algorithm(arr) -> (6, [4, -1, 2, 1])
+kadanes_algorithm_simple(arr) -> 6
+kadanes_algorithm([-3, -1, -2]) -> (-1, [-1])  (all negative: the best is the largest single element)
+`,
   implementation: `def kadanes_algorithm(arr):
     if not arr:
         return 0

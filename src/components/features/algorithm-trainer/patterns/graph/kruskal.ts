@@ -5,25 +5,74 @@ export const kruskalPattern: AlgorithmPattern = {
   description: "Find a minimum spanning tree in a weighted undirected graph",
   timeComplexity: "O(E log E)",
   spaceComplexity: "O(V)",
-  pseudocode: `1. Sort all edges by weight
-2. Initialize disjoint set for all vertices
-3. For each edge (u,v) in sorted order:
-   - If u and v are not in same set:
-     - Add edge to MST
-     - Union sets of u and v`,
-  example: `Graph (Monster Hunter Rise Camp Connections):
-Kamura Village --- Base Camp A (3)
-Base Camp A --- Base Camp B (4)
-Base Camp B --- Sub Camp 1 (2)
-Sub Camp 1 --- Kamura Village (5)
-Base Camp A --- Sub Camp 1 (1)
+  pseudocode: `// G.Adj[u] maps each neighbor v to the weight w(u, v); G is undirected
+KRUSKAL(G)
+    edges ← empty list
+    for each vertex u in G.V
+        for each (v, w) in G.Adj[u]
+            if u < v                             // list each undirected edge once
+                append (w, u, v) to edges
+    sort edges by weight
+    UNION-FIND(G.V)
+    mst ← empty list
+    for each (w, u, v) in edges
+        if FIND(u) ≠ FIND(v)                     // skip edges that would close a cycle
+            UNION(u, v)
+            append (u, v, w) to mst
+    return mst
 
-Minimum Spanning Tree:
-Base Camp A --- Sub Camp 1 (1)
-Sub Camp 1 --- Base Camp B (2)
-Kamura Village --- Base Camp A (3)
+UNION-FIND(V)
+    for each v in V
+        parent[v] ← v
+        rank[v] ← 0
 
-Total Cost: 6`,
+FIND(x)
+    if parent[x] ≠ x
+        parent[x] ← FIND(parent[x])              // path compression
+    return parent[x]
+
+UNION(x, y)
+    px ← FIND(x)
+    py ← FIND(y)
+    if px = py
+        return
+    if rank[px] < rank[py]
+        exchange px with py
+    parent[py] ← px                              // shorter tree under the taller
+    if rank[px] = rank[py]
+        rank[px] ← rank[px] + 1
+`,
+  keySteps: [
+    "List every undirected edge once as (weight, u, v)",
+    "Sort the edges by weight",
+    "Start a union find with every vertex in its own set",
+    "Take each edge in order if its ends are in different sets, and union them",
+    "Skip edges whose ends are already connected; the taken edges form the MST",
+  ],
+  procedures: {
+    KRUSKAL: "kruskal",
+    "UNION-FIND": "UnionFind",
+    FIND: "find",
+    UNION: "union",
+  },
+  example: `graph = {"A": {"B": 3, "D": 5}, "B": {"A": 3, "C": 4, "D": 1}, "C": {"B": 4, "D": 2}, "D": {"A": 5, "B": 1, "C": 2}}
+
+      A --3-- B
+      |     / |
+      5   1   4
+      | /     |
+      D --2-- C
+
+  Sort every edge by weight and take it unless both ends are already connected:
+  B-D (1): take
+  C-D (2): take
+  A-B (3): take
+  B-C (4): B and C are already connected through D, skip
+  A-D (5): skip
+  Total weight 1 + 2 + 3 = 6
+
+kruskal(graph) -> [("B", "D", 1), ("C", "D", 2), ("A", "B", 3)]  (total weight 6)
+`,
   implementation: `class UnionFind:
     def __init__(self, vertices):
         self.parent = {v: v for v in vertices}

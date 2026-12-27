@@ -6,19 +6,37 @@ export const dynamicProgrammingIterativePattern: AlgorithmPattern = {
     "A bottom-up approach to dynamic programming that solves problems by building solutions iteratively from smaller subproblems.",
   timeComplexity: "O(n)",
   spaceComplexity: "O(n) or O(1) with optimization",
-  pseudocode: `1. Initialize the DP table/array with base cases
-2. For each state from smallest to largest:
-   a. Calculate the current state using previously computed states
-   b. Store the result in the DP table
-3. Return the solution for the target state`,
-  example: `Problem: Climbing stairs (n steps)
-State: dp[i] = ways to reach step i
-Base cases: dp[0] = 1, dp[1] = 1
-Recurrence: dp[i] = dp[i-1] + dp[i-2]
+  pseudocode: `// dp[i] = number of ways to climb i steps taking 1 or 2 steps at a time
+CLIMB-STAIRS(n)
+    if n ≤ 1
+        return 1
+    dp[0] ← 1
+    dp[1] ← 1
+    for i ← 2 to n
+        dp[i] ← dp[i - 1] + dp[i - 2]
+    return dp[n]
 
-For n = 3:
-dp = [1, 1, 2, 3]
-Result: 3 ways to climb 3 steps`,
+// Same recurrence, keeping only the last two values
+CLIMB-STAIRS-OPTIMIZED(n)
+    if n ≤ 1
+        return 1
+    prev ← 1
+    curr ← 1
+    repeat n - 1 times
+        (prev, curr) ← (curr, prev + curr)
+    return curr
+`,
+  example: `climb_stairs(5) -> 8
+  dp[i] = ways to reach step i, with dp[0] = 1 and dp[1] = 1
+    i:  0  1  2  3  4  5
+    dp: 1  1  2  3  5  8
+  dp[5] = dp[4] + dp[3] = 5 + 3 = 8
+
+climb_stairs_optimized(5) -> 8
+  (prev, curr) moves through (1, 2), (2, 3), (3, 5), (5, 8)
+
+climb_stairs(1) -> 1
+`,
   implementation: `def climb_stairs(n):
     if n <= 1:
         return 1
@@ -38,10 +56,14 @@ def climb_stairs_optimized(n):
     return curr`,
   category: "Dynamic Programming",
   keySteps: [
-    "Identify the problem's states and transitions",
-    "Define base cases for smallest subproblems",
-    "Determine the order of state computation",
-    "Implement the iterative solution",
-    "Optimize space complexity if possible",
+    "Return 1 right away when n is 0 or 1",
+    "Set the base cases dp[0] = 1 and dp[1] = 1",
+    "Fill dp[i] = dp[i - 1] + dp[i - 2] from i = 2 up to n, since the last move is one step or two",
+    "Return dp[n]",
+    "The optimized version keeps only the last two values, so it uses O(1) space",
   ],
+  procedures: {
+    "CLIMB-STAIRS": "climb_stairs",
+    "CLIMB-STAIRS-OPTIMIZED": "climb_stairs_optimized",
+  },
 };

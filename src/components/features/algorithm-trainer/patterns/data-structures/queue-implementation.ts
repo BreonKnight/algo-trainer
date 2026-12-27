@@ -7,14 +7,60 @@ export const queueImplementationPattern: AlgorithmPattern = {
   timeComplexity: "Enqueue/Dequeue: O(1)",
   category: "Data Structures",
   spaceComplexity: "O(n) for n elements",
-  pseudocode: `Queue operations:\n1. enqueue(element):\n   - Add element to rear\n2. dequeue():\n   - Remove and return front element\n3. front():\n   - Return front element without removing\n4. isEmpty():\n   - Return true if queue empty\n5. size():
-   - Return number of elements`,
+  pseudocode: `// Q.items is a double ended queue: add at the back, remove from the front, both in O(1)
+QUEUE(Q)
+    Q.items ← empty deque
+
+ENQUEUE(Q, x)
+    append x to the back of Q.items
+
+DEQUEUE(Q)
+    if QUEUE-EMPTY(Q)
+        error "Queue is empty"
+    remove the front element of Q.items and return it
+
+FRONT(Q)
+    if QUEUE-EMPTY(Q)
+        error "Queue is empty"
+    return the front element of Q.items
+
+QUEUE-EMPTY(Q)
+    return length(Q.items) = 0
+
+SIZE(Q)
+    return length(Q.items)
+`,
+  keySteps: [
+    "Keep the items in a deque so both ends can be changed in O(1)",
+    "ENQUEUE appends the item to the back",
+    "DEQUEUE removes and returns the front item, raising an error when the queue is empty",
+    "FRONT returns the front item without removing it",
+    "The order is first in, first out",
+  ],
+  procedures: {
+    QUEUE: "Queue",
+    ENQUEUE: "enqueue",
+    DEQUEUE: "dequeue",
+    FRONT: "front",
+    "QUEUE-EMPTY": "isEmpty",
+    SIZE: "size",
+  },
   example: `queue = Queue()
-queue.enqueue(1)  # [1]
-queue.enqueue(2)  # [1,2]
-queue.enqueue(3)  # [1,2,3]
-queue.dequeue()   # returns 1, queue=[2,3]
-queue.front()     # returns 2, queue=[2,3]`,
+queue.isEmpty() -> True
+queue.enqueue(1)
+queue.enqueue(2)
+queue.enqueue(3)
+  items = [1, 2, 3], front is 1
+queue.dequeue() -> 1
+  items = [2, 3]
+queue.front() -> 2
+  front reads the first item without removing it
+queue.size() -> 2
+queue.dequeue() -> 2
+queue.dequeue() -> 3
+queue.isEmpty() -> True
+  one more dequeue() would raise IndexError("Queue is empty")
+`,
   implementation: `from collections import deque
 
 class Queue:

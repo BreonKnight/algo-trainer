@@ -6,74 +6,76 @@ export const bTreePattern: AlgorithmPattern = {
     "A B-tree is a self-balancing tree data structure that maintains sorted data and allows searches, sequential access, insertions, and deletions in logarithmic time.",
   timeComplexity: "O(log n)",
   spaceComplexity: "O(n)",
-  pseudocode: `class BTreeNode:
-    def __init__(self, t, leaf):
-        self.t = t  # minimum degree
-        self.leaf = leaf
-        self.keys = []
-        self.children = []
+  pseudocode: `// t is the minimum degree: a node holds at most 2t - 1 keys; keys and children are 0 indexed
+B-TREE-INSERT(T, k)
+    r ← T.root
+    if |r.keys| = 2t - 1                // a full root splits, the only way the tree grows taller
+        s ← new internal node
+        s.children ← [r]
+        B-TREE-SPLIT-CHILD(s, 0, r)
+        T.root ← s
+    B-TREE-INSERT-NONFULL(T.root, k)
 
-    def search(self, k):
-        i = 0
-        while i < len(self.keys) and k > self.keys[i]:
-            i += 1
+B-TREE-INSERT-NONFULL(x, k)
+    i ← |x.keys| - 1
+    while i ≥ 0 and x.keys[i] > k
+        i ← i - 1
+    if x.leaf
+        insert k into x.keys at position i + 1
+        return
+    i ← i + 1                           // child that should receive k
+    if |x.children[i].keys| = 2t - 1
+        B-TREE-SPLIT-CHILD(x, i, x.children[i])
+        if k > x.keys[i]                // the promoted key decides which half
+            i ← i + 1
+    B-TREE-INSERT-NONFULL(x.children[i], k)
 
-        if i < len(self.keys) and self.keys[i] == k:
-            return self
+// y = x.children[i] is full; its middle key moves up into x
+B-TREE-SPLIT-CHILD(x, i, y)
+    z ← new node with z.leaf ← y.leaf
+    middle ← y.keys[t - 1]
+    z.keys ← y.keys[t .. 2t - 2]
+    y.keys ← y.keys[0 .. t - 2]
+    if not y.leaf
+        z.children ← y.children[t .. 2t - 1]
+        y.children ← y.children[0 .. t - 1]
+    insert middle into x.keys at position i
+    insert z into x.children at position i + 1
 
-        if self.leaf:
-            return None
+B-TREE-SEARCH(x, k)
+    i ← 0
+    while i < |x.keys| and k > x.keys[i]
+        i ← i + 1
+    if i < |x.keys| and x.keys[i] = k
+        return (x, i)
+    if x.leaf
+        return NIL
+    return B-TREE-SEARCH(x.children[i], k)
+`,
+  example: `tree = BTree(2)
+  Minimum degree 2: each node holds 1 to 3 keys
+for key in [10, 20, 5]:
+    tree.insert(key)
+tree.root.keys -> [5, 10, 20]
+  the root is now full
 
-        return self.children[i].search(k)
+tree.insert(6)
+  the full root splits before inserting: 10 moves up into a new root
+tree.root.keys -> [10]
+[child.keys for child in tree.root.children] -> [[5, 6], [20]]
 
-    def insert(self, k):
-        if len(self.keys) == 2 * self.t - 1:
-            s = BTreeNode(self.t, False)
-            s.children.append(self)
-            s.split_child(0, self)
-            i = 0
-            if s.keys[0] < k:
-                i += 1
-            s.children[i].insert_non_full(k)
-        else:
-            self.insert_non_full(k)
+for key in [12, 30, 7]:
+    tree.insert(key)
+[child.keys for child in tree.root.children] -> [[5, 6, 7], [12, 20, 30]]
 
-    def insert_non_full(self, k):
-        i = len(self.keys) - 1
+tree.insert(17)
+  on the way down, the full child [12, 20, 30] splits first and 20 moves up
+  17 > 10 and 17 < 20, so it lands in [12]
+tree.root.keys -> [10, 20]
+[child.keys for child in tree.root.children] -> [[5, 6, 7], [12, 17], [30]]
 
-        if self.leaf:
-            while i >= 0 and self.keys[i] > k:
-                self.keys.insert(i + 1, self.keys[i])
-                i -= 1
-            self.keys.insert(i + 1, k)
-        else:
-            while i >= 0 and self.keys[i] > k:
-                i -= 1
-            if len(self.children[i + 1].keys) == 2 * self.t - 1:
-                self.split_child(i + 1, self.children[i + 1])
-                if self.keys[i + 1] < k:
-                    i += 1
-            self.children[i + 1].insert_non_full(k)
-
-    def split_child(self, i, y):
-        z = BTreeNode(y.t, y.leaf)
-        z.keys = y.keys[y.t:2*y.t-1]
-        if not y.leaf:
-            z.children = y.children[y.t:2*y.t]
-        y.keys = y.keys[:y.t-1]
-        y.children = y.children[:y.t]
-        self.children.insert(i + 1, z)
-        self.keys.insert(i, y.keys[y.t-1])`,
-  example: `tree = BTree(2)  # Minimum degree 2: each node holds 1 to 3 keys
-
-Insert 10, 20, 5:  root [5, 10, 20] (full)
-Insert 6:          the full root splits; 10 moves up
-                   root [10], children [5, 6] and [20]
-Insert 12, 30, 7:  [5, 6, 7] and [12, 20, 30]
-Insert 17:         [12, 20, 30] is full, so it splits first; 20 moves up
-                   root [10, 20], children [5, 6, 7], [12, 17], [30]
-
-tree.search(12) -> (node [12, 17], 0)
+tree.search(12)[0].keys -> [12, 17]
+tree.search(12)[1] -> 0
 tree.search(13) -> None
 `,
   implementation: `class BTreeNode:
@@ -150,10 +152,16 @@ print(tree.search(12) is not None, tree.search(13) is not None)  # True False
 `,
   category: "Data Structures",
   keySteps: [
-    "1. Initialize the B-tree with a minimum degree t",
-    "2. Implement the search operation to find a key in the tree",
-    "3. Implement the insert operation to add a new key to the tree",
-    "4. Handle node splitting when a node becomes full",
-    "5. Maintain the B-tree properties during operations",
+    "If the root is full, split it under a new root so the tree grows one level",
+    "Descend from the root toward the leaf where the key belongs",
+    "Before stepping into a full child, split it and move its middle key up into the current node",
+    "After a split, compare the key with the promoted key to pick the correct half",
+    "Insert the key into the leaf in sorted position",
   ],
+  procedures: {
+    "B-TREE-INSERT": "insert",
+    "B-TREE-INSERT-NONFULL": "insert_non_full",
+    "B-TREE-SPLIT-CHILD": "split_child",
+    "B-TREE-SEARCH": "search",
+  },
 };

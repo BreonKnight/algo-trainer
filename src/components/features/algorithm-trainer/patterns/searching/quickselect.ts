@@ -5,31 +5,60 @@ export const quickselectPattern: AlgorithmPattern = {
   description: "Efficient algorithm to find the k-th smallest element in an unsorted array",
   timeComplexity: "O(n) average, O(n²) worst case",
   spaceComplexity: "O(1)",
-  pseudocode: `1. Choose a pivot element (randomly to avoid worst case)
-2. Partition the array around the pivot
-3. If pivot is the k-th element:
-   - Return pivot
-4. If k < pivot index:
-   - Recursively search left partition
-5. If k > pivot index:
-   - Recursively search right partition`,
-  example: `arr = [3, 2, 1, 5, 4]
-k = 2 (find 2nd smallest element)
+  pseudocode: `// The kth smallest element (k counts from 1); A is reordered in place
+QUICKSELECT(A, k)
+    return SELECT(A, 0, length(A) - 1, k - 1)
 
-Step 1: Choose pivot = 3
-Partition: [2, 1, 3, 5, 4]
-Pivot index = 2
-k = 2 < pivot index, search left
+// Find the element that belongs at index target once A[left‥right] is sorted
+SELECT(A, left, right, target)
+    if left = right
+        return A[left]
+    p ← a random index in [left, right]
+    p ← PARTITION(A, left, right, p)    // the pivot is now at its sorted index p
+    if target = p
+        return A[p]
+    else if target < p
+        return SELECT(A, left, p - 1, target)
+    else
+        return SELECT(A, p + 1, right, target)
 
-Step 2: Choose pivot = 2
-Partition: [1, 2, 3, 5, 4]
-Pivot index = 1
-k = 2 > pivot index, search right
-
-Step 3: Choose pivot = 3
-Partition: [1, 2, 3, 5, 4]
-Pivot index = 2
-Found! Return 3`,
+// Lomuto partition: values smaller than the pivot go to the left
+PARTITION(A, left, right, p)
+    pivot ← A[p]
+    exchange A[p] with A[right]         // park the pivot at the end
+    store ← left
+    for i ← left to right - 1
+        if A[i] < pivot
+            exchange A[store] with A[i]
+            store ← store + 1
+    exchange A[right] with A[store]     // pivot moves to its final place
+    return store
+`,
+  keySteps: [
+    "Turn k into the index k - 1 that the answer has in sorted order",
+    "Pick a random pivot in the current range and partition: smaller values go to its left",
+    "If the pivot lands on the target index, return it",
+    "Otherwise recurse only into the side that contains the target index",
+    "A range of one element is the answer",
+  ],
+  procedures: {
+    QUICKSELECT: "quickselect",
+    SELECT: "select",
+    PARTITION: "partition",
+  },
+  example: `  The pivot is random; seeding the generator makes this run repeatable.
+random.seed(2)
+arr = [3, 2, 1, 5, 4]
+  k = 2, so the target index is 1 (the 2nd smallest once sorted)
+  range [0, 4], pivot 3: smaller values go left -> [2, 1, 3, 5, 4], pivot lands at 2
+    1 < 2, keep only the left part
+  range [0, 1], pivot 2 -> [1, 2, 3, 5, 4], pivot lands at 1 = target
+quickselect(arr, 2) -> 2
+list(arr) -> [1, 2, 3, 5, 4]  (partly reordered in place)
+  Other seeds pick other pivots, but the result is always 2.
+quickselect([7, 10, 4, 3, 20, 15], 3) -> 7
+  Only one side is searched each time, so the expected time is O(n), unlike quicksort's O(n log n).
+`,
   implementation: `import random
 
 

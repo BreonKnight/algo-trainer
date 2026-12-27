@@ -6,27 +6,50 @@ export const countingSortPattern: AlgorithmPattern = {
     "A non-comparison-based sorting algorithm that works by counting the occurrences of each element in the input array and using that information to place elements in their correct positions. It is particularly efficient when the range of input data is not significantly greater than the number of elements to be sorted.",
   timeComplexity: "O(n + k) where k is the range of input",
   spaceComplexity: "O(n + k)",
-  pseudocode: `1. Find the maximum element in the array
-2. Create a count array of size max+1
-3. Store the count of each element in the count array
-4. Modify the count array to store the position of each element
-5. Create the output array
-6. Place elements in their correct positions using the count array`,
-  example: `arr = [4, 2, 2, 8, 3, 3, 1]
+  pseudocode: `// Values are shifted by min(A), so negative integers work too
+COUNTING-SORT(A)
+    if A is empty
+        return empty list
+    min_val ← min(A)
+    count[0..max(A) - min_val] ← 0
+    for each x in A
+        count[x - min_val] ← count[x - min_val] + 1
+    for i ← 1 to length(count) - 1
+        count[i] ← count[i] + count[i - 1]      // count[i] is now one past the last slot for value i
+    output[0..length(A) - 1] ← 0
+    for each x in A, from last to first          // right to left keeps it stable
+        output[count[x - min_val] - 1] ← x
+        count[x - min_val] ← count[x - min_val] - 1
+    return output
+`,
+  keySteps: [
+    "Return an empty list for empty input",
+    "Make a count slot for every value from min to max",
+    "Count how many times each value appears",
+    "Turn the counts into running totals so each value knows where its block ends",
+    "Walk the input from right to left, placing each value at its slot and decrementing it, which keeps the sort stable",
+  ],
+  procedures: {
+    "COUNTING-SORT": "counting_sort",
+  },
+  example: `counting_sort([4, 2, 2, 8, 3, 3, 1]) -> [1, 2, 2, 3, 3, 4, 8]
 
-Step 1: Find maximum (8)
-Step 2: Create count array [0, 0, 0, 0, 0, 0, 0, 0, 0]
-Step 3: Count occurrences
-[0, 1, 2, 2, 1, 0, 0, 0, 1]
+  min = 1, max = 8, so count has 8 slots for the values 1..8
+  counts:            [1, 2, 2, 1, 0, 0, 0, 1]
+  running totals:    [1, 3, 5, 6, 6, 6, 6, 7]
 
-Step 4: Modify count array to store positions
-[0, 1, 3, 5, 6, 6, 6, 6, 7]
+  Place from the right end of the input:
+    1 -> output[0]     [1, 0, 0, 0, 0, 0, 0]
+    3 -> output[4]     [1, 0, 0, 0, 3, 0, 0]
+    3 -> output[3]     [1, 0, 0, 3, 3, 0, 0]
+    8 -> output[6]     [1, 0, 0, 3, 3, 0, 8]
+    2 -> output[2]     [1, 0, 2, 3, 3, 0, 8]
+    2 -> output[1]     [1, 2, 2, 3, 3, 0, 8]
+    4 -> output[5]     [1, 2, 2, 3, 3, 4, 8]
 
-Step 5: Create output array
-[0, 0, 0, 0, 0, 0, 0]
-
-Step 6: Place elements
-[1, 2, 2, 3, 3, 4, 8]`,
+counting_sort([-2, 3, 0, -2, 1]) -> [-2, -2, 0, 1, 3]
+counting_sort([]) -> []
+`,
   implementation: `def counting_sort(arr):
     if not arr:
         return []

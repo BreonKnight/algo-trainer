@@ -7,39 +7,33 @@ export const palindromePartitioningPattern: AlgorithmPattern = {
   timeComplexity: "O(n²) where n is the length of the string",
   spaceComplexity: "O(n²) for storing the DP table",
   category: "dynamic-programming",
-  pseudocode: `PALINDROME-PARTITIONING(s)
-    n = s.length
-    // dp[i][j] represents if substring s[i...j] is a palindrome
-    dp = new boolean[n][n]
-    
-    // Initialize dp table for single characters
-    for i = 0 to n-1
-        dp[i][i] = true
-    
-    // Check for substrings of length 2
-    for i = 0 to n-2
-        if s[i] == s[i+1]
-            dp[i][i+1] = true
-    
-    // Check for substrings of length > 2
-    for len = 3 to n
-        for i = 0 to n-len
-            j = i + len - 1
-            if s[i] == s[j] and dp[i+1][j-1]
-                dp[i][j] = true
-    
-    // Find minimum cuts
-    cuts = new int[n]
-    for i = 0 to n-1
-        if dp[0][i]
-            cuts[i] = 0
+  pseudocode: `// Fewest cuts so that every piece of s is a palindrome
+PALINDROME-PARTITIONING(s)
+    n ← length(s)
+    // pal[i][j] = true when s[i..j] is a palindrome
+    pal[0..n-1][0..n-1] ← false
+    for i ← 0 to n - 1
+        pal[i][i] ← true
+    for i ← 0 to n - 2
+        if s[i] = s[i + 1]
+            pal[i][i + 1] ← true
+    for length ← 3 to n
+        for i ← 0 to n - length
+            j ← i + length - 1
+            if s[i] = s[j] and pal[i + 1][j - 1]
+                pal[i][j] ← true
+
+    // cuts[i] = fewest cuts for the prefix s[0..i]
+    for i ← 0 to n - 1
+        if pal[0][i]
+            cuts[i] ← 0                 // the whole prefix is a palindrome
         else
-            cuts[i] = i
-            for j = 0 to i-1
-                if dp[j+1][i]
-                    cuts[i] = min(cuts[i], cuts[j] + 1)
-    
-    return cuts[n-1]`,
+            cuts[i] ← i                 // worst case: cut between every character
+            for j ← 0 to i - 1
+                if pal[j + 1][i]
+                    cuts[i] ← min(cuts[i], cuts[j] + 1)
+    return cuts[n - 1]
+`,
   implementation: `def palindrome_partitioning(s):
     n = len(s)
     # dp[i][j] represents if substring s[i...j] is a palindrome
@@ -77,24 +71,34 @@ export const palindromePartitioningPattern: AlgorithmPattern = {
 # Example usage:
 # s = "aab"
 # print(palindrome_partitioning(s))  # Output: 1`,
-  example: `# Example 1: Basic palindrome partitioning
-s = "aab"
-print(palindrome_partitioning(s))  # Output: 1
+  example: `palindrome_partitioning("aab") -> 1
+  Palindromes longer than one character: "aa" (s[0..1])
+  cuts = [0, 0, 1]
+    i=0: "a" is a palindrome, 0 cuts
+    i=1: "aa" is a palindrome, 0 cuts
+    i=2: "aab" is not; the last piece "b" gives cuts[1] + 1 = 1
+  One cut: "aa" | "b"
 
-# Example 2: String with multiple palindromes
-s = "aba"
-print(palindrome_partitioning(s))  # Output: 0
+palindrome_partitioning("aba") -> 0
+  The whole string is a palindrome.
 
-# Example 3: String requiring multiple cuts
-s = "abc"
-print(palindrome_partitioning(s))  # Output: 2`,
+palindrome_partitioning("abc") -> 2
+  No palindrome longer than one character, so cut between every letter.
+
+palindrome_partitioning("abccbd") -> 2
+  Palindromes found: "cc" (s[2..3]) and "bccb" (s[1..4])
+  cuts = [0, 1, 2, 2, 1, 2], giving "a" | "bccb" | "d"
+`,
   keySteps: [
-    "Initialize a DP table to store palindrome information",
-    "Fill the DP table for single characters and length 2 substrings",
-    "Fill the DP table for substrings of length > 2",
-    "Calculate minimum cuts needed for each position",
-    "Return the minimum cuts needed for the entire string",
+    "Fill a table pal[i][j] that says whether s[i..j] is a palindrome: length 1, then length 2, then longer",
+    "A longer substring is a palindrome when its end characters match and its inside is a palindrome",
+    "cuts[i] is 0 when the prefix s[0..i] is itself a palindrome",
+    "Otherwise try every last piece s[j+1..i] that is a palindrome and take cuts[j] + 1 at its smallest",
+    "Return cuts[n - 1]",
   ],
+  procedures: {
+    "PALINDROME-PARTITIONING": "palindrome_partitioning",
+  },
   keyPoints: [
     "Uses dynamic programming to efficiently solve the problem",
     "Time complexity is O(n²) where n is the length of the string",

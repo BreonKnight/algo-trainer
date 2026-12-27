@@ -6,24 +6,43 @@ export const dfsLinkedListPattern: AlgorithmPattern = {
     "Apply Depth-First Search on a linked list structure to traverse or search through nodes.",
   timeComplexity: "O(N)",
   spaceComplexity: "O(N) for recursion stack",
-  pseudocode: `1. Initialize visited set
-2. Define DFS function:
-   a. If node is null or visited, return
-   b. Process current node
-   c. Mark node as visited
-   d. Recursively call DFS on next node
-3. Start DFS from head node`,
-  example: `Linked List:
-1 -> 2 -> 3 -> 4 -> 5
+  pseudocode: `// A list has one successor per node, so DFS follows next until NIL.
+// The visited set stops the walk if a node repeats.
+DFS-LINKED-LIST(head)
+    visited ← ∅
+    result ← empty list
+    DFS(head)
+    return result
 
-DFS Process:
-1. Visit 1
-2. Visit 2
-3. Visit 3
-4. Visit 4
-5. Visit 5
+DFS(node)
+    if node = NIL or node ∈ visited
+        return
+    visited ← visited ∪ {node}
+    append node.val to result
+    DFS(node.next)
+`,
+  keySteps: [
+    "Stop when the node is empty or already visited",
+    "Mark the node visited and record its value",
+    "Recurse on node.next",
+    "Return the recorded values",
+  ],
+  procedures: {
+    "DFS-LINKED-LIST": "dfs_linked_list",
+    DFS: "dfs",
+  },
+  example: `head = ListNode(1, ListNode(2, ListNode(3, ListNode(4, ListNode(5)))))
+  1 -> 2 -> 3 -> 4 -> 5
 
-Result: [1, 2, 3, 4, 5]`,
+  DFS(1) records 1 and calls DFS(2), which records 2, and so on
+  DFS(5) records 5 and calls DFS(None), which returns at once
+
+dfs_linked_list(head) -> [1, 2, 3, 4, 5]
+
+head.next.next.next.next.next = head.next
+  Now 5 points back to 2, forming a loop. The visited set stops the walk at 2.
+dfs_linked_list(head) -> [1, 2, 3, 4, 5]
+`,
   implementation: `class ListNode:
     def __init__(self, val=0, next=None):
         self.val = val

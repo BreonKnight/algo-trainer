@@ -7,19 +7,43 @@ export const twoSumTwoPointersPattern: AlgorithmPattern = {
   timeComplexity: "O(n log n) due to sorting",
   spaceComplexity: "O(1) if modifying input array, O(n) if creating new array",
   category: "Array",
-  pseudocode: `1. Sort the array (if not already sorted)\n2. Initialize left = 0, right = n-1\n3. While left < right:\n   a. sum = arr[left] + arr[right]\n   b. If sum == target:\n      - Return [left, right]\n   c. If sum < target:\n      - left++\n   d. Else:\n      - right--\n4. Return [] if no solution found`,
+  pseudocode: `// Return the original indices [i, j] (i < j) of two values that add to target
+TWO-SUM-TWO-POINTERS(A, target)
+    P ← the pairs (A[i], i) for every index i, sorted by value
+    left ← 0
+    right ← length(P) - 1
+    while left < right
+        sum ← P[left].value + P[right].value
+        if sum = target
+            i ← P[left].index
+            j ← P[right].index
+            return [min(i, j), max(i, j)]
+        else if sum < target
+            left ← left + 1
+        else
+            right ← right - 1
+    return []                           // no pair adds to target
+`,
+  keySteps: [
+    "Pair each value with its original index and sort the pairs by value",
+    "Put left on the smallest value and right on the largest",
+    "If the two values add to the target, return their original indices, smaller first",
+    "If the sum is too small move left right; if too large move right left",
+    "Return an empty list when the pointers meet",
+  ],
+  procedures: {
+    "TWO-SUM-TWO-POINTERS": "two_sum_two_pointers",
+  },
   example: `arr = [15, 2, 11, 7]
-sorted = [2, 7, 11, 15]
-target = 9
-
-Step 1: sum = 2 + 15 = 17 > 9
-right--
-
-Step 2: sum = 2 + 11 = 13 > 9
-right--
-
-Step 3: sum = 2 + 7 = 9 == target
-Found solution: [0, 1]`,
+  target = 9
+  Sort (value, original index) pairs so the answer can report original positions:
+  pairs = [(2, 1), (7, 3), (11, 2), (15, 0)]
+  left = 0, right = 3: 2 + 15 = 17 > 9, right moves left
+  left = 0, right = 2: 2 + 11 = 13 > 9, right moves left
+  left = 0, right = 1: 2 + 7 = 9, found original indices 1 and 3
+two_sum_two_pointers(arr, 9) -> [1, 3]  (arr[1] + arr[3] = 2 + 7)
+two_sum_two_pointers(arr, 100) -> []
+`,
   implementation: `def two_sum_two_pointers(arr, target):
     # Sort (value, index) pairs so the original indices survive the sort
     pairs = sorted((value, i) for i, value in enumerate(arr))

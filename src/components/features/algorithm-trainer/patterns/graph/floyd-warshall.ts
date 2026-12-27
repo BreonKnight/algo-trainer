@@ -5,23 +5,52 @@ export const floydWarshallPattern: AlgorithmPattern = {
   description: "Find shortest paths between all pairs of vertices in a weighted graph",
   timeComplexity: "O(V³)",
   spaceComplexity: "O(V²)",
-  pseudocode: `1. Initialize distance matrix from adjacency matrix
-2. For each vertex k:
-   - For each vertex i:
-     - For each vertex j:
-       - If dist[i][k] + dist[k][j] < dist[i][j]:
-         - dist[i][j] = dist[i][k] + dist[k][j]`,
-  example: `Graph (Monster Hunter World Biomes):
-           To Forest  To Waste   To Highland
-Forest        0          3           6
-Waste         3          0           2
-Highland      6          2           0
+  pseudocode: `// G.Adj[i] maps each neighbor j to the weight w(i, j)
+FLOYD-WARSHALL(G)
+    for each vertex i in G.V
+        for each vertex j in G.V
+            dist[i][j] ← ∞
+    for each vertex i in G.V
+        dist[i][i] ← 0
+        for each (j, w) in G.Adj[i]
+            dist[i][j] ← w
+    // allow k as an intermediate stop, one vertex at a time
+    for each vertex k in G.V
+        for each vertex i in G.V
+            for each vertex j in G.V
+                if dist[i][k] + dist[k][j] < dist[i][j]
+                    dist[i][j] ← dist[i][k] + dist[k][j]
+    return dist
+`,
+  keySteps: [
+    "Fill a distance table with infinity, 0 on the diagonal and the edge weights",
+    "Take each vertex k in turn as an allowed intermediate stop",
+    "For every pair (i, j), replace dist[i][j] with dist[i][k] + dist[k][j] when that is shorter",
+    "After every k has been tried, the table holds all pairs shortest distances",
+  ],
+  procedures: {
+    "FLOYD-WARSHALL": "floyd_warshall",
+  },
+  example: `graph = {"A": {"B": 3, "C": 6}, "B": {"A": 3, "C": 2}, "C": {"A": 6, "B": 2}}
 
-After Floyd-Warshall Algorithm:
-           To Forest  To Waste   To Highland
-Forest        0          3           5
-Waste         3          0           2
-Highland      5          2           0`,
+  Start:          A   B   C
+             A    0   3   6
+             B    3   0   2
+             C    6   2   0
+
+  k = A: going through A improves nothing (B to C via A is 3 + 6 = 9).
+  k = B: A to C becomes A, B, C = 3 + 2 = 5, which beats 6 (and C to A likewise).
+  k = C: nothing improves.
+
+  Result:         A   B   C
+             A    0   3   5
+             B    3   0   2
+             C    5   2   0
+
+dist = floyd_warshall(graph)
+dist.get("A") -> {"A": 0, "B": 3, "C": 5}
+dist.get("C") -> {"A": 5, "B": 2, "C": 0}
+`,
   implementation: `def floyd_warshall(graph):
     # Initialize distances from graph
     vertices = list(graph.keys())

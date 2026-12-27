@@ -6,25 +6,49 @@ export const chineseRemainderTheoremPattern: AlgorithmPattern = {
     "A theorem that gives a unique solution to simultaneous congruences with pairwise coprime moduli. It's useful for solving systems of linear congruences.",
   timeComplexity: "O(n log M), where n is the number of congruences and M is the product of moduli",
   spaceComplexity: "O(1)",
-  pseudocode: `
-1. Compute product of all moduli: M = m1 * m2 * ... * mn
-2. For each congruence (ai, mi):
-   a. Compute Mi = M/mi
-   b. Find inverse of Mi modulo mi
-   c. Add ai * Mi * inverse to solution
-3. Return solution modulo M
-  `,
-  example: `
-# Solve system of congruences:
-# x ≡ 2 mod 3
-# x ≡ 3 mod 5
-# x ≡ 2 mod 7
-result = chinese_remainder_theorem(
-  [2, 3, 2],  # remainders
-  [3, 5, 7]   # moduli
-)
-# Result will be 23
-  `,
+  pseudocode: `// Solves x ≡ r[i] (mod m[i]) for pairwise coprime moduli; coprimality is not checked
+CHINESE-REMAINDER-THEOREM(r, m)
+    n ← length(r)
+    M ← product of all m[i]
+    result ← 0
+    for i ← 0 to n - 1
+        Mi ← M / m[i]
+        (g, x, y) ← EXTENDED-EUCLIDEAN(Mi, m[i])    // x is an inverse of Mi mod m[i]
+        result ← result + r[i] · Mi · x
+    return ((result mod M) + M) mod M              // x may be negative
+
+EXTENDED-EUCLIDEAN(a, b)
+    if b = 0
+        return (a, 1, 0)
+    (g, x1, y1) ← EXTENDED-EUCLIDEAN(b, a mod b)
+    return (g, y1, x1 - ⌊a / b⌋ · y1)
+`,
+  keySteps: [
+    "Multiply all moduli to get M",
+    "For each congruence, let Mi = M / m[i]",
+    "Use the extended Euclidean algorithm to get x with Mi * x \u2261 1 (mod m[i])",
+    "Add r[i] * Mi * x to the running result",
+    "Reduce the result into the range 0..M-1",
+  ],
+  procedures: {
+    "CHINESE-REMAINDER-THEOREM": "chinese_remainder_theorem",
+    "EXTENDED-EUCLIDEAN": "extended_euclidean",
+  },
+  example: `chinese_remainder_theorem([2, 3, 2], [3, 5, 7]) -> 23
+  Solve x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7). M = 3 * 5 * 7 = 105
+
+  m[i]   Mi = M / m[i]   x from EXTENDED-EUCLIDEAN(Mi, m[i])   r[i] * Mi * x
+   3         35              -1                                  2 * 35 * (-1) = -70
+   5         21               1                                  3 * 21 * 1    =  63
+   7         15               1                                  2 * 15 * 1    =  30
+
+  result = -70 + 63 + 30 = 23, and 23 mod 105 = 23
+  Check: 23 = 7*3 + 2 = 4*5 + 3 = 3*7 + 2
+
+extended_euclidean(35, 3) -> (1, -1, 12)
+  The moduli must be pairwise coprime. For [4, 6] the code still returns a
+  number (22), but it does not satisfy the congruences.
+`,
   implementation: `from typing import List, Tuple
 
 def extended_euclidean(a: int, b: int) -> Tuple[int, int, int]:

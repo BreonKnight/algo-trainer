@@ -6,27 +6,43 @@ export const bucketSortPattern: AlgorithmPattern = {
     "A sorting algorithm that works by distributing elements into a number of buckets, then sorting each bucket individually. It's particularly efficient when the input is uniformly distributed over a range.",
   timeComplexity: "Average: O(n + n²/k), Worst: O(n²), where k is the number of buckets",
   spaceComplexity: "O(n + k), where k is the number of buckets",
-  pseudocode: `1. Create n empty buckets
-2. Insert array elements into their respective buckets
-3. Sort individual buckets using insertion sort
-4. Concatenate all sorted buckets`,
-  example: `Input: [0.897, 0.565, 0.656, 0.1234, 0.665, 0.3434]
+  pseudocode: `// n buckets spread evenly over the range [min(A), max(A)]
+BUCKET-SORT(A)
+    n ← length(A)
+    if n ≤ 1
+        return A
+    buckets[0..n-1] ← empty lists
+    min_val ← min(A)
+    max_val ← max(A)
+    range ← max_val - min_val
+    for each x in A
+        if range = 0
+            b ← 0                                    // all values equal
+        else
+            b ← ⌊(x - min_val) / range × (n - 1)⌋
+        append x to buckets[b]
+    for each bucket in buckets
+        sort bucket
+    return the buckets concatenated in order
+`,
+  example: `bucket_sort([0.897, 0.565, 0.656, 0.1234, 0.665, 0.3434]) -> [0.1234, 0.3434, 0.565, 0.656, 0.665, 0.897]
 
-Step 1: Create buckets (e.g., 10 buckets for range 0-1)
-Step 2: Distribute elements into buckets:
-  Bucket 0: []
-  Bucket 1: [0.1234]
-  Bucket 2: []
-  Bucket 3: [0.3434]
-  Bucket 4: []
-  Bucket 5: [0.565]
-  Bucket 6: [0.656, 0.665]
-  Bucket 7: []
-  Bucket 8: [0.897]
-  Bucket 9: []
+  n = 6 buckets, spread over the range min = 0.1234 to max = 0.897:
+  b = floor((x - min) / (max - min) * (n - 1))
 
-Step 3: Sort each bucket
-Step 4: Concatenate: [0.1234, 0.3434, 0.565, 0.656, 0.665, 0.897]`,
+  0.1234 -> 0     0.3434 -> 1     0.565 -> 2
+  0.656  -> 3     0.665  -> 3     0.897 -> 5
+
+  buckets: [0.1234] [0.3434] [0.565] [0.656, 0.665] [] [0.897]
+  Sort each bucket, then join them in order.
+
+  When the values are spread evenly, each bucket holds about one value and
+  the sort is O(n). If they all land in one bucket, it is only as fast as
+  the sort used inside that bucket.
+
+bucket_sort([3, 3, 3]) -> [3, 3, 3]
+  The range is 0, so every value goes to bucket 0.
+`,
   implementation: `from typing import List
 
 def bucket_sort(arr: List[float]) -> List[float]:
@@ -62,12 +78,15 @@ def bucket_sort(arr: List[float]) -> List[float]:
     return result`,
   category: "Sorting",
   keySteps: [
-    "1. Create empty buckets based on the range of input values",
-    "2. Calculate the bucket index for each element",
-    "3. Distribute elements into their respective buckets",
-    "4. Sort each bucket individually using insertion sort",
-    "5. Concatenate all sorted buckets to get the final sorted array",
+    "Return arrays of length 0 or 1 unchanged",
+    "Make n empty buckets and find the minimum, maximum and range",
+    "Put each value in bucket floor((x - min) / range * (n - 1)), or bucket 0 when the range is 0",
+    "Sort each bucket",
+    "Concatenate the buckets in order",
   ],
+  procedures: {
+    "BUCKET-SORT": "bucket_sort",
+  },
   tips: [
     "Choose the number of buckets carefully - too few buckets may lead to poor performance",
     "Bucket sort works best when the input is uniformly distributed",

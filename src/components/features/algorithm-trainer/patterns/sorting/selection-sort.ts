@@ -6,29 +6,34 @@ export const selectionSortPattern: AlgorithmPattern = {
     "A simple sorting algorithm that divides the input into a sorted and an unsorted region, and iteratively shrinks the unsorted region by extracting the smallest element and moving it to the sorted region. It has the advantage of making the minimum number of swaps of any sorting algorithm.",
   timeComplexity: "O(n²)",
   spaceComplexity: "O(1)",
-  pseudocode: `1. Divide the array into sorted and unsorted regions
-2. Find the minimum element in the unsorted region
-3. Swap it with the first element of the unsorted region
-4. Move the boundary between sorted and unsorted regions one element to the right
-5. Repeat steps 2-4 until the unsorted region is empty`,
-  example: `arr = [64, 25, 12, 22, 11]
+  pseudocode: `// Grow a sorted prefix by swapping in the minimum of the rest
+SELECTION-SORT(A)
+    n ← length(A)
+    for i ← 0 to n - 1
+        min_idx ← i
+        for j ← i + 1 to n - 1
+            if A[j] < A[min_idx]
+                min_idx ← j
+        exchange A[i] with A[min_idx]
+    return A
+`,
+  keySteps: [
+    "For each position i, scan A[i..n-1] for the index of the smallest value",
+    "Swap that smallest value into position i",
+    "A[0..i] is now sorted and never changes again",
+    "The swap happens every round, even when the minimum is already at i",
+  ],
+  procedures: {
+    "SELECTION-SORT": "selection_sort",
+  },
+  example: `selection_sort([64, 25, 12, 22, 11]) -> [11, 12, 22, 25, 64]
 
-Step 1: Find minimum (11) and swap with first element
-[11, 25, 12, 22, 64]
-
-Step 2: Find minimum (12) in unsorted region and swap
-[11, 12, 25, 22, 64]
-
-Step 3: Find minimum (22) in unsorted region and swap
-[11, 12, 22, 25, 64]
-
-Step 4: Find minimum (25) in unsorted region and swap
-[11, 12, 22, 25, 64]
-
-Step 5: Find minimum (64) in unsorted region and swap
-[11, 12, 22, 25, 64]
-
-Final result: [11, 12, 22, 25, 64]`,
+  i = 0: minimum of [64, 25, 12, 22, 11] is 11 at index 4, swap -> [11, 25, 12, 22, 64]
+  i = 1: minimum of [25, 12, 22, 64] is 12 at index 2, swap     -> [11, 12, 25, 22, 64]
+  i = 2: minimum of [25, 22, 64] is 22 at index 3, swap         -> [11, 12, 22, 25, 64]
+  i = 3: minimum of [25, 64] is 25, already in place
+  i = 4: one value left, already in place
+`,
   implementation: `def selection_sort(arr):
     n = len(arr)
     

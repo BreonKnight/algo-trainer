@@ -6,34 +6,82 @@ export const hopcroftKarpPattern: AlgorithmPattern = {
     "An algorithm that finds the maximum matching in a bipartite graph. It's more efficient than the Ford-Fulkerson algorithm for bipartite matching problems, with a time complexity of O(√V * E) where V is the number of vertices and E is the number of edges.",
   timeComplexity: "O(√V * E) where V is the number of vertices and E is the number of edges",
   spaceComplexity: "O(V + E) for storing the graph and matching information",
-  pseudocode: `1. Initialize matching arrays for both partitions
-2. While there exists an augmenting path:
-   a. Use BFS to find the shortest augmenting paths
-   b. Use DFS to find and apply the augmenting paths
-3. Return the maximum matching`,
-  example: `Input: Bipartite Graph
-Left partition: [1, 2, 3]
-Right partition: [4, 5, 6]
-Edges: 1-4, 1-5, 2-5, 2-6, 3-4
+  pseudocode: `// Left vertices 0 to L - 1, right vertices 0 to R - 1; -1 means unmatched.
+// dist[u] is the BFS layer of left vertex u.
+ADD-EDGE(u, v)
+    append v to Adj[u]
 
-Step 1: Initialize matching arrays
-Left matching: [-1, -1, -1]
-Right matching: [-1, -1, -1]
+HOPCROFT-KARP()
+    matching ← 0
+    while BFS()                            // one phase per BFS
+        for u ← 0 to L - 1
+            if leftMatch[u] = -1 and DFS(u)
+                matching ← matching + 1
+    return matching
 
-Step 2: Find augmenting paths
-First iteration:
-  - Find path: 1 -> 4
-  - Update matching: [4, -1, -1], [1, -1, -1]
+// Layer the left vertices by alternating path length from the free ones.
+// Returns TRUE if some free right vertex can be reached
+BFS()
+    Q ← ∅
+    for u ← 0 to L - 1
+        if leftMatch[u] = -1
+            dist[u] ← 0
+            ENQUEUE(Q, u)
+        else
+            dist[u] ← ∞
+    found ← FALSE
+    while Q ≠ ∅
+        u ← DEQUEUE(Q)
+        for each v in Adj[u]
+            w ← rightMatch[v]
+            if w = -1
+                found ← TRUE
+            else if dist[w] = ∞
+                dist[w] ← dist[u] + 1
+                ENQUEUE(Q, w)
+    return found
 
-Second iteration:
-  - Find path: 2 -> 5
-  - Update matching: [4, 5, -1], [1, 2, -1]
+// Find an augmenting path from u that only steps one layer deeper
+DFS(u)
+    for each v in Adj[u]
+        w ← rightMatch[v]
+        if w = -1 or (dist[w] = dist[u] + 1 and DFS(w))
+            leftMatch[u] ← v
+            rightMatch[v] ← u
+            return TRUE
+    dist[u] ← ∞                            // dead end: skip u for the rest of the phase
+    return FALSE
+`,
+  example: `hk = HopcroftKarp(3, 3)
+for u, v in [[0, 0], [0, 1], [1, 1], [1, 2], [2, 0]]:
+    hk.add_edge(u, v)
+  Left L0, L1, L2 and right R0, R1, R2.
+  Edges: L0-R0, L0-R1, L1-R1, L1-R2, L2-R0
 
-Third iteration:
-  - Find path: 3 -> 4 -> 1 -> 5 -> 2 -> 6
-  - Update matching: [5, 6, 4], [3, 1, 2]
+  Each phase: BFS from every free left vertex builds layers, then DFS finds as
+  many shortest augmenting paths as it can, all disjoint, in one go.
 
-Final matching: 1-5, 2-6, 3-4`,
+  Phase 1: every left vertex is free, so all are in layer 0. dist = [0, 0, 0]
+    L0 to R0 is free: match L0-R0
+    L1 to R1 is free: match L1-R1
+    L2 to R0 is taken, and L0 is not one layer deeper, so L2 fails this phase
+    matching size 2
+
+  Phase 2: only L2 is free. BFS layers: L2 (layer 0), then L0 through R0 (layer 1),
+  then L1 through R1 (layer 2), and R2 is free. dist = [1, 2, 0]
+    augmenting path L2, R0, L0, R1, L1, R2: flip every edge on it
+    L2 takes R0, L0 moves to R1, L1 moves to R2
+    matching size 3
+
+  Phase 3: BFS starts with no free left vertex, finds nothing, so stop.
+
+hk.find_max_matching() -> 3
+list(hk.left_match) -> [1, 2, 0]
+  L0-R1, L1-R2, L2-R0
+
+  Doing many shortest paths per phase is what limits it to O(sqrt(V)) phases,
+  for O(E sqrt(V)) in total.
+`,
   implementation: `class HopcroftKarp:
     def __init__(self, left_size: int, right_size: int):
         self.left_size = left_size
@@ -98,12 +146,18 @@ Final matching: 1-5, 2-6, 3-4`,
         return matching`,
   category: "Graph",
   keySteps: [
-    "1. Initialize the bipartite graph representation",
-    "2. Implement BFS to find shortest augmenting paths",
-    "3. Implement DFS to find and apply augmenting paths",
-    "4. Track matching information for both partitions",
-    "5. Count and return the maximum matching size",
+    "Each phase starts with a BFS from every free left vertex, giving left vertices layers by alternating path length",
+    "BFS reports whether any free right vertex can be reached; if not, the matching is maximum",
+    "Then run a DFS from each free left vertex that only moves to a left vertex one layer deeper",
+    "A DFS that reaches a free right vertex flips the matched and unmatched edges along its path",
+    "A dead end gets dist infinity so later searches in the same phase skip it",
   ],
+  procedures: {
+    "ADD-EDGE": "add_edge",
+    "HOPCROFT-KARP": "find_max_matching",
+    BFS: "_bfs",
+    DFS: "_dfs",
+  },
   tips: [
     "Use adjacency lists for efficient graph representation",
     "Keep track of distances for BFS optimization",

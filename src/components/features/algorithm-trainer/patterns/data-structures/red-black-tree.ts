@@ -155,130 +155,120 @@ class RedBlackTree:
             result.append(current_level)
         
         return result`,
-  example: `
-    # Create a red-black tree
-    rbt = RedBlackTree()
-    
-    # Insert some keys
-    rbt.insert(10)
-    rbt.insert(20)
-    rbt.insert(30)
-    rbt.insert(15)
-    rbt.insert(25)
-    
-    # Search for a key
-    node = rbt.search(20)
-    if node != rbt.NIL:
-        print(f"Found key: {node.key}")
-    
-    # Traverse the tree
-    print("Inorder traversal:")
-    rbt.inorder_traversal()
-  `,
-  pseudocode: `
-    class Node:
-        key: any
-        left: Node
-        right: Node
-        parent: Node
-        color: 'RED' | 'BLACK'
+  example: `rbt = RedBlackTree()
+rbt.insert(10)
+rbt.insert(20)
+rbt.level_order_traversal() -> [[{'key': 10, 'color': 'BLACK'}], [{'key': 20, 'color': 'RED'}]]
+  10 becomes the BLACK root; 20 goes right and stays RED
 
-    class RedBlackTree:
-        NIL: Node
-        root: Node
+rbt.insert(30)
+rbt.level_order_traversal() -> [[{'key': 20, 'color': 'BLACK'}], [{'key': 10, 'color': 'RED'}, {'key': 30, 'color': 'RED'}]]
+  30 is the right child of RED 20 and its uncle is T.nil (BLACK): case 3
+  20 turns BLACK, 10 turns RED, and LEFT-ROTATE(10) makes 20 the root
 
-        function left_rotate(x: Node):
-            y = x.right
-            x.right = y.left
-            if y.left != NIL:
-                y.left.parent = x
-            y.parent = x.parent
-            if x.parent == NIL:
-                root = y
-            else if x == x.parent.left:
-                x.parent.left = y
-            else:
-                x.parent.right = y
-            y.left = x
-            x.parent = y
+rbt.insert(15)
+rbt.level_order_traversal() -> [[{'key': 20, 'color': 'BLACK'}], [{'key': 10, 'color': 'BLACK'}, {'key': 30, 'color': 'BLACK'}], [{'key': 15, 'color': 'RED'}]]
+  15 sits under RED 10 and its uncle 30 is RED: case 1
+  10 and 30 turn BLACK, 20 turns RED, then the root is painted BLACK again
 
-        function right_rotate(x: Node):
-            y = x.left
-            x.left = y.right
-            if y.right != NIL:
-                y.right.parent = x
-            y.parent = x.parent
-            if x.parent == NIL:
-                root = y
-            else if x == x.parent.right:
-                x.parent.right = y
-            else:
-                x.parent.left = y
-            y.right = x
-            x.parent = y
+rbt.insert(25)
+rbt.level_order_traversal() -> [[{'key': 20, 'color': 'BLACK'}], [{'key': 10, 'color': 'BLACK'}, {'key': 30, 'color': 'BLACK'}], [{'key': 15, 'color': 'RED'}, {'key': 25, 'color': 'RED'}]]
+  25 has a BLACK parent (30), so no fixup is needed
 
-        function insert(key: any):
-            z = new Node(key)
-            y = NIL
-            x = root
-            while x != NIL:
-                y = x
-                if z.key < x.key:
-                    x = x.left
-                else:
-                    x = x.right
-            z.parent = y
-            if y == NIL:
-                root = z
-            else if z.key < y.key:
-                y.left = z
-            else:
-                y.right = z
-            z.left = NIL
-            z.right = NIL
-            z.color = 'RED'
-            insert_fixup(z)
+rbt.search(20).key -> 20
+rbt.search(99) is rbt.NIL -> True
+`,
+  pseudocode: `// T.nil is one shared BLACK sentinel used for every missing child and for the root's parent
+RB-INSERT(T, key)
+    z ← new node with z.key ← key
+    y ← T.nil
+    x ← T.root
+    while x ≠ T.nil                     // ordinary BST descent
+        y ← x
+        if z.key < x.key
+            x ← x.left
+        else x ← x.right
+    z.p ← y
+    if y = T.nil
+        T.root ← z
+    else if z.key < y.key
+        y.left ← z
+    else y.right ← z
+    z.left ← T.nil
+    z.right ← T.nil
+    z.color ← RED
+    RB-INSERT-FIXUP(T, z)
 
-        function insert_fixup(z: Node):
-            while z.parent.color == 'RED':
-                if z.parent == z.parent.parent.left:
-                    y = z.parent.parent.right
-                    if y.color == 'RED':
-                        z.parent.color = 'BLACK'
-                        y.color = 'BLACK'
-                        z.parent.parent.color = 'RED'
-                        z = z.parent.parent
-                    else:
-                        if z == z.parent.right:
-                            z = z.parent
-                            left_rotate(z)
-                        z.parent.color = 'BLACK'
-                        z.parent.parent.color = 'RED'
-                        right_rotate(z.parent.parent)
-                else:
-                    y = z.parent.parent.left
-                    if y.color == 'RED':
-                        z.parent.color = 'BLACK'
-                        y.color = 'BLACK'
-                        z.parent.parent.color = 'RED'
-                        z = z.parent.parent
-                    else:
-                        if z == z.parent.left:
-                            z = z.parent
-                            right_rotate(z)
-                        z.parent.color = 'BLACK'
-                        z.parent.parent.color = 'RED'
-                        left_rotate(z.parent.parent)
-            root.color = 'BLACK'
+RB-INSERT-FIXUP(T, z)
+    while z.p.color = RED               // two reds in a row
+        if z.p = z.p.p.left
+            y ← z.p.p.right             // uncle
+            if y.color = RED            // case 1: recolor and move up
+                z.p.color ← BLACK
+                y.color ← BLACK
+                z.p.p.color ← RED
+                z ← z.p.p
+            else
+                if z = z.p.right        // case 2: turn into case 3
+                    z ← z.p
+                    LEFT-ROTATE(T, z)
+                z.p.color ← BLACK       // case 3: recolor and rotate
+                z.p.p.color ← RED
+                RIGHT-ROTATE(T, z.p.p)
+        else
+            // same as above with left and right exchanged
+    T.root.color ← BLACK
 
-        function search(key: any): Node
-            x = root
-            while x != NIL and key != x.key:
-                if key < x.key:
-                    x = x.left
-                else:
-                    x = x.right
-            return x
-  `,
+LEFT-ROTATE(T, x)
+    y ← x.right
+    x.right ← y.left
+    if y.left ≠ T.nil
+        y.left.p ← x
+    y.p ← x.p
+    if x.p = T.nil
+        T.root ← y
+    else if x = x.p.left
+        x.p.left ← y
+    else x.p.right ← y
+    y.left ← x
+    x.p ← y
+
+// mirror image of LEFT-ROTATE
+RIGHT-ROTATE(T, x)
+    y ← x.left
+    x.left ← y.right
+    if y.right ≠ T.nil
+        y.right.p ← x
+    y.p ← x.p
+    if x.p = T.nil
+        T.root ← y
+    else if x = x.p.right
+        x.p.right ← y
+    else x.p.left ← y
+    y.right ← x
+    x.p ← y
+
+RB-SEARCH(T, key)
+    x ← T.root
+    while x ≠ T.nil and key ≠ x.key
+        if key < x.key
+            x ← x.left
+        else x ← x.right
+    return x                            // T.nil when key is absent
+`,
+  keySteps: [
+    "Insert the key with an ordinary BST descent and color the new node RED",
+    "While the new node's parent is RED, look at the uncle",
+    "RED uncle: recolor parent and uncle BLACK, grandparent RED, and continue from the grandparent",
+    "BLACK uncle: rotate so the node lines up with its parent, then recolor and rotate at the grandparent",
+    "Paint the root BLACK at the end",
+  ],
+  procedures: {
+    "RB-INSERT": "insert",
+    "RB-INSERT-FIXUP": "insert_fixup",
+    "LEFT-ROTATE": "left_rotate",
+    "RIGHT-ROTATE": "right_rotate",
+    "RB-SEARCH": "search",
+  },
   category: "Data Structures",
 };

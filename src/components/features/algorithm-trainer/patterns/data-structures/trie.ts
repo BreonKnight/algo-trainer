@@ -6,8 +6,88 @@ export const triePattern: AlgorithmPattern = {
     "A tree-like data structure used to store a dynamic set of strings, commonly used for efficient prefix-based operations.",
   timeComplexity: "O(m) for insertion and search, where m is the length of the string",
   spaceComplexity: "O(ALPHABET_SIZE * m * n), where n is the number of strings",
-  pseudocode: `1. Define a TrieNode class with children and isEndOfWord flag\n2. Insert:\n   a. For each character in the string:\n      - If the character is not in the current node's children, create a new node\n      - Move to the child node\n   b. Mark the last node as the end of a word\n3. Search:\n   a. For each character in the string:\n      - If the character is not in the current node's children, return false\n      - Move to the child node\n   b. Return true if the last node is marked as the end of a word\n4. Delete:\n   a. Recursively delete nodes if they have no children and are not the end of a word\n   b. Mark the last node as not the end of a word`,
-  example: `Insert: "cat", "car", "dog"\n\nTrie Structure:\n    root\n   /    \\\n  c      d\n /       \\\na         o\n|         \\\nt          g\n|\nr\n\nSearch: "cat" -> true\nSearch: "car" -> true\nSearch: "dog" -> true\nSearch: "ca" -> false\nSearch: "cats" -> false`,
+  pseudocode: `// Each node has a map children (character → node) and a flag end that marks a complete word
+TRIE()
+    root ← new node with no children and end ← false
+
+INSERT(word)
+    node ← root
+    for each character c in word
+        if c not in node.children
+            node.children[c] ← new node
+        node ← node.children[c]
+    node.end ← true
+
+SEARCH(word)
+    node ← root
+    for each character c in word
+        if c not in node.children
+            return false
+        node ← node.children[c]
+    return node.end                     // the path may exist without a word ending here
+
+DELETE(word)
+    DELETE-HELPER(root, word, 0)
+
+// Returns true when the caller should remove its link to node
+DELETE-HELPER(node, word, depth)
+    if depth = length(word)
+        if not node.end
+            return false                // word was never stored
+        node.end ← false
+        return node has no children
+    c ← word[depth]
+    if c not in node.children
+        return false
+    if DELETE-HELPER(node.children[c], word, depth + 1)
+        remove c from node.children
+        return not node.end and node has no children
+    return false
+`,
+  keySteps: [
+    "Each node maps a character to a child node and has a flag that marks the end of a word",
+    "Insert walks the characters, creating missing children, and sets the flag on the last node",
+    "Search walks the characters and fails on a missing child; it succeeds only if the last node has the flag",
+    "Delete clears the flag, then removes nodes on the way back up while they have no children and end no other word",
+  ],
+  procedures: {
+    TRIE: "Trie",
+    INSERT: "insert",
+    SEARCH: "search",
+    DELETE: "delete",
+    "DELETE-HELPER": "delete_helper",
+  },
+  example: `trie = Trie()
+trie.insert("cat")
+trie.insert("car")
+trie.insert("dog")
+  Insert "cat", "car", "dog":
+
+          root
+         /    \\
+        c      d
+        |      |
+        a      o
+       / \\     |
+      t*  r*   g*
+
+  * marks a node where a word ends (isEndOfWord).
+  "cat" and "car" share the path c -> a, then split.
+
+trie.search("cat") -> True
+trie.search("car") -> True
+trie.search("dog") -> True
+trie.search("ca") -> False
+  the path c -> a exists, but no word ends at "a"
+trie.search("cats") -> False
+  there is no "s" under "t"
+
+trie.delete("car")
+  the "r" node has no children, so it is removed; "a" still leads to "t", so it stays
+trie.search("car") -> False
+trie.search("cat") -> True
+sorted(trie.root.children["c"].children["a"].children) -> ['t']
+`,
   implementation: `class TrieNode:
     def __init__(self):
         self.children = {}

@@ -4,30 +4,47 @@ export const unionFindPattern = {
     "A data structure that tracks elements partitioned into a number of disjoint (non-overlapping) subsets. It provides near-constant-time operations for adding new sets, merging sets, and finding a representative member of a set.",
   timeComplexity: "O(α(n)) per operation (amortized)",
   spaceComplexity: "O(n)",
-  pseudocode: `class UnionFind:
-    def __init__(self, size):
-        self.parent = [i for i in range(size)]
-        self.rank = [0] * size
-    
-    def find(self, x):
-        if self.parent[x] != x:
-            self.parent[x] = self.find(self.parent[x])
-        return self.parent[x]
-    
-    def union(self, x, y):
-        x_root = self.find(x)
-        y_root = self.find(y)
-        
-        if x_root == y_root:
-            return
-        
-        if self.rank[x_root] < self.rank[y_root]:
-            self.parent[x_root] = y_root
-        elif self.rank[x_root] > self.rank[y_root]:
-            self.parent[y_root] = x_root
-        else:
-            self.parent[y_root] = x_root
-            self.rank[x_root] += 1`,
+  pseudocode: `// parent[x] = x means x is the root (representative) of its set
+UNION-FIND(n)
+    for x ← 0 to n - 1
+        parent[x] ← x
+        rank[x] ← 0
+
+// Find with path compression: every node on the way points straight at the root
+FIND(x)
+    if parent[x] ≠ x
+        parent[x] ← FIND(parent[x])
+    return parent[x]
+
+// Union by rank: hang the shorter tree under the taller one
+UNION(x, y)
+    x_root ← FIND(x)
+    y_root ← FIND(y)
+    if x_root = y_root
+        return                          // already in the same set
+    if rank[x_root] < rank[y_root]
+        parent[x_root] ← y_root
+    else if rank[x_root] > rank[y_root]
+        parent[y_root] ← x_root
+    else
+        parent[y_root] ← x_root
+        rank[x_root] ← rank[x_root] + 1
+
+ARE-CONNECTED(x, y)
+    return FIND(x) = FIND(y)
+`,
+  keySteps: [
+    "Start with every element as its own root",
+    "FIND follows parents to the root and points each visited node straight at it (path compression)",
+    "UNION joins two roots, putting the lower rank tree under the higher one (union by rank)",
+    "Two elements are connected exactly when FIND gives the same root",
+  ],
+  procedures: {
+    "UNION-FIND": "UnionFind",
+    FIND: "find",
+    UNION: "union",
+    "ARE-CONNECTED": "are_connected",
+  },
   implementation: `class UnionFind:
     """
     Union Find (Disjoint Set Union) implementation with path compression and union by rank.
@@ -89,26 +106,24 @@ export const unionFindPattern = {
                 sets[root] = []
             sets[root].append(i)
         return list(sets.values())`,
-  example: `# Example usage:
-uf = UnionFind(5)  # Create UnionFind for 5 elements
+  example: `uf = UnionFind(5)
+uf.are_connected(0, 1) -> False
+  Every element starts as its own set: parent = [0, 1, 2, 3, 4]
 
-# Initially, each element is its own set
-print(uf.are_connected(0, 1))  # False
-
-# Union some elements
 uf.union(0, 1)
+  ranks are equal, so 1 goes under 0 and rank[0] becomes 1
 uf.union(2, 3)
+  3 goes under 2 and rank[2] becomes 1
 uf.union(1, 2)
+  FIND(1) = 0 and FIND(2) = 2 have equal rank, so 2 goes under 0
+  parent = [0, 0, 0, 2, 4]
 
-# Check connections
-print(uf.are_connected(0, 3))  # True
-print(uf.are_connected(0, 4))  # False
-
-# Get size of set containing 0
-print(uf.get_size(0))  # 4 (elements 0, 1, 2, 3)
-
-# Get all sets
-print(uf.get_sets())  # [[0, 1, 2, 3], [4]]`,
+uf.are_connected(0, 3) -> True
+  FIND(3) walks 3 -> 2 -> 0, and path compression sets parent[3] = 0
+uf.are_connected(0, 4) -> False
+uf.get_size(0) -> 4
+uf.get_sets() -> [[0, 1, 2, 3], [4]]
+`,
   category: "Data Structures",
   pattern: "Union Find",
   explanation: `The Union Find data structure, also known as Disjoint Set Union (DSU), is used to efficiently manage and query connected components in a graph. It supports two main operations:

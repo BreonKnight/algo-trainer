@@ -7,43 +7,60 @@ export const knuthMorrisPrattPattern: AlgorithmPattern = {
   timeComplexity: "O(n + m) where n is text length and m is pattern length",
   spaceComplexity: "O(m)",
   category: "String",
-  pseudocode: `
-1. Preprocess pattern to create lps array:
-   a. Initialize lps[0] = 0, len = 0, i = 1
-   b. While i < pattern length:
-      - If pattern[i] == pattern[len]:
-         * len += 1, lps[i] = len, i += 1
-      - Else:
-         * If len != 0: len = lps[len-1]
-         * Else: lps[i] = 0, i += 1
+  pseudocode: `// lps[i] = length of the longest proper prefix of pattern[0..i] that is also its suffix
+COMPUTE-LPS(pattern)
+    m ← length(pattern)
+    lps[0..m-1] ← 0
+    length ← 0                          // length of the current matching prefix
+    i ← 1
+    while i < m
+        if pattern[i] = pattern[length]
+            length ← length + 1
+            lps[i] ← length
+            i ← i + 1
+        else if length ≠ 0
+            length ← lps[length - 1]    // fall back to a shorter border; i stays
+        else
+            lps[i] ← 0
+            i ← i + 1
+    return lps
 
-2. Search pattern in text:
-   a. Initialize i = 0, j = 0
-   b. While i < text length:
-      - If text[i] == pattern[j]:
-         * i += 1, j += 1
-      - If j == pattern length:
-         * Pattern found at i-j
-         * j = lps[j-1]
-      - Else if i < text length and text[i] != pattern[j]:
-         * If j != 0: j = lps[j-1]
-         * Else: i += 1
-  `,
-  example: `Input:
-Text: "ABABDABACDABABCABAB"
-Pattern: "ABABCABAB"
+// Returns the index of the first match, or -1
+KMP-SEARCH(text, pattern)
+    if pattern or text is empty
+        return -1
+    lps ← COMPUTE-LPS(pattern)
+    i ← 0                               // index in text, never moves back
+    j ← 0                               // index in pattern
+    while i < length(text)
+        if pattern[j] = text[i]
+            i ← i + 1
+            j ← j + 1
+            if j = length(pattern)
+                return i - j
+        else if j ≠ 0
+            j ← lps[j - 1]              // keep the matched border, retry text[i]
+        else
+            i ← i + 1
+    return -1
+`,
+  example: `compute_lps("ABABCABAB") -> [0, 0, 1, 2, 0, 1, 2, 3, 4]
+  pattern: A B A B C A B A B
+  lps:     0 0 1 2 0 1 2 3 4
+  lps[8] = 4: "ABAB" is both a prefix and a suffix of the whole pattern
 
-Step 1: Build lps array
-Pattern: A B A B C A B A B
-lps:     [0,0,1,2,0,1,2,3,4]
+kmp_search("ABABDABACDABABCABAB", "ABABCABAB") -> 10
+  i = 0..3 match "ABAB"; i = 4: D vs C mismatch, j = lps[3] = 2
+  i = 4: D vs A, j = lps[1] = 0; D vs A with j = 0, i = 5
+  i = 5..7 match "ABA"; i = 8: C vs B mismatch, j = lps[2] = 1
+  i = 8: C vs B, j = lps[0] = 0; C vs A, i = 9
+  i = 9: D vs A, i = 10
+  i = 10..18 match all 9 characters, return 19 - 9 = 10
+  The text index i never moves backwards, so the search is O(n + m).
 
-Step 2: Search pattern
-- Start at i=0, j=0
-- Match until j=4 (ABAB)
-- Mismatch at C vs D
-- j = lps[3] = 2
-- Continue matching
-- Found pattern at index 10`,
+kmp_search("AAAA", "B") -> -1
+kmp_search("", "A") -> -1
+`,
   implementation: `def compute_lps(pattern):
     lps = [0] * len(pattern)
     length = 0  # length of the previous longest prefix suffix
@@ -95,10 +112,14 @@ if result != -1:
 else:
     print("Pattern not found")`,
   keySteps: [
-    "Preprocess pattern to build longest prefix suffix array",
-    "Initialize indices for text and pattern",
-    "Compare characters and update indices",
-    "Use lps array to skip unnecessary comparisons",
-    "Return position of first match or -1 if not found",
+    "Build lps: for each prefix of the pattern, the length of its longest proper prefix that is also a suffix",
+    "Scan the text with i and the pattern with j; on a match advance both",
+    "On a mismatch with j > 0, set j = lps[j - 1] and compare the same text character again",
+    "On a mismatch with j = 0, advance i",
+    "Return i - j as soon as j reaches the pattern length, or -1 at the end",
   ],
+  procedures: {
+    "COMPUTE-LPS": "compute_lps",
+    "KMP-SEARCH": "kmp_search",
+  },
 };

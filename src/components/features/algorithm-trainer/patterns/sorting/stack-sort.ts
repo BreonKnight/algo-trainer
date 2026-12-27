@@ -6,41 +6,52 @@ export const stackSortPattern: AlgorithmPattern = {
     "A sorting algorithm that uses two stacks to sort an array. It works by pushing elements onto a stack and then popping them off in sorted order. The algorithm is not efficient for large datasets but demonstrates the use of stack data structure for sorting.",
   timeComplexity: "O(n²)",
   spaceComplexity: "O(n)",
-  pseudocode: `1. Create two stacks: input and output
-2. Push all elements from array onto input stack
-3. While input stack is not empty:
-   a. Pop an element from input stack
-   b. While output stack is not empty and top element is greater than popped element:
-      - Pop element from output stack and push to input stack
-   c. Push popped element to output stack
-4. Pop all elements from output stack to get sorted array`,
-  example: `arr = [5, 2, 8, 1, 9]
+  pseudocode: `// Sort with two stacks; output keeps its smallest value on top
+STACK-SORT(A)
+    input ← empty stack
+    output ← empty stack
+    for each x in A
+        PUSH(input, x)
+    while input is not empty
+        temp ← POP(input)
+        while output is not empty and TOP(output) < temp
+            PUSH(input, POP(output))      // smaller values go back to input
+        PUSH(output, temp)
+    result ← empty list
+    while output is not empty
+        append POP(output) to result      // pops come out smallest first
+    return result
+`,
+  keySteps: [
+    "Push every element onto the input stack",
+    "Pop one value from input as temp",
+    "While the top of output is smaller than temp, move it back onto input",
+    "Push temp onto output, so output stays ordered with its smallest value on top",
+    "When input is empty, pop output into the result to get ascending order",
+  ],
+  procedures: {
+    "STACK-SORT": "stack_sort",
+  },
+  example: `stack_sort([5, 2, 8, 1, 9]) -> [1, 2, 5, 8, 9]
+  input = [5, 2, 8, 1, 9] (top is on the right), output = []
 
-Step 1: Push all elements to input stack
-Input: [5, 2, 8, 1, 9] (top)
-Output: []
+  The output stack is kept in order, largest at the bottom. Pop from input.
+  While the top of output is smaller, move it back to input, then push.
 
-Step 2: Pop 9 from input
-Input: [5, 2, 8, 1]
-Output: [9]
+  pop 9                     input [5, 2, 8, 1]  output [9]
+  pop 1                     input [5, 2, 8]     output [9, 1]
+  pop 8, move 1 back        input [5, 2, 1]     output [9, 8]
+  pop 1                     input [5, 2]        output [9, 8, 1]
+  pop 2, move 1 back        input [5, 1]        output [9, 8, 2]
+  pop 1                     input [5]           output [9, 8, 2, 1]
+  pop 5, move 1 and 2 back  input [1, 2]        output [9, 8, 5]
+  pop 2                     input [1]           output [9, 8, 5, 2]
+  pop 1                     input []            output [9, 8, 5, 2, 1]
 
-Step 3: Pop 1 from input
-Input: [5, 2, 8]
-Output: [1, 9]
+  Popping output now gives ascending order.
 
-Step 4: Pop 8 from input
-Input: [5, 2]
-Output: [1, 8, 9]
-
-Step 5: Pop 2 from input
-Input: [5]
-Output: [1, 2, 8, 9]
-
-Step 6: Pop 5 from input
-Input: []
-Output: [1, 2, 5, 8, 9]
-
-Final result: [1, 2, 5, 8, 9]`,
+stack_sort([]) -> []
+`,
   implementation: `class Stack:
     def __init__(self):
         self.items = []

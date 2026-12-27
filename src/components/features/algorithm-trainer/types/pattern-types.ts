@@ -22,6 +22,7 @@ export interface AlgorithmPattern {
   tips?: string[];
   pattern?: string;
   keySteps?: string[];
+  procedures?: Record<string, string>;
   testData?: {
     input:
       | number[]

@@ -6,36 +6,126 @@ export const avlTreePattern: AlgorithmPattern = {
     "A pattern for implementing and using an AVL tree, a self-balancing binary search tree that maintains O(log n) height.",
   timeComplexity: "O(log n)",
   spaceComplexity: "O(n)",
-  pseudocode: `
-    # AVL Tree Operations
-    # Insert: O(log n)
-    # Delete: O(log n)
-    # Search: O(log n)
-    # Get Height: O(1)
-    # Get Balance: O(1)
-    # Get Min: O(log n)
-    # Get Max: O(log n)
-    # Inorder Traversal: O(n)
-    # Preorder Traversal: O(n)
-    # Postorder Traversal: O(n)
-    # Level Order Traversal: O(n)
-    # Is Balanced: O(n)
-    # Is BST: O(n)
-    # Is AVL: O(n)
-    # Is Complete: O(n)
-    # Is Full: O(n)
-    # Is Perfect: O(n)
-    # Is Degenerate: O(n)
-    # Is Skewed: O(n)
-    # Is Heap: O(n)
-  `,
+  pseudocode: `// Every node stores its height; a leaf has height 1 and NIL has height 0
+HEIGHT(x)
+    if x = NIL
+        return 0
+    return x.height
+
+BALANCE(x)
+    if x = NIL
+        return 0
+    return HEIGHT(x.left) - HEIGHT(x.right)
+
+UPDATE(x)
+    x.height ← 1 + max(HEIGHT(x.left), HEIGHT(x.right))
+
+RIGHT-ROTATE(y)
+    x ← y.left
+    y.left ← x.right
+    x.right ← y
+    UPDATE(y)                           // y is now below x, so update it first
+    UPDATE(x)
+    return x                            // new root of this subtree
+
+LEFT-ROTATE(x)
+    y ← x.right
+    x.right ← y.left
+    y.left ← x
+    UPDATE(x)
+    UPDATE(y)
+    return y
+
+// Returns the root of the subtree after any rotation
+REBALANCE(x)
+    UPDATE(x)
+    b ← BALANCE(x)
+    if b > 1                            // left heavy
+        if BALANCE(x.left) < 0          // left right case
+            x.left ← LEFT-ROTATE(x.left)
+        return RIGHT-ROTATE(x)
+    if b < -1                           // right heavy
+        if BALANCE(x.right) > 0         // right left case
+            x.right ← RIGHT-ROTATE(x.right)
+        return LEFT-ROTATE(x)
+    return x
+
+AVL-INSERT(T, k)
+    T.root ← INSERT-AT(T.root, k)
+
+INSERT-AT(x, k)
+    if x = NIL
+        return NEW-NODE(k)
+    if k < x.key
+        x.left ← INSERT-AT(x.left, k)
+    else if k > x.key
+        x.right ← INSERT-AT(x.right, k)
+    else
+        return x                        // k is already in the tree
+    return REBALANCE(x)
+
+AVL-DELETE(T, k)
+    T.root ← DELETE-AT(T.root, k)
+
+DELETE-AT(x, k)
+    if x = NIL
+        return NIL
+    if k < x.key
+        x.left ← DELETE-AT(x.left, k)
+    else if k > x.key
+        x.right ← DELETE-AT(x.right, k)
+    else
+        if x.left = NIL
+            return x.right
+        if x.right = NIL
+            return x.left
+        s ← x.right                     // two children: find the next larger key
+        while s.left ≠ NIL
+            s ← s.left
+        x.key ← s.key
+        x.right ← DELETE-AT(x.right, s.key)
+    return REBALANCE(x)                 // every node on the way back up
+
+AVL-SEARCH(T, k)
+    x ← T.root
+    while x ≠ NIL and x.key ≠ k
+        if k < x.key
+            x ← x.left
+        else
+            x ← x.right
+    return x
+`,
+  keySteps: [
+    "Insert and delete work like a plain BST, recursing down and returning the new subtree root",
+    "On the way back up, each node on the path recomputes its height from its children",
+    "If the balance (left height minus right height) is above 1 or below -1, rotate",
+    "A left right or right left shape first rotates the child, then rotates the node itself",
+    "Deleting a node with two children copies in the next larger key and deletes that key from the right subtree",
+  ],
+  procedures: {
+    HEIGHT: "height",
+    BALANCE: "balance",
+    UPDATE: "update",
+    "RIGHT-ROTATE": "rotate_right",
+    "LEFT-ROTATE": "rotate_left",
+    REBALANCE: "rebalance",
+    "AVL-INSERT": "insert",
+    "INSERT-AT": "_insert",
+    "AVL-DELETE": "delete",
+    "DELETE-AT": "_delete",
+    "AVL-SEARCH": "search",
+  },
   example: `tree = AVLTree()
 for key in [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]:
     tree.insert(key)
-
-Inserting 10, 20, 30 in order makes 10 right heavy, so it rotates left
-and 20 becomes the root. Later inserts rotate the same way, and the tree
-ends up balanced with height 4 instead of a chain of height 10:
+  Inserting in sorted order only ever makes nodes right heavy, so every fix is a single left rotation:
+    insert 30   rotate left at 10
+    insert 50   rotate left at 30
+    insert 60   rotate left at 20
+    insert 70   rotate left at 50
+    insert 90   rotate left at 70
+    insert 100  rotate left at 60
+  The tree ends with height 4 instead of a chain of height 10:
 
               40
            /      \\
@@ -45,9 +135,24 @@ ends up balanced with height 4 instead of a chain of height 10:
                /  \\     \\
               50  70    100
 
-tree.root.key -> 40
-tree.delete(40) -> 50 (the next larger key) takes its place
+tree.search(40).key -> 40
+tree.balance(tree.root) -> -1  (left height 2, right height 3)
+tree.height(tree.root) -> 4
+
+tree.delete(40)
+  40 has two children, so the next larger key 50 is copied into the root
+  and 50 is deleted from the right subtree; no node goes out of balance
+tree.search(40) -> None
+tree.search(50).height -> 4  (50 is now the root)
 tree.inorder() -> [10, 20, 30, 50, 60, 70, 80, 90, 100]
+
+zigzag = AVLTree()
+for key in [30, 10, 20]:
+    zigzag.insert(key)
+  After 20 is added, 30 is left heavy and its left child 10 leans right
+  (left right case): rotate left at 10, then rotate right at 30
+zigzag.inorder() -> [10, 20, 30]
+zigzag.search(20).height -> 2  (20 is the new root with children 10 and 30)
 `,
   implementation: `class Node:
     def __init__(self, key):

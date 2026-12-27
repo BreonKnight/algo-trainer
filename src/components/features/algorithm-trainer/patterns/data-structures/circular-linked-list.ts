@@ -6,14 +6,96 @@ export const circularLinkedListPattern: AlgorithmPattern = {
     "Implementation of a linked list where the last element points back to the first element, forming a circle.",
   timeComplexity: "Access: O(n), Insert/Delete at known position: O(1)",
   spaceComplexity: "O(n) for n elements",
-  pseudocode: `Circular Linked List operations:\n1. append(element):\n   - Add element and point to head\n2. prepend(element):\n   - Add element and update last->next\n3. delete(element):\n   - Remove and maintain circle\n4. insert(element, position):\n   - Insert and maintain circle\n5. traverse():
-   - Visit each node once`,
-  example: `list = CircularLinkedList()
-list.append(1)    # 1->1
-list.append(2)    # 1->2->1
-list.prepend(0)   # 0->1->2->0
-list.delete(1)    # 0->2->0
-list.insert(1, 1) # 0->1->2->0`,
+  pseudocode: `// The last node points back to L.head instead of NIL
+APPEND(L, data)
+    x ← new node with x.data = data
+    if L.head = NIL
+        L.head ← x
+        x.next ← L.head                     // a single node points to itself
+        return
+    cur ← L.head
+    while cur.next ≠ L.head                 // walk to the last node
+        cur ← cur.next
+    cur.next ← x
+    x.next ← L.head
+
+PREPEND(L, data)
+    x ← new node with x.data = data
+    if L.head = NIL
+        L.head ← x
+        x.next ← L.head
+        return
+    cur ← L.head
+    while cur.next ≠ L.head
+        cur ← cur.next
+    x.next ← L.head
+    cur.next ← x                            // the last node must point at the new head
+    L.head ← x
+
+// Removes the first node whose data equals data
+DELETE(L, data)
+    if L.head = NIL
+        return
+    if L.head.data = data
+        if L.head.next = L.head
+            L.head ← NIL                    // it was the only node
+            return
+        cur ← L.head
+        while cur.next ≠ L.head
+            cur ← cur.next
+        cur.next ← L.head.next
+        L.head ← L.head.next
+        return
+    cur ← L.head
+    while cur.next ≠ L.head
+        if cur.next.data = data
+            cur.next ← cur.next.next
+            return
+        cur ← cur.next
+
+TRAVERSE(L)
+    if L.head = NIL
+        return
+    cur ← L.head
+    repeat
+        print cur.data
+        cur ← cur.next
+    until cur = L.head                      // stop on returning to the head, not at NIL
+`,
+  keySteps: [
+    "The last node points back to the head, and a single node points to itself",
+    "APPEND walks to the node whose next is the head and links the new node between it and the head",
+    "PREPEND does the same walk so the last node can point at the new head",
+    "Deleting the head relinks the last node to the new head; deleting the only node empties the list",
+    "TRAVERSE stops when it returns to the head, since no node points to NIL",
+  ],
+  procedures: {
+    APPEND: "append",
+    PREPEND: "prepend",
+    DELETE: "delete",
+    TRAVERSE: "traverse",
+  },
+  example: `items = CircularLinkedList()
+ring = lambda node, head: [node.data] + (ring(node.next, head) if node.next is not head else [])
+  ring(head, head) collects the data once around the circle.
+items.append(1)
+items.append(2)
+items.prepend(0)
+ring(items.head, items.head) -> [0, 1, 2]
+  0 -> 1 -> 2 -> back to 0
+items.delete(1)
+ring(items.head, items.head) -> [0, 2]
+  0 -> 2 -> back to 0
+items.delete(0)
+ring(items.head, items.head) -> [2]
+  deleting the head moves the head forward and relinks the last node,
+  so 2 now points to itself
+items.traverse()
+  prints 2, then stops when it is back at the head
+items.delete(2)
+items.traverse()
+  head is NIL now, so traverse prints nothing
+`,
   implementation: `class Node:
     def __init__(self, data):
         self.data = data

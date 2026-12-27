@@ -6,16 +6,30 @@ export const probabilityDPPattern: AlgorithmPattern = {
     "A dynamic programming technique for solving probability problems by breaking them down into smaller subproblems and combining their probabilities.",
   timeComplexity: "O(n * m) where n is number of states and m is number of transitions",
   spaceComplexity: "O(n)",
-  pseudocode: `1. Define the probability state space
-2. Initialize probability distribution
-3. For each step:
-   a. Calculate transition probabilities
-   b. Update probability distribution
-4. Return the final probability distribution`,
-  example: `Problem: Probability of getting at least k heads in n coin flips
-n = 3, k = 2
-P(at least 2 heads) = P(2 heads) + P(3 heads)
-= 3/8 + 1/8 = 1/2`,
+  pseudocode: `// dp[i][j] = probability of exactly j heads in i fair coin flips
+PROBABILITY-AT-LEAST-K-HEADS(n, k)
+    dp[0..n][0..n] ← 0
+    dp[0][0] ← 1                        // no flips, no heads
+    for i ← 1 to n
+        for j ← 0 to i
+            if j > 0
+                dp[i][j] ← dp[i][j] + 0.5 · dp[i - 1][j - 1]    // flip i is heads
+            dp[i][j] ← dp[i][j] + 0.5 · dp[i - 1][j]            // flip i is tails
+    return dp[n][k] + dp[n][k + 1] + ... + dp[n][n]
+`,
+  example: `probability_at_least_k_heads(3, 2) -> 0.5
+  dp rows (i flips; columns j = 0..3 heads):
+    i=0: [1,     0,     0,     0]
+    i=1: [0.5,   0.5,   0,     0]
+    i=2: [0.25,  0.5,   0.25,  0]
+    i=3: [0.125, 0.375, 0.375, 0.125]
+  P(at least 2 heads) = dp[3][2] + dp[3][3] = 0.375 + 0.125 = 0.5
+
+probability_at_least_k_heads(4, 0) -> 1.0
+  Every outcome has at least 0 heads.
+probability_at_least_k_heads(10, 8) -> 0.0546875
+  (45 + 10 + 1) / 1024 = 56 / 1024
+`,
   implementation: `def probability_at_least_k_heads(n, k):
     # dp[i][j] = probability of getting j heads in i flips
     dp = [[0] * (n + 1) for _ in range(n + 1)]
@@ -33,10 +47,13 @@ P(at least 2 heads) = P(2 heads) + P(3 heads)
     return sum(dp[n][j] for j in range(k, n + 1))`,
   category: "Dynamic Programming",
   keySteps: [
-    "Define the probability state space",
-    "Initialize the base case probabilities",
-    "Calculate transition probabilities",
-    "Update the probability distribution",
-    "Combine probabilities for the final result",
+    "Let dp[i][j] be the probability of exactly j heads after i flips, with dp[0][0] = 1",
+    "Each flip is heads or tails with probability 0.5",
+    "dp[i][j] gets half of dp[i - 1][j - 1] (heads) plus half of dp[i - 1][j] (tails)",
+    "Fill row by row for i from 1 to n",
+    "Sum the last row from j = k to n for the probability of at least k heads",
   ],
+  procedures: {
+    "PROBABILITY-AT-LEAST-K-HEADS": "probability_at_least_k_heads",
+  },
 };

@@ -7,25 +7,59 @@ export const greedyIntervalSchedulingPattern: AlgorithmPattern = {
   timeComplexity: "O(n log n): sorting plus one binary search per interval",
   spaceComplexity: "O(n)",
   category: "Greedy",
-  pseudocode: `sort intervals by end time
-best[0] = 0
-for i = 1 .. n:
-    p = number of intervals that end at or before interval i starts (binary search)
-    best[i] = max(best[i - 1],           # skip interval i
-                  weight[i] + best[p])   # take it
-return best[n]`,
-  example: `(start, end, weight): (1,4,5) (3,5,1) (0,6,8) (4,7,4) (5,9,6) (8,10,3)
+  pseudocode: `// Weighted interval scheduling: choose intervals that do not overlap with the largest total weight.
+// Intervals that only touch, such as (1, 3) and (3, 5), do not overlap.
+WEIGHTED-INTERVAL-SCHEDULING(intervals)     // each interval is (start, end, weight)
+    jobs ← intervals sorted by end
+    n ← length(jobs)
+    best[0] ← 0                             // best[i] = best total using only the first i jobs
+    for i ← 1 to n
+        (start, end, weight) ← jobs[i]
+        p ← number of jobs among jobs[1..i-1] whose end ≤ start    // binary search on the ends
+        best[i] ← max(best[i - 1],          // leave job i out
+                      weight + best[p])     // take job i after the first p jobs
 
-Greedy by earliest end takes (1,4,5), (4,7,4), (8,10,3) here, but on
-[(0, 10, 9), (0, 1, 1), (2, 3, 1)] it would take the two short intervals
-for 2 instead of the long one for 9.
+    // Walk back through the table to recover the chosen jobs
+    chosen ← empty list
+    i ← n
+    while i > 0
+        (start, end, weight) ← jobs[i]
+        p ← number of jobs among jobs[1..i-1] whose end ≤ start
+        if weight + best[p] ≥ best[i - 1]
+            prepend jobs[i] to chosen
+            i ← p
+        else
+            i ← i - 1
+    return (best[n], chosen)
+`,
+  keySteps: [
+    "Sort the intervals by end time",
+    "For interval i, binary search the sorted ends for p, the number of earlier intervals that end by its start",
+    "best[i] is the larger of best[i - 1] (skip it) and its weight plus best[p] (take it)",
+    "Walk back from i = n: if taking interval i gives best[i], record it and jump to p, otherwise step to i - 1",
+    "Return the best total and the chosen intervals in order of end time",
+  ],
+  procedures: {
+    "WEIGHTED-INTERVAL-SCHEDULING": "weighted_interval_scheduling",
+  },
+  example: `intervals = [(1, 4, 5), (3, 5, 1), (0, 6, 8), (4, 7, 4), (5, 9, 6), (8, 10, 3)]
+weighted_interval_scheduling(intervals) -> (12, [(1, 4, 5),(4, 7, 4),(8, 10, 3)])
+  Sorted by end: (1,4,5) (3,5,1) (0,6,8) (4,7,4) (5,9,6) (8,10,3)
+    i  interval   p  skip = best[i-1]  take = weight + best[p]  best[i]
+    1  (1,4,5)    0        0               5 + 0 = 5              5
+    2  (3,5,1)    0        5               1 + 0 = 1              5
+    3  (0,6,8)    0        5               8 + 0 = 8              8
+    4  (4,7,4)    1        8               4 + 5 = 9              9
+    5  (5,9,6)    2        9               6 + 5 = 11             11
+    6  (8,10,3)   4        11              3 + 9 = 12             12
+  Walk back: i = 6 is taken (jump to 4), i = 4 is taken (jump to 1), i = 1 is taken (jump to 0)
 
-Sorted by end: (1,4,5) (3,5,1) (0,6,8) (4,7,4) (5,9,6) (8,10,3)
-best: 0, 5, 5, 8, 9, 11, 12
-For (5,9,6): intervals ending by 5 are (1,4,5) and (3,5,1), so take = 6 + best[2] = 11
-For (8,10,3): intervals ending by 8 are the first four, so take = 3 + best[4] = 12
+weighted_interval_scheduling([(0, 10, 9), (0, 1, 1), (2, 3, 1)]) -> (9, [(0, 10, 9)])
+  Greedy by earliest end would take the two short intervals for a total of 2.
+  The table sees that the single long interval is worth 9.
 
-weighted_interval_scheduling(intervals) -> (12, [(1, 4, 5), (4, 7, 4), (8, 10, 3)])`,
+weighted_interval_scheduling([]) -> (0, [])
+`,
   implementation: `from bisect import bisect_right
 
 

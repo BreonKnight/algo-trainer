@@ -132,6 +132,7 @@ export interface AlgorithmPattern {
   category: string;
   pattern?: string;
   keySteps?: string[];
+  procedures?: Record<string, string>;
   difficulty?: string;
   keyPoints?: string[];
   commonUseCases?: string[];

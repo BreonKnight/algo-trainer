@@ -25,6 +25,7 @@ export interface BasePattern {
   example?: string;
   implementation?: string;
   keySteps?: string[];
+  procedures?: Record<string, string>;
   tips?: string[];
   relatedPatterns?: string[];
 }

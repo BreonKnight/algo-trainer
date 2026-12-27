@@ -6,26 +6,46 @@ export const bfsLinkedListPattern: AlgorithmPattern = {
     "Apply Breadth-First Search on a linked list structure to traverse or search through nodes level by level.",
   timeComplexity: "O(N)",
   spaceComplexity: "O(1) since linked list is linear",
-  pseudocode: `1. Initialize queue with head node
-2. Initialize visited set
-3. While queue is not empty:
-   a. Dequeue node
-   b. If node is null or visited, continue
-   c. Process current node
-   d. Mark node as visited
-   e. Add next node to queue
-4. Return result`,
-  example: `Linked List:
-1 -> 2 -> 3 -> 4 -> 5
+  pseudocode: `// A list has one successor per node, so BFS walks it front to back.
+// The visited set guards against a node being processed twice.
+BFS-LINKED-LIST(head)
+    if head = NIL
+        return empty list
+    result ← empty list
+    visited ← ∅
+    Q ← ∅
+    ENQUEUE(Q, head)
+    while Q ≠ ∅
+        node ← DEQUEUE(Q)
+        if node ∈ visited
+            continue
+        visited ← visited ∪ {node}
+        append node.val to result
+        if node.next ≠ NIL
+            ENQUEUE(Q, node.next)
+    return result
+`,
+  keySteps: [
+    "Return an empty list for an empty list head",
+    "Put the head in a queue",
+    "Dequeue a node; skip it if already visited, otherwise mark it and record its value",
+    "Enqueue node.next when it exists, and repeat until the queue is empty",
+  ],
+  procedures: {
+    "BFS-LINKED-LIST": "bfs_linked_list",
+  },
+  example: `head = ListNode(1, ListNode(2, ListNode(3, ListNode(4, ListNode(5)))))
+  1 -> 2 -> 3 -> 4 -> 5
 
-BFS Process:
-1. Visit 1, add 2 to queue
-2. Visit 2, add 3 to queue
-3. Visit 3, add 4 to queue
-4. Visit 4, add 5 to queue
-5. Visit 5
+  dequeue 1: record 1, enqueue 2
+  dequeue 2: record 2, enqueue 3
+  dequeue 3: record 3, enqueue 4
+  dequeue 4: record 4, enqueue 5
+  dequeue 5: record 5, no next node
 
-Result: [1, 2, 3, 4, 5]`,
+bfs_linked_list(head) -> [1, 2, 3, 4, 5]
+bfs_linked_list(None) -> []
+`,
   implementation: `from collections import deque
 
 class ListNode:

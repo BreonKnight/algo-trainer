@@ -6,23 +6,58 @@ export const mergeSortPattern: AlgorithmPattern = {
     "A divide-and-conquer algorithm that recursively breaks down a problem into two or more sub-problems of the same or related type, until these become simple enough to be solved directly. The solutions to the sub-problems are then combined to give a solution to the original problem.",
   timeComplexity: "O(n log n)",
   spaceComplexity: "O(n)",
-  pseudocode: `1. Divide the array into two halves
-2. Recursively sort the two halves
-3. Merge the sorted halves:
-   a. Compare elements from both halves
-   b. Take the smaller element and move to the result array
-   c. Move the pointer in the array from which the element was taken
-   d. Repeat until all elements are merged`,
-  example: `arr = [38, 27, 43, 3, 9, 82, 10]
+  pseudocode: `// Sorts A[left..right] in place; MERGE-SORT-WRAPPER(A) calls MERGE-SORT(A, 0, length(A) - 1)
+MERGE-SORT(A, left, right)
+    if left < right
+        mid ← left + ⌊(right - left) / 2⌋
+        MERGE-SORT(A, left, mid)
+        MERGE-SORT(A, mid + 1, right)
+        MERGE(A, left, mid, right)
+    return A
 
-Step 1: Divide
-[38, 27, 43, 3] | [9, 82, 10]
+// Merges the sorted runs A[left..mid] and A[mid+1..right]
+MERGE(A, left, mid, right)
+    L ← copy of A[left..mid]
+    R ← copy of A[mid+1..right]
+    i ← 0
+    j ← 0
+    k ← left
+    while i < length(L) and j < length(R)
+        if L[i] ≤ R[j]                  // ≤ keeps equal values in order (stable)
+            A[k] ← L[i]
+            i ← i + 1
+        else
+            A[k] ← R[j]
+            j ← j + 1
+        k ← k + 1
+    copy the rest of L, then the rest of R, into A[k..right]
+`,
+  keySteps: [
+    "Stop when the range has fewer than two elements",
+    "Split the range at its midpoint",
+    "Recursively sort the left half and the right half",
+    "Merge the two sorted halves by repeatedly taking the smaller front value",
+    "Copy whatever is left in either half to the end",
+  ],
+  procedures: {
+    "MERGE-SORT": "merge_sort",
+    MERGE: "merge",
+  },
+  example: `merge_sort_wrapper([38, 27, 43, 3, 9, 82, 10]) -> [3, 9, 10, 27, 38, 43, 82]
+  Split at mid = 3: [38, 27, 43, 3] | [9, 82, 10], and keep splitting down to single values.
+  The merges run in this order:
+    [38] + [27]                   -> [27, 38]
+    [43] + [3]                    -> [3, 43]
+    [27, 38] + [3, 43]            -> [3, 27, 38, 43]
+    [9] + [82]                    -> [9, 82]
+    [9, 82] + [10]                -> [9, 10, 82]
+    [3, 27, 38, 43] + [9, 10, 82] -> [3, 9, 10, 27, 38, 43, 82]
 
-Step 2: Recursively sort
-[3, 27, 38, 43] | [9, 10, 82]
-
-Step 3: Merge
-[3, 9, 10, 27, 38, 43, 82]`,
+arr = [5, 7, 2, 6]
+merge(arr, 0, 1, 3)
+list(arr) -> [2, 5, 6, 7]
+  The runs [5, 7] and [2, 6] merge by always taking the smaller front value.
+`,
   implementation: `def merge(arr, left, mid, right):
     # Create temporary arrays
     n1 = mid - left + 1

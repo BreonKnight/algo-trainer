@@ -7,29 +7,52 @@ export const fordFulkersonPattern: AlgorithmPattern = {
   timeComplexity: "O(E * f), where f is the maximum flow (capacities must be integers)",
   spaceComplexity: "O(V^2) for the capacity matrix",
   category: "Graph",
-  pseudocode: `max_flow = 0
-while DFS finds a path from source to sink using edges with capacity left:
-    bottleneck = smallest remaining capacity on the path
-    for each edge u -> v on the path:
-        capacity[u][v] -= bottleneck
-        capacity[v][u] += bottleneck   # reverse edge, so flow can be undone
-    max_flow += bottleneck
-return max_flow`,
-  example: `Edges (from, to, capacity), source 0, sink 5:
-(0,1,16) (0,2,13) (1,2,10) (2,1,4) (1,3,12)
-(3,2,9) (2,4,14) (4,3,7) (3,5,20) (4,5,4)
+  pseudocode: `// c[u][v] is the residual capacity: what is still free from u to v.
+// Vertices are 0 to n - 1.
+ADD-EDGE(u, v, capacity)
+    c[u][v] ← c[u][v] + capacity      // parallel edges add up
 
-DFS paths, trying the lowest numbered node first:
-0 -> 1 -> 2 -> 4 -> 3 -> 5, bottleneck 7
-0 -> 1 -> 2 -> 4 -> 5, bottleneck 3
-0 -> 1 -> 3 -> 2 -> 4 -> 5, bottleneck 1
-0 -> 1 -> 3 -> 5, bottleneck 5
-0 -> 2 -> 1 -> 3 -> 5, bottleneck 6
-0 -> 2 -> 3 -> 5, bottleneck 1 (2 -> 3 is the reverse of the
-   flow pushed on 3 -> 2 earlier, so this path takes that flow back)
-No path is left. Total: 7 + 3 + 1 + 5 + 6 + 1 = 23
+FORD-FULKERSON(s, t)
+    maxFlow ← 0
+    repeat
+        visited[0‥n - 1] ← FALSE
+        pushed ← AUGMENT(s, t, ∞, visited)
+        if pushed = 0
+            return maxFlow            // no augmenting path is left
+        maxFlow ← maxFlow + pushed
 
-ff.find_max_flow(0, 5) -> 23`,
+// DFS for any path from u to t with free capacity; returns what it pushed
+AUGMENT(u, t, flow, visited)
+    if u = t
+        return flow
+    visited[u] ← TRUE
+    for v ← 0 to n - 1
+        if not visited[v] and c[u][v] > 0
+            pushed ← AUGMENT(v, t, min(flow, c[u][v]), visited)
+            if pushed > 0
+                c[u][v] ← c[u][v] - pushed
+                c[v][u] ← c[v][u] + pushed    // lets a later path undo this flow
+                return pushed
+    return 0
+`,
+  example: `net = FordFulkerson(6)
+for u, v, c in [(0, 1, 16), (0, 2, 13), (1, 2, 10), (2, 1, 4), (1, 3, 12), (3, 2, 9), (2, 4, 14), (4, 3, 7), (3, 5, 20), (4, 5, 4)]:
+    net.add_edge(u, v, c)
+  Edges (from, to, capacity), source 0, sink 5.
+
+  DFS paths, trying the lowest numbered vertex first:
+  0, 1, 2, 4, 3, 5   bottleneck 7
+  0, 1, 2, 4, 5      bottleneck 3
+  0, 1, 3, 2, 4, 5   bottleneck 1
+  0, 1, 3, 5         bottleneck 5
+  0, 2, 1, 3, 5      bottleneck 6
+  0, 2, 3, 5         bottleneck 1
+    (2 to 3 is the reverse of the flow pushed on 3 to 2 earlier,
+    so this path takes that flow back)
+  No path is left. Total: 7 + 3 + 1 + 5 + 6 + 1 = 23
+
+net.find_max_flow(0, 5) -> 23
+`,
   implementation: `class FordFulkerson:
     """Maximum flow by repeatedly finding any augmenting path with DFS."""
 
@@ -71,9 +94,15 @@ for u, v, c in [(0, 1, 16), (0, 2, 13), (1, 2, 10), (2, 1, 4), (1, 3, 12),
     ff.add_edge(u, v, c)
 print(ff.find_max_flow(0, 5))  # 23`,
   keySteps: [
-    "Keep a residual capacity for every pair of nodes",
-    "Find any path from source to sink with capacity left, using DFS",
-    "Push the bottleneck amount along it and add reverse capacity",
-    "Stop when no path is left; the total pushed is the maximum flow",
+    "Store capacities in a matrix that doubles as the residual graph",
+    "Search for any path from source to sink with free capacity using DFS, trying lower numbered vertices first",
+    "The amount pushed is the smallest residual capacity on the path (the bottleneck)",
+    "Subtract it along the path and add it to each reverse edge so later paths can undo it",
+    "Repeat until no path is found; the sum of the pushes is the maximum flow",
   ],
+  procedures: {
+    "ADD-EDGE": "add_edge",
+    "FORD-FULKERSON": "find_max_flow",
+    AUGMENT: "_augment",
+  },
 };

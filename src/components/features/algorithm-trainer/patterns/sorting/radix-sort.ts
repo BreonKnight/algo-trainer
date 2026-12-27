@@ -9,20 +9,44 @@ export const radixSortPattern: BasePattern = {
   spaceComplexity: "O(n + k)",
   category: "Sorting" as PatternCategory,
   difficulty: "Medium",
-  pseudocode: `
-1. Find the maximum number to know number of digits
-2. Do following for each digit i where i varies from least significant digit to the most significant digit:
-   a. Sort input array using counting sort (or any stable sort) according to the i'th digit
-  `,
-  example: `Input: [170, 45, 75, 90, 802, 24, 2, 66]
-Step 1: Sort by least significant digit (1's place)
-[170, 90, 802, 2, 24, 45, 75, 66]
+  pseudocode: `// Least significant digit first; assumes integers that are 0 or greater
+RADIX-SORT(A)
+    max_num ← max(A)
+    exp ← 1
+    while ⌊max_num / exp⌋ > 0
+        COUNTING-SORT(A, exp)
+        exp ← exp × 10
+    return A
 
-Step 2: Sort by next digit (10's place)
-[802, 2, 24, 45, 66, 170, 75, 90]
+// Stable counting sort on the digit ⌊A[i] / exp⌋ mod 10
+COUNTING-SORT(A, exp)
+    n ← length(A)
+    count[0..9] ← 0
+    for i ← 0 to n - 1
+        d ← ⌊A[i] / exp⌋ mod 10
+        count[d] ← count[d] + 1
+    for d ← 1 to 9
+        count[d] ← count[d] + count[d - 1]    // count[d] is now the end of digit d's block
+    for i ← n - 1 downto 0                    // right to left keeps it stable
+        d ← ⌊A[i] / exp⌋ mod 10
+        output[count[d] - 1] ← A[i]
+        count[d] ← count[d] - 1
+    copy output into A
+`,
+  example: `radix_sort([170, 45, 75, 90, 802, 24, 2, 66]) -> [2, 24, 45, 66, 75, 90, 170, 802]
+  max_num = 802 has 3 digits, so there are 3 passes.
 
-Step 3: Sort by most significant digit (100's place)
-[2, 24, 45, 66, 75, 90, 170, 802]`,
+  exp = 1 (ones digit):     [170, 90, 802, 2, 24, 45, 75, 66]
+  exp = 10 (tens digit):    [802, 2, 24, 45, 66, 170, 75, 90]
+  exp = 100 (hundreds):     [2, 24, 45, 66, 75, 90, 170, 802]
+
+  In the tens pass, 802 and 2 both have tens digit 0, and 802 stays ahead
+  of 2 because the ones pass put it there and the pass is stable.
+
+arr = [170, 45, 75, 90]
+counting_sort(arr, 1)
+list(arr) -> [170, 90, 45, 75]
+`,
   implementation: `def counting_sort(arr, exp):
     n = len(arr)
     output = [0] * n
@@ -67,9 +91,14 @@ arr = [170, 45, 75, 90, 802, 24, 2, 66]
 sorted_arr = radix_sort(arr)
 print(sorted_arr)  # [2, 24, 45, 66, 75, 90, 170, 802]`,
   keySteps: [
-    "Find the maximum number to determine the number of digits",
-    "Perform counting sort for each digit position",
-    "Start from least significant digit and move to most significant",
-    "Use counting sort as a stable sort for each digit position",
+    "Find the maximum to know how many digit passes are needed",
+    "Start with exp = 1 (the ones digit)",
+    "Run a stable counting sort keyed on the digit (value // exp) % 10",
+    "Multiply exp by 10 and repeat while max // exp > 0",
+    "Stability means each pass keeps the order set by the lower digits",
   ],
+  procedures: {
+    "RADIX-SORT": "radix_sort",
+    "COUNTING-SORT": "counting_sort",
+  },
 };

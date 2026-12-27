@@ -5,24 +5,63 @@ export const bridgesPattern: AlgorithmPattern = {
   description: "Find edges in a graph whose removal disconnects the graph",
   timeComplexity: "O(V + E)",
   spaceComplexity: "O(V)",
-  pseudocode: `1. Start DFS from any vertex
-2. For each vertex v:
-   - Keep track of discovery time and lowest reachable vertex
-   - For each edge (v,w):
-     - If w can't reach v's ancestors through another path
-       - (v,w) is a bridge`,
-  example: `Graph (Monster Hunter Rise Critical Paths):
-Kamura Village === Great Bridge ===> Shrine Ruins
-                     ||
-                     ||
-                  Frost Islands === Flooded Forest
-                     ||
-                  Lava Caverns
+  pseudocode: `// G is undirected; disc[u] is u's discovery time and low[u] the earliest
+// discovery time reachable from u's DFS subtree using one back edge
+FIND-BRIDGES(G)
+    for each vertex v in G.V
+        visited[v] ← FALSE
+        disc[v] ← ∞
+        low[v] ← ∞
+    time ← 0
+    bridges ← empty list
+    for each vertex v in G.V
+        if not visited[v]
+            DFS-BRIDGES(G, v, NIL)
+    return bridges
 
-Bridges (Critical Paths):
-- Great Bridge (connects Kamura to hunting grounds)
-- Path to Frost Islands (connects to northern areas)
-- Path to Lava Caverns (only access to volcanic region)`,
+DFS-BRIDGES(G, u, parent)
+    visited[u] ← TRUE
+    disc[u] ← time
+    low[u] ← time
+    time ← time + 1
+    for each v in G.Adj[u]
+        if not visited[v]
+            DFS-BRIDGES(G, v, u)
+            low[u] ← min(low[u], low[v])
+            if low[v] > disc[u]
+                append (u, v) to bridges     // v's subtree cannot reach u or above
+        else if v ≠ parent
+            low[u] ← min(low[u], disc[v])    // back edge
+`,
+  keySteps: [
+    "Run a DFS from every unvisited vertex, giving each vertex a discovery time",
+    "Set low[u] to the earliest discovery time reachable from u's subtree, using back edges to vertices other than the parent",
+    "After returning from a child v, update low[u] with low[v]",
+    "Edge (u, v) is a bridge when low[v] > disc[u]; bridges are appended as their DFS calls finish",
+  ],
+  procedures: {
+    "FIND-BRIDGES": "find_bridges",
+    "DFS-BRIDGES": "dfs",
+  },
+  example: `  An edge is a bridge if removing it splits the graph into more pieces.
+
+      0       4
+     / \\     / \\
+    1---2---3---5---6
+
+graph = {0: [1, 2], 1: [0, 2], 2: [0, 1, 3], 3: [2, 4, 5], 4: [3, 5], 5: [3, 4, 6], 6: [5]}
+
+  DFS from 0 gives each node a discovery time (disc) and the earliest
+  time reachable from its subtree (low). Edge u-v is a bridge when low[v] > disc[u]:
+  nothing below v can climb back to u or above.
+
+  2-3: nothing under 3 reaches back to 2 or above, so it is a bridge (the triangle 0, 1, 2 hangs off it)
+  5-6: 6 is a dead end, so it is a bridge
+  3-4, 4-5 and 3-5 form a cycle, so none of them is a bridge.
+  5-6 is found first because the deeper DFS call finishes first.
+
+find_bridges(graph) -> [(5, 6), (2, 3)]
+`,
   implementation: `def find_bridges(graph):
     def dfs(u, parent, visited, disc, low, time, bridges):
         # Mark current node as visited

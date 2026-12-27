@@ -8,47 +8,83 @@ export const graphRepresentationPattern: AlgorithmPattern = {
     "Varies by representation:\n- Adjacency Matrix: O(V²) space, O(1) edge lookup\n- Adjacency List: O(V + E) space, O(degree(v)) edge lookup\n- Edge List: O(E) space, O(E) edge lookup",
   spaceComplexity:
     "Varies by representation:\n- Adjacency Matrix: O(V²)\n- Adjacency List: O(V + E)\n- Edge List: O(E)",
-  pseudocode: `1. Adjacency Matrix:
-   - Create a V×V matrix
-   - For each edge (u,v), set matrix[u][v] = weight
-   - For undirected graphs, also set matrix[v][u] = weight
+  pseudocode: `// Three ways to store the same graph on vertices 0 to n - 1.
+// The matrix and list versions are undirected: each edge is stored both ways.
 
-2. Adjacency List:
-   - Create an array of V lists
-   - For each edge (u,v), add v to list[u]
-   - For undirected graphs, also add u to list[v]
+// Adjacency matrix: O(1) edge lookup, O(n²) space; 0 means no edge
+GRAPH-MATRIX(n)
+    M[0‥n - 1][0‥n - 1] ← 0
 
-3. Edge List:
-   - Create a list of edges
-   - Each edge stores (u,v,weight)
-   - Optionally sort by weight`,
-  example: `Input: Undirected Graph
-Vertices: 4
-Edges: (0,1,2), (0,2,3), (1,2,1), (2,3,4)
+MATRIX-ADD-EDGE(u, v, w)
+    M[u][v] ← w
+    M[v][u] ← w
 
-1. Adjacency Matrix:
-   [
-     [0, 2, 3, 0],
-     [2, 0, 1, 0],
-     [3, 1, 0, 4],
-     [0, 0, 4, 0]
-   ]
+MATRIX-HAS-EDGE(u, v)
+    return M[u][v] ≠ 0
 
-2. Adjacency List:
-   [
-     [1,2],    // Vertex 0
-     [0,2],    // Vertex 1
-     [0,1,3],  // Vertex 2
-     [2]       // Vertex 3
-   ]
+GET-WEIGHT(u, v)
+    return M[u][v]
 
-3. Edge List:
-   [
-     {from: 0, to: 1, weight: 2},
-     {from: 0, to: 2, weight: 3},
-     {from: 1, to: 2, weight: 1},
-     {from: 2, to: 3, weight: 4}
-   ]`,
+// Adjacency list: O(n + m) space, fast neighbor iteration
+GRAPH-LIST(n)
+    for u ← 0 to n - 1
+        Adj[u] ← empty list
+
+LIST-ADD-EDGE(u, v)
+    append v to Adj[u]
+    append u to Adj[v]
+
+GET-NEIGHBORS(u)
+    return Adj[u]
+
+LIST-HAS-EDGE(u, v)
+    return v ∈ Adj[u]                   // scans the list: O(deg(u))
+
+// Edge list: one record per edge, stored once, as added
+GRAPH-EDGE-LIST(n)
+    E ← empty list
+
+EDGE-LIST-ADD-EDGE(u, v, w)
+    append (u, v, w) to E
+
+SORT-BY-WEIGHT()
+    sort E by w                         // the first step of Kruskal's algorithm
+`,
+  example: `  The same undirected graph with 4 vertices stored three ways.
+  Edges (from, to, weight): (0, 1, 2), (0, 2, 3), (1, 2, 1), (2, 3, 4)
+
+        0
+     2 / \\ 3
+      1---2---3
+        1   4
+
+edges = [[0, 1, 2], [0, 2, 3], [1, 2, 1], [2, 3, 4]]
+
+gm = GraphMatrix(4)
+for u, v, w in edges:
+    gm.add_edge(u, v, w)
+  1. Adjacency matrix: both M[u][v] and M[v][u] hold the weight
+list(gm.matrix) -> [[0, 2, 3, 0], [2, 0, 1, 0], [3, 1, 0, 4], [0, 0, 4, 0]]
+gm.has_edge(1, 3) -> False
+gm.get_weight(2, 0) -> 3
+
+gl = GraphList(4)
+for u, v, w in edges:
+    gl.add_edge(u, v)
+  2. Adjacency list: weights are not stored, only neighbors
+list(gl.adj_list) -> [[1, 2], [0, 2], [0, 1, 3], [2]]
+gl.get_neighbors(2) -> [0, 1, 3]
+gl.has_edge(3, 2) -> True
+
+ge = GraphEdgeList(4)
+for u, v, w in edges:
+    ge.add_edge(u, v, w)
+triples = lambda es: [[e.from_vertex, e.to_vertex, e.weight] for e in es]
+  3. Edge list: each edge once, in the order added
+triples(ge.get_edges()) -> [[0, 1, 2], [0, 2, 3], [1, 2, 1], [2, 3, 4]]
+ge.sort_by_weight()
+triples(ge.get_edges()) -> [[1, 2, 1], [0, 1, 2], [0, 2, 3], [2, 3, 4]]
+`,
   implementation: `# Adjacency Matrix
 class GraphMatrix:
     def __init__(self, vertices: int):
@@ -105,15 +141,23 @@ class GraphEdgeList:
         self.edges.sort(key=lambda edge: edge.weight)`,
   category: "Graph",
   keySteps: [
-    "1. Choose appropriate representation based on graph properties",
-    "2. Implement adjacency matrix for dense graphs",
-    "3. Implement adjacency list for sparse graphs",
-    "4. Implement edge list for algorithms that process all edges",
-    "5. Handle both directed and undirected graphs",
-    "6. Support weighted and unweighted edges",
-    "7. Provide efficient edge lookup operations",
-    "8. Implement neighbor traversal methods",
-    "9. Consider memory constraints when choosing representation",
-    "10. Add helper methods for common graph operations",
+    "Adjacency matrix: an n by n table where M[u][v] holds the edge weight, 0 for no edge",
+    "Adjacency list: for each vertex, a list of its neighbors",
+    "Edge list: a flat list of (from, to, weight) records",
+    "The matrix and list classes store each undirected edge in both directions; the edge list stores it once",
+    "Pick by the operation you need most: edge lookup (matrix), neighbor scans (list), or sorting edges (edge list)",
   ],
+  procedures: {
+    "GRAPH-MATRIX": "GraphMatrix",
+    "MATRIX-ADD-EDGE": "add_edge",
+    "MATRIX-HAS-EDGE": "has_edge",
+    "GET-WEIGHT": "get_weight",
+    "GRAPH-LIST": "GraphList",
+    "LIST-ADD-EDGE": "add_edge",
+    "GET-NEIGHBORS": "get_neighbors",
+    "LIST-HAS-EDGE": "has_edge",
+    "GRAPH-EDGE-LIST": "GraphEdgeList",
+    "EDGE-LIST-ADD-EDGE": "add_edge",
+    "SORT-BY-WEIGHT": "sort_by_weight",
+  },
 };

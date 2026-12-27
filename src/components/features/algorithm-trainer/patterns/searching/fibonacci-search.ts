@@ -7,52 +7,45 @@ export const fibonacciSearchPattern: AlgorithmPattern = {
   timeComplexity: "O(log n)",
   spaceComplexity: "O(1)",
   category: "Searching",
-  pseudocode: `
-1. Initialize Fibonacci numbers fibMMinus2 = 0, fibMMinus1 = 1, fibM = fibMMinus2 + fibMMinus1
-2. While fibM < n:
-   a. Update Fibonacci numbers: fibMMinus2 = fibMMinus1, fibMMinus1 = fibM, fibM = fibMMinus2 + fibMMinus1
-3. Initialize offset = -1
-4. While fibM > 1:
-   a. Calculate i = min(offset + fibMMinus2, n-1)
-   b. If arr[i] < target:
-      - Update offset = i
-      - Update fibM = fibMMinus1
-      - Update fibMMinus1 = fibMMinus2
-      - Update fibMMinus2 = fibM - fibMMinus1
-   c. Else if arr[i] > target:
-      - Update fibM = fibMMinus2
-      - Update fibMMinus1 = fibMMinus1 - fibMMinus2
-      - Update fibMMinus2 = fibM - fibMMinus1
-   d. Else:
-      - Return i
-5. If fibMMinus1 == 1 and arr[offset+1] == target:
-   - Return offset+1
-6. Return -1
-  `,
-  example: `Input: [10, 22, 35, 40, 45, 50, 80, 82, 85, 90, 100]
-Target: 85
-
-Step 1: Initialize Fibonacci numbers
-fibMMinus2 = 0, fibMMinus1 = 1, fibM = 1
-
-Step 2: Find smallest Fibonacci number >= n
-fibM = 13 (smallest >= 11)
-
-Step 3: First comparison at i = min(-1 + 5, 10) = 4
-arr[4] = 45 < 85
-Update offset = 4, fibM = 8, fibMMinus1 = 5, fibMMinus2 = 3
-
-Step 4: Next comparison at i = min(4 + 3, 10) = 7
-arr[7] = 82 < 85
-Update offset = 7, fibM = 5, fibMMinus1 = 3, fibMMinus2 = 2
-
-Step 5: Next comparison at i = min(7 + 2, 10) = 9
-arr[9] = 90 > 85
-Update fibM = 2, fibMMinus1 = 1, fibMMinus2 = 1
-
-Step 6: Next comparison at i = min(7 + 1, 10) = 8
-arr[8] = 85 == target
-Found at index 8`,
+  pseudocode: `// A is sorted; fib_m2, fib_m1, fib_m are three consecutive Fibonacci numbers
+FIBONACCI-SEARCH(A, x)
+    n ← length(A)
+    fib_m2 ← 0
+    fib_m1 ← 1
+    fib_m ← fib_m2 + fib_m1
+    while fib_m < n                     // smallest Fibonacci number ≥ n
+        fib_m2 ← fib_m1
+        fib_m1 ← fib_m
+        fib_m ← fib_m2 + fib_m1
+    offset ← -1                         // everything up to offset is eliminated
+    while fib_m > 1
+        i ← min(offset + fib_m2, n - 1)
+        if A[i] < x                     // drop the front: step down one Fibonacci number
+            fib_m ← fib_m1
+            fib_m1 ← fib_m2
+            fib_m2 ← fib_m - fib_m1
+            offset ← i
+        else if A[i] > x                // drop the back: step down two Fibonacci numbers
+            fib_m ← fib_m2
+            fib_m1 ← fib_m1 - fib_m2
+            fib_m2 ← fib_m - fib_m1
+        else
+            return i
+    if fib_m1 = 1 and offset + 1 < n and A[offset + 1] = x
+        return offset + 1               // one element left to compare
+    return -1
+`,
+  example: `arr = [10, 22, 35, 40, 45, 50, 80, 82, 85, 90, 100]
+  target = 85, n = 11
+  Fibonacci numbers grow to fib_m = 13 (smallest >= 11), fib_m1 = 8, fib_m2 = 5; offset = -1
+  i = min(-1 + 5, 10) = 4: arr[4] = 45 < 85, offset = 4, (fib_m, fib_m1, fib_m2) = (8, 5, 3)
+  i = min(4 + 3, 10) = 7: arr[7] = 82 < 85, offset = 7, (fib_m, fib_m1, fib_m2) = (5, 3, 2)
+  i = min(7 + 2, 10) = 9: arr[9] = 90 > 85, (fib_m, fib_m1, fib_m2) = (2, 1, 1)
+  i = min(7 + 1, 10) = 8: arr[8] = 85, found
+fibonacci_search(arr, 85) -> 8
+fibonacci_search(arr, 10) -> 0
+fibonacci_search(arr, 36) -> -1  (probes 4, 1, 2, 3, then the loop ends with no match)
+`,
   implementation: `def fibonacci_search(arr, target):
     n = len(arr)
     
@@ -105,12 +98,15 @@ target = 85
 result = fibonacci_search(arr, target)
 print(f"Element found at index: {result}")  # Output: 8`,
   keySteps: [
-    "Initialize Fibonacci numbers",
-    "Find the smallest Fibonacci number greater than or equal to the array length",
-    "Use Fibonacci numbers to divide the array and perform comparisons",
-    "Update Fibonacci numbers and offset based on comparison results",
-    "Return the index if found, -1 otherwise",
+    "Find the smallest Fibonacci number fib_m that is at least n, keeping the two before it",
+    "Compare the target with A[i], where i = min(offset + fib_m2, n - 1)",
+    "If A[i] is smaller, move offset to i and step the Fibonacci numbers down by one",
+    "If A[i] is larger, step the Fibonacci numbers down by two; if equal, return i",
+    "When fib_m reaches 1, compare the single remaining element at offset + 1",
   ],
+  procedures: {
+    "FIBONACCI-SEARCH": "fibonacci_search",
+  },
   testData: [
     {
       input: {

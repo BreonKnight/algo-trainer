@@ -20,17 +20,35 @@ export const slidingWindowPattern: AlgorithmPattern = {
     "Finding smallest subarray with sum >= target",
     "Finding all anagrams in a string",
   ],
-  pseudocode: `1. Initialize window pointers (start, end)\n2. Initialize window state (sum, count, etc.)\n3. While end < array length:\n   a. Add element at end to window\n   b. While window condition not met:\n      - Remove element at start from window\n      - Increment start\n   c. Update result if needed\n   d. Increment end`,
-  example: `Problem: Find max sum subarray of size k
-Array: [2, 1, 5, 1, 3, 2], k=3
-
-Window sums:
-[2, 1, 5] = 8
-[1, 5, 1] = 7
-[5, 1, 3] = 9
-[1, 3, 2] = 6
-
-Max sum: 9`,
+  pseudocode: `// Largest sum of any k consecutive elements (fixed size window)
+SLIDING-WINDOW(A, k)
+    if A is empty or k ≤ 0
+        return 0
+    window_sum ← A[0] + A[1] + … + A[k - 1]     // first window (whole array if k > length(A))
+    max_sum ← window_sum
+    for i ← k to length(A) - 1
+        window_sum ← window_sum - A[i - k]      // element leaving on the left
+        window_sum ← window_sum + A[i]          // element entering on the right
+        max_sum ← max(max_sum, window_sum)
+    return max_sum
+`,
+  keySteps: [
+    "Return 0 for an empty array or k <= 0",
+    "Sum the first k elements to get the first window",
+    "Slide one step at a time: subtract the element that leaves and add the one that enters",
+    "Keep the largest window sum seen and return it",
+  ],
+  procedures: {
+    "SLIDING-WINDOW": "sliding_window",
+  },
+  example: `arr = [2, 1, 5, 1, 3, 2]
+  k = 3, first window [2, 1, 5] = 8, max_sum = 8
+  i = 3: drop 2, add 1 -> [1, 5, 1] = 7, max_sum = 8
+  i = 4: drop 1, add 3 -> [5, 1, 3] = 9, max_sum = 9
+  i = 5: drop 5, add 2 -> [1, 3, 2] = 6, max_sum = 9
+sliding_window(arr, 3) -> 9
+sliding_window([], 3) -> 0
+`,
   implementation: `def sliding_window(arr, k):
     if not arr or k <= 0:
         return 0

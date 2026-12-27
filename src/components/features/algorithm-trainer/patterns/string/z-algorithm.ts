@@ -6,21 +6,70 @@ export const zAlgorithmPattern: AlgorithmPattern = {
     "A linear time pattern matching algorithm that utilizes the Z array (which stores the length of the longest substring starting from the current position that is also a prefix of the string).",
   timeComplexity: "O(n + m)",
   spaceComplexity: "O(n + m)",
-  pseudocode: `
-Z Algorithm steps:
-1. Concatenate pattern + special_char + text
-2. Build Z array:
-   - If inside Z-box, use previous values
-   - Otherwise, compare characters
-   - Maintain Z-box [left, right]
-3. Find pattern matches where Z[i] = pattern_length
-`,
-  example: `Pattern: "aab"
-Text: "baabaa"
-Concatenated: "aab$baabaa"
+  pseudocode: `// z[i] = length of the longest substring starting at i that matches a prefix of s
+// [left, right] is the rightmost window known to match a prefix; z[0] stays 0
+CALCULATE-Z-ARRAY(s)
+    n ← length(s)
+    z[0..n-1] ← 0
+    left ← 0
+    right ← 0
+    for i ← 1 to n - 1
+        if i > right                              // outside the window: compare from scratch
+            left ← i
+            right ← i
+            while right < n and s[right] = s[right - left]
+                right ← right + 1
+            z[i] ← right - left
+            right ← right - 1
+        else
+            k ← i - left                          // mirror of i inside the prefix
+            if z[k] < right - i + 1
+                z[i] ← z[k]                       // the match ends inside the window
+            else
+                left ← i                          // the match may run past right: extend it
+                while right < n and s[right] = s[right - left]
+                    right ← right + 1
+                z[i] ← right - left
+                right ← right - 1
+    return z
 
-Z array: [0,1,0,0,0,3,1,0,2,1]
-Matches found at index 3 (Z[5] = 3)`,
+Z-ALGORITHM(text, pattern)
+    concat ← pattern + "$" + text                 // "$" must not occur in either string
+    z ← CALCULATE-Z-ARRAY(concat)
+    m ← length(pattern)
+    matches ← empty list
+    for i ← m + 1 to length(concat) - 1
+        if z[i] = m
+            append i - m - 1 to matches           // index in text
+    return matches
+`,
+  keySteps: [
+    'Join the pattern, a separator "$" and the text into one string',
+    "Compute the z array, keeping a window [left, right] that matches a prefix",
+    "Inside the window, copy z from the mirror position when that match ends before right",
+    "Otherwise compare characters past right and move the window",
+    "Every i with z[i] equal to the pattern length is a match at text index i - m - 1",
+  ],
+  procedures: {
+    "CALCULATE-Z-ARRAY": "calculate_z_array",
+    "Z-ALGORITHM": "z_algorithm",
+  },
+  example: `z_algorithm("baabaa", "aab") -> [1]
+
+  concat = "aab" + "$" + "baabaa" = "aab$baabaa"
+  z[i] = length of the longest match between concat[i:] and the start of concat
+
+  index:  0  1  2  3  4  5  6  7  8  9
+  char:   a  a  b  $  b  a  a  b  a  a
+  z:      0  1  0  0  0  3  1  0  2  1
+
+  z[5] = 3 = len("aab"), so the pattern starts at concat index 5.
+  In the text that is 5 - len("aab") - 1 = 1: "baabaa"[1:4] == "aab"
+  The "$" never matches, so no z value can run past the pattern.
+
+calculate_z_array("aab$baabaa") -> [0, 1, 0, 0, 0, 3, 1, 0, 2, 1]
+z_algorithm("aaaa", "aa") -> [0, 1, 2]  (overlapping matches are all reported)
+`,
   implementation: `def calculate_z_array(s):
     n = len(s)
     z = [0] * n

@@ -6,30 +6,44 @@ export const bubbleSortPattern: AlgorithmPattern = {
     "A simple sorting algorithm that repeatedly steps through the list, compares adjacent elements, and swaps them if they are in the wrong order. The pass through the list is repeated until the list is sorted. The algorithm gets its name from the way smaller elements 'bubble' to the top of the list.",
   timeComplexity: "O(n²)",
   spaceComplexity: "O(1)",
-  pseudocode: `1. Start from the first element
-2. Compare adjacent elements
-3. If they are in wrong order, swap them
-4. Move to the next pair
-5. After each pass, the largest element will be in its correct position
-6. Repeat steps 1-5 for remaining elements`,
-  example: `arr = [5, 1, 4, 2, 8]
+  pseudocode: `// Each pass bubbles the largest remaining value to the end
+BUBBLE-SORT(A)
+    n ← length(A)
+    for i ← 0 to n - 1
+        swapped ← false
+        for j ← 0 to n - i - 2          // the last i values are already in place
+            if A[j] > A[j + 1]
+                exchange A[j] with A[j + 1]
+                swapped ← true
+        if not swapped
+            break                       // no swaps means the array is sorted
+    return A
+`,
+  keySteps: [
+    "Walk the unsorted part comparing each pair of neighbors",
+    "Swap a pair when the left value is greater than the right one",
+    "After pass i, the last i + 1 values are in their final places, so the next pass stops one earlier",
+    "Stop as soon as a pass makes no swaps",
+  ],
+  procedures: {
+    "BUBBLE-SORT": "bubble_sort",
+  },
+  example: `bubble_sort([5, 1, 4, 2, 8]) -> [1, 2, 4, 5, 8]
 
-First Pass:
-[5, 1, 4, 2, 8] -> [1, 5, 4, 2, 8] (5 > 1)
-[1, 5, 4, 2, 8] -> [1, 4, 5, 2, 8] (5 > 4)
-[1, 4, 5, 2, 8] -> [1, 4, 2, 5, 8] (5 > 2)
-[1, 4, 2, 5, 8] -> [1, 4, 2, 5, 8] (5 < 8)
+  Pass i = 0 (compare j = 0..3):
+    [5, 1, 4, 2, 8] -> [1, 5, 4, 2, 8]  (5 > 1, swap)
+    [1, 5, 4, 2, 8] -> [1, 4, 5, 2, 8]  (5 > 4, swap)
+    [1, 4, 5, 2, 8] -> [1, 4, 2, 5, 8]  (5 > 2, swap)
+    [1, 4, 2, 5, 8] -> [1, 4, 2, 5, 8]  (5 < 8, no swap)
 
-Second Pass:
-[1, 4, 2, 5, 8] -> [1, 4, 2, 5, 8] (1 < 4)
-[1, 4, 2, 5, 8] -> [1, 2, 4, 5, 8] (4 > 2)
-[1, 2, 4, 5, 8] -> [1, 2, 4, 5, 8] (4 < 5)
-[1, 2, 4, 5, 8] -> [1, 2, 4, 5, 8] (5 < 8)
+  Pass i = 1 (compare j = 0..2; 8 is already in place):
+    [1, 4, 2, 5, 8] -> [1, 4, 2, 5, 8]  (1 < 4, no swap)
+    [1, 4, 2, 5, 8] -> [1, 2, 4, 5, 8]  (4 > 2, swap)
+    [1, 2, 4, 5, 8] -> [1, 2, 4, 5, 8]  (4 < 5, no swap)
 
-Third Pass:
-[1, 2, 4, 5, 8] -> [1, 2, 4, 5, 8] (no swaps needed)
-
-Final result: [1, 2, 4, 5, 8]`,
+  Pass i = 2 (compare j = 0..1):
+    no swaps, so swapped stays false and the loop stops early
+`,
   implementation: `def bubble_sort(arr):
     n = len(arr)
     

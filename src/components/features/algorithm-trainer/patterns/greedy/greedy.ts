@@ -6,30 +6,50 @@ export const greedyPattern: AlgorithmPattern = {
     "A problem-solving approach that makes the locally optimal choice at each step, hoping that these choices will lead to a globally optimal solution.",
   timeComplexity: "Varies by algorithm, typically O(n log n) for sorting-based greedy algorithms",
   spaceComplexity: "Varies by algorithm, typically O(1) to O(n)",
-  pseudocode: `1. Identify if the problem can be solved using a greedy approach:\n   a. The problem has optimal substructure (optimal solution contains optimal solutions to subproblems)\n   b. The problem has the greedy choice property (locally optimal choice leads to globally optimal solution)\n2. Determine the criteria for making the greedy choice\n3. Sort the input if necessary (often required for greedy algorithms)\n4. Iterate through the sorted input, making the greedy choice at each step\n5. Return the solution\n6. Prove the correctness of the algorithm (if possible)`,
-  example: `Problem: Fractional Knapsack\n\nGiven:\n- A set of items, each with a weight and value\n- A knapsack with a maximum weight capacity\n- Items can be broken into smaller pieces\n\nGreedy Approach:\n1. Calculate the value per unit weight for each item\n2. Sort items by value per unit weight in descending order\n3. Take as much of each item as possible, starting with the highest value per unit weight\n\nExample:\nItems: [(10, 60), (20, 100), (30, 120)]  # (weight, value)\nCapacity: 50\n\nValue per unit weight:\nItem 1: 60/10 = 6\nItem 2: 100/20 = 5\nItem 3: 120/30 = 4\n\nSorted order: Item 1, Item 2, Item 3\n\nSolution:\nTake all of Item 1 (10 units)\nTake all of Item 2 (20 units)\nTake 2/3 of Item 3 (20 units)\n\nTotal value = 60 + 100 + (2/3 * 120) = 240`,
-  implementation: `# Generic greedy algorithm template
-def greedy_algorithm(input_data):
-    # 1. Sort the input data based on the greedy criteria
-    sorted_data = sorted(input_data, key=lambda x: x.criteria)
-    
-    # 2. Initialize solution variables
-    solution = []
-    current_state = initial_state
-    
-    # 3. Iterate through sorted data making greedy choices
-    for item in sorted_data:
-        # Check if we can make the greedy choice
-        if is_valid_choice(item, current_state):
-            # Make the greedy choice
-            solution.append(item)
-            current_state = update_state(current_state, item)
-    
-    # 4. Return the solution
-    return solution
+  pseudocode: `// Pick the largest set of activities that do not overlap.
+// Greedy choice: always take the compatible activity that ends first.
+ACTIVITY-SELECTION(activities)
+    sort activities by end time
+    selected ← empty list
+    last_end_time ← 0
+    for each (start, end) in activities
+        if start ≥ last_end_time        // does not overlap the last one taken
+            append (start, end) to selected
+            last_end_time ← end
+    return selected
+`,
+  keySteps: [
+    "Sort the activities by end time",
+    "Start with no selection and the last end time at 0",
+    "Take an activity when it starts at or after the last end time, then move the last end time to its end",
+    "Skip every activity that overlaps the last one taken",
+    "Ending first leaves the most room for the rest, which is why this greedy choice is optimal",
+  ],
+  procedures: {
+    "ACTIVITY-SELECTION": "activity_selection",
+  },
+  example: `activity_selection([(1, 4), (3, 5), (0, 6), (5, 7), (3, 8), (5, 9)]) -> [(1,4),(5,7)]
+  Pick the most activities that do not overlap.
+  Greedy choice: always take the activity that ends first. It leaves the most
+  time for everything else, so it is never worse than any other choice.
 
-# Example usage with activity selection
-def activity_selection(activities):
+  Sorted by end time: (1,4) (3,5) (0,6) (5,7) (3,8) (5,9)
+    (1, 4): starts at 1 >= 0, take it, last end = 4
+    (3, 5): starts at 3 < 4, skip
+    (0, 6): starts at 0 < 4, skip
+    (5, 7): starts at 5 >= 4, take it, last end = 7
+    (3, 8): starts at 3 < 7, skip
+    (5, 9): starts at 5 < 7, skip
+
+activity_selection([(0, 2), (2, 4), (1, 3)]) -> [(0,2),(2,4)]
+  (2, 4) starts exactly when (0, 2) ends, which counts as no overlap.
+activity_selection([]) -> []
+
+  Greedy fails when the locally best choice can block a better total: for
+  0/1 knapsack (no fractions), taking the best value per weight first can
+  miss the best combination. That is why a greedy rule needs a proof.
+`,
+  implementation: `def activity_selection(activities):
     # Sort activities by end time
     sorted_activities = sorted(activities, key=lambda x: x[1])
     

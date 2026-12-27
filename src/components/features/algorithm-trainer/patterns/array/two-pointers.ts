@@ -20,29 +20,62 @@ export const twoPointersPattern: AlgorithmPattern = {
     "Finding subarrays with specific properties",
     "Merging sorted arrays",
   ],
-  pseudocode: `
-Two Pointers patterns:
-1. Opposite direction:
-   - left = 0, right = n-1
-   - While left < right:
-     * Process elements
-     * Move pointers based on condition
-2. Same direction:
-   - slow = fast = 0
-   - While fast < n:
-     * Process elements
-     * Move pointers at different speeds
-`,
-  example: `Problem: Two Sum in sorted array
-Array: [2, 7, 11, 15], target = 9
+  pseudocode: `// Opposite ends: find two indices of a sorted array whose values add to target
+TWO-POINTERS-OPPOSITE(A, target)
+    left ← 0
+    right ← length(A) - 1
+    while left < right
+        sum ← A[left] + A[right]
+        if sum = target
+            return [left, right]
+        else if sum < target
+            left ← left + 1             // need a bigger sum
+        else
+            right ← right - 1           // need a smaller sum
+    return []                           // no pair found
 
-left = 0, right = 3
-Step 1: 2 + 15 = 17 > 9
-right--
-Step 2: 2 + 11 = 13 > 9
-right--
-Step 3: 2 + 7 = 9 == target
-Found pair: [0, 1]`,
+// Same direction: remove duplicates from a sorted array in place
+TWO-POINTERS-SAME-DIRECTION(A)
+    if A is empty
+        return 0
+    slow ← 0                            // A[0‥slow] holds the unique values
+    for fast ← 1 to length(A) - 1
+        if A[fast] ≠ A[slow]
+            slow ← slow + 1
+            A[slow] ← A[fast]
+    return slow + 1                     // number of unique values
+`,
+  keySteps: [
+    "Opposite ends: start left at the first index and right at the last",
+    "If the pair sums to the target, return both indices; if the sum is too small move left right, if too large move right left",
+    "Stop when the pointers meet and return an empty list",
+    "Same direction: slow marks the end of the unique prefix while fast scans ahead",
+    "When fast finds a new value, advance slow and copy it there; return slow + 1",
+  ],
+  procedures: {
+    "TWO-POINTERS-OPPOSITE": "two_pointers_opposite",
+    "TWO-POINTERS-SAME-DIRECTION": "two_pointers_same_direction",
+  },
+  example: `  Opposite directions: a pair with a given sum in a sorted array
+arr = [2, 7, 11, 15]
+  target = 9
+  left = 0, right = 3: 2 + 15 = 17 > 9, so right moves left
+  left = 0, right = 2: 2 + 11 = 13 > 9, so right moves left
+  left = 0, right = 1: 2 + 7 = 9, found
+two_pointers_opposite(arr, 9) -> [0, 1]
+two_pointers_opposite(arr, 100) -> []
+
+  Same direction: remove duplicates from a sorted array in place
+nums = [1, 1, 2, 3, 3, 3, 4]
+  slow marks the end of the unique part; fast scans ahead
+  fast = 1: 1 = nums[slow], skip
+  fast = 2: 2 is new, slow = 1, nums[1] = 2
+  fast = 3: 3 is new, slow = 2, nums[2] = 3
+  fast = 4, 5: 3 again, skip
+  fast = 6: 4 is new, slow = 3, nums[3] = 4
+two_pointers_same_direction(nums) -> 4
+list(nums) -> [1, 2, 3, 4, 3, 3, 4]  (only the first 4 slots matter; the tail keeps old values)
+`,
   implementation: `def two_pointers_opposite(arr, target):
     left, right = 0, len(arr) - 1
     

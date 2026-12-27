@@ -8,25 +8,45 @@ export const matrixTraversalPattern: AlgorithmPattern = {
   spaceComplexity: "O(1) for traversal, O(m*n) if storing results",
   category: "Array",
   difficulty: "Easy",
-  pseudocode: `
-Matrix Traversal steps:
-1. For each row i from 0 to rows-1:
-   For each column j from 0 to cols-1:
-     Process matrix[i][j]
+  pseudocode: `// Row by row: every column of row 0, then row 1, and so on
+MATRIX-TRAVERSAL(A)
+    if A has no rows or no columns
+        return []
+    result ← []
+    for i ← 0 to rows(A) - 1
+        for j ← 0 to columns(A) - 1
+            append A[i][j] to result
+    return result
 
-Common variations:
-- Row-wise: outer loop on rows
-- Column-wise: outer loop on columns
-- Different directions: top-down, bottom-up
-- Different starting points
+// Column by column: every row of column 0, then column 1, and so on
+MATRIX-TRAVERSAL-COLUMNWISE(A)
+    if A has no rows or no columns
+        return []
+    result ← []
+    for j ← 0 to columns(A) - 1
+        for i ← 0 to rows(A) - 1
+            append A[i][j] to result
+    return result
 `,
-  example: `Matrix:
-[1, 2, 3]
-[4, 5, 6]
-[7, 8, 9]
-
-Row-wise traversal: 1,2,3,4,5,6,7,8,9
-Column-wise traversal: 1,4,7,2,5,8,3,6,9`,
+  keySteps: [
+    "Return an empty list for an empty matrix or empty rows",
+    "Row wise: the outer loop runs over rows and the inner loop over columns",
+    "Column wise: swap the loops, so the outer loop runs over columns",
+    "Append each visited value to the result and return it",
+  ],
+  procedures: {
+    "MATRIX-TRAVERSAL": "matrix_traversal",
+    "MATRIX-TRAVERSAL-COLUMNWISE": "matrix_traversal_columnwise",
+  },
+  example: `grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+  [1, 2, 3]
+  [4, 5, 6]
+  [7, 8, 9]
+matrix_traversal(grid) -> [1, 2, 3, 4, 5, 6, 7, 8, 9]
+matrix_traversal_columnwise(grid) -> [1, 4, 7, 2, 5, 8, 3, 6, 9]
+matrix_traversal_columnwise([[1, 2, 3], [4, 5, 6]]) -> [1, 4, 2, 5, 3, 6]
+matrix_traversal([]) -> []
+`,
   implementation: `def matrix_traversal(matrix):
     if not matrix or not matrix[0]:
         return []

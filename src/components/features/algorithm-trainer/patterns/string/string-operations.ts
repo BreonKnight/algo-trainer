@@ -7,33 +7,46 @@ export const stringOperationsPattern: AlgorithmPattern = {
     "Common string manipulation operations including concatenation, substring, and character manipulation.",
   timeComplexity: "O(n) for most operations",
   spaceComplexity: "O(n) for operations that create new strings",
-  pseudocode: `
-Common String Operations:
-1. Concatenation: Combine two strings
-2. Substring: Extract a portion of a string
-3. Character Access: Access individual characters
-4. Length: Get string length
-5. Comparison: Compare strings
-6. Search: Find substring position
-7. Replace: Replace substring
-8. Split: Split string into array
-9. Join: Join array into string
-10. Trim: Remove whitespace
-11. Case Conversion: Convert case
+  pseudocode: `// Each line builds a new string; strings are immutable, so s itself never changes
+STRING-OPERATIONS()
+    str1 ← "Hello"
+    str2 ← "World"
+    concatenated ← str1 + " " + str2          // "Hello World"
+    s ← "Hello World"
+    substring ← s[0..4]                       // characters 0 through 4: "Hello"
+    char ← s[0]                               // "H"
+    length ← LENGTH(s)                        // 11
+    is_equal ← (str1 = str2)                  // false
+    index ← position of "World" in s          // 6, or -1 when absent
+    replaced ← s with "World" replaced by "Universe"
+    parts ← s split at " "                    // ["Hello", "World"]
+    joined ← parts joined with "-"            // "Hello-World"
+    trimmed ← "  Hello  " without outer spaces
+    upper ← s in upper case
+    lower ← s in lower case
 `,
-  example: `Input: "Hello World"
-
-1. Concatenation: "Hello" + " " + "World" = "Hello World"
-2. Substring: "Hello World".substring(0, 5) = "Hello"
-3. Character Access: "Hello World"[0] = "H"
-4. Length: "Hello World".length = 11
-5. Comparison: "Hello" === "World" = false
-6. Search: "Hello World".indexOf("World") = 6
-7. Replace: "Hello World".replace("World", "Universe") = "Hello Universe"
-8. Split: "Hello World".split(" ") = ["Hello", "World"]
-9. Join: ["Hello", "World"].join("-") = "Hello-World"
-10. Trim: "  Hello  ".trim() = "Hello"
-11. Case: "Hello World".toUpperCase() = "HELLO WORLD"`,
+  example: `str1 = "Hello"
+str2 = "World"
+s = "Hello World"
+str(str1 + " " + str2) -> "Hello World"
+str(s[0:5]) -> "Hello"  (slice end is exclusive)
+str(s[-1]) -> "d"
+len(s) -> 11
+bool(str1 == str2) -> False
+s.find("World") -> 6
+s.find("Mars") -> -1
+s.replace("World", "Universe") -> "Hello Universe"
+parts = s.split(" ")
+list(parts) -> ["Hello", "World"]
+sep = "-"
+sep.join(parts) -> "Hello-World"
+padded = "  Hello  "
+padded.strip() -> "Hello"
+s.upper() -> "HELLO WORLD"
+s.lower() -> "hello world"
+str(s) -> "Hello World"
+  s is unchanged: every operation above returned a new string.
+`,
   implementation: `# Common string operations
 def string_operations():
     # Concatenation
@@ -73,9 +86,14 @@ def string_operations():
     upper = str.upper()  # "HELLO WORLD"
     lower = str.lower()  # "hello world"`,
   keySteps: [
-    "Understand basic string operations",
-    "Learn string manipulation methods",
-    "Practice common string operations",
-    "Apply string operations in algorithms",
+    "Concatenate with + and slice with s[start:end], where end is exclusive",
+    "Read one character by index and the length with len",
+    "Search with find, which returns the first index or -1",
+    "Use replace, split and join to rebuild strings",
+    "Strip outer whitespace and change case with strip, upper and lower",
+    "Every operation returns a new string because strings are immutable",
   ],
+  procedures: {
+    "STRING-OPERATIONS": "string_operations",
+  },
 };

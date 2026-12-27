@@ -7,22 +7,33 @@ export const twoSumDictPattern: AlgorithmPattern = {
   timeComplexity: "O(n)",
   spaceComplexity: "O(n)",
   category: "Array",
-  pseudocode: `1. Create an empty dictionary to store numbers and their indices
-2. For each number in the array:
-   a. Calculate the complement (target - current number)
-   b. If complement exists in dictionary:
-      - Return [current index, complement's index]
-   c. Store current number and its index in dictionary
-3. Return [] if no solution found`,
+  pseudocode: `// One pass: remember each value's index, look up the complement before storing
+TWO-SUM-DICT(A, target)
+    D ← empty dictionary                // value → index
+    for i ← 0 to length(A) - 1
+        complement ← target - A[i]
+        if complement ∈ D
+            return [D[complement], i]
+        D[A[i]] ← i
+    return []                           // no pair adds to target
+`,
+  keySteps: [
+    "Keep a dictionary from each value seen so far to its index",
+    "For each element compute complement = target - value",
+    "If the complement is already in the dictionary, return its index and the current index",
+    "Otherwise store the current value and index, then move on",
+    "Return an empty list if no pair is found",
+  ],
+  procedures: {
+    "TWO-SUM-DICT": "two_sum_dict",
+  },
   example: `arr = [2, 7, 11, 15]
-target = 9
-
-Step 1: num = 2, complement = 7
-dict = {2: 0}
-
-Step 2: num = 7, complement = 2
-Found 2 in dict at index 0
-Solution: [0, 1]`,
+  target = 9
+  i = 0: num = 2, complement = 7 not in dict, store it: dict = {2: 0}
+  i = 1: num = 7, complement = 2 is in dict at index 0
+two_sum_dict(arr, 9) -> [0, 1]
+two_sum_dict(arr, 100) -> []
+`,
   implementation: `def two_sum_dict(arr, target):
     num_dict = {}
     for i, num in enumerate(arr):

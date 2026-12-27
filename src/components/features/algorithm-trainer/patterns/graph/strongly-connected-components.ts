@@ -7,30 +7,65 @@ export const stronglyConnectedComponentsPattern: AlgorithmPattern = {
   timeComplexity: "O(V + E)",
   spaceComplexity: "O(V) for the stack and index arrays, plus recursion depth up to V",
   category: "Graph",
-  pseudocode: `for each node u not yet visited: visit(u)
+  pseudocode: `// Tarjan's algorithm: every strongly connected component in one DFS.
+// index[u] is when DFS first reached u; low[u] is the smallest index
+// reachable from u's subtree through nodes still on the stack.
+TARJAN-SCC(G)
+    for u ← 0 to n - 1
+        index[u] ← NIL
+        onStack[u] ← FALSE
+    S ← empty stack
+    components ← empty list
+    counter ← 0
+    for u ← 0 to n - 1
+        if index[u] = NIL
+            VISIT(u)
+    return components
 
-visit(u):
-    index[u] = low[u] = next counter value
-    push u on the stack
-    for each edge u -> v:
-        if v is not visited:
-            visit(v)
-            low[u] = min(low[u], low[v])
-        else if v is on the stack:
-            low[u] = min(low[u], index[v])
-    if low[u] == index[u]:
-        pop nodes until u comes off; they form one component`,
+VISIT(u)
+    index[u] ← counter
+    low[u] ← counter
+    counter ← counter + 1
+    PUSH(S, u)
+    onStack[u] ← TRUE
+    for each v in G.Adj[u]
+        if index[v] = NIL
+            VISIT(v)
+            low[u] ← min(low[u], low[v])
+        else if onStack[v]
+            low[u] ← min(low[u], index[v])      // edge back into the open component
+    if low[u] = index[u]                        // u is the root of a component
+        component ← empty list
+        repeat
+            v ← POP(S)
+            onStack[v] ← FALSE
+            append v to component
+        until v = u
+        append component to components
+`,
+  keySteps: [
+    "Run one DFS, giving each node an index in visit order and pushing it on a stack",
+    "Set low[u] from children's low values and from edges to nodes still on the stack",
+    "Nodes on finished components are off the stack, so edges to them are ignored",
+    "When low[u] equals index[u], pop the stack down to u; those nodes form one component",
+    "Components come out in reverse topological order of the condensed graph",
+  ],
+  procedures: {
+    "TARJAN-SCC": "tarjan_scc",
+    VISIT: "visit",
+  },
   example: `graph = [[1], [2, 3], [0], [4], [5], [3]]
-Edges: 0 -> 1 -> 2 -> 0 (a cycle), 1 -> 3, and 3 -> 4 -> 5 -> 3 (a cycle)
+  Edges: 0 -> 1 -> 2 -> 0 (a cycle), 1 -> 3, and 3 -> 4 -> 5 -> 3 (a cycle)
 
-visit 0 (index 0), visit 1 (index 1), visit 2 (index 2)
-  2 -> 0: 0 is on the stack, so low[2] = 0, then back at 1, low[1] = 0
-1 -> 3: visit 3 (index 3), visit 4 (index 4), visit 5 (index 5)
-  5 -> 3: 3 is on the stack, so low[5] = 3, then low[4] = 3
-  3 finishes with low[3] == index[3]: pop 5, 4, 3 -> component [5, 4, 3]
-0 finishes with low[0] == index[0]: pop 2, 1, 0 -> component [2, 1, 0]
+  visit 0 (index 0), visit 1 (index 1), visit 2 (index 2)
+    2 -> 0: 0 is on the stack, so low[2] = 0, then back at 1, low[1] = 0
+  1 -> 3: visit 3 (index 3), visit 4 (index 4), visit 5 (index 5)
+    5 -> 3: 3 is on the stack, so low[5] = 3, then low[4] = 3
+    3 finishes with low[3] = index[3]: pop 5, 4, 3, giving component [5, 4, 3]
+  0 finishes with low[0] = index[0]: pop 2, 1, 0, giving component [2, 1, 0]
 
-tarjan_scc(graph) -> [[5, 4, 3], [2, 1, 0]]`,
+tarjan_scc(graph) -> [[5, 4, 3], [2, 1, 0]]
+`,
   implementation: `from typing import List
 
 

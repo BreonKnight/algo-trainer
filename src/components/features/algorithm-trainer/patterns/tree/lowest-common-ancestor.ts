@@ -7,45 +7,52 @@ export const lowestCommonAncestorPattern: AlgorithmPattern = {
   timeComplexity: "O(n)",
   spaceComplexity: "O(h) where h is the height of the tree",
   category: "Trees",
-  pseudocode: `
-1. If root is null, return null
-2. If root is either p or q, return root
-3. Recursively find LCA in left subtree
-4. Recursively find LCA in right subtree
-5. If both left and right return non-null:
-   - Current root is the LCA
-6. If one of left or right is non-null:
-   - Return the non-null value
-7. If both are null:
-   - Return null
-  `,
-  example: `Input Tree:
-        3
-       / \
-      5   1
-     / \ / \
-    6  2 0  8
-      / \
-     7   4
+  pseudocode: `// p and q are nodes that are both in the tree.
+// Returns the lowest node that has both p and q below it (a node counts as its own ancestor).
+LOWEST-COMMON-ANCESTOR(x, p, q)
+    if x = NIL or x = p or x = q
+        return x                        // NIL, or the target found here
+    left ← LOWEST-COMMON-ANCESTOR(x.left, p, q)
+    right ← LOWEST-COMMON-ANCESTOR(x.right, p, q)
+    if left ≠ NIL and right ≠ NIL
+        return x                        // p and q are on different sides of x
+    if left ≠ NIL
+        return left                     // pass up whatever one side found
+    return right
+`,
+  example: `t = TreeNode(3, TreeNode(5, TreeNode(6), TreeNode(2, TreeNode(7), TreeNode(4))), TreeNode(1, TreeNode(0), TreeNode(8)))
+n5 = t.left
+n1 = t.right
+n4 = t.left.right.right
+n7 = t.left.right.left
+n6 = t.left.left
+          3
+        /   \\
+       5     1
+      / \\   / \\
+     6   2 0   8
+        / \\
+       7   4
 
-Find LCA of nodes 5 and 1:
-- Start at root (3)
-- Both 5 and 1 are descendants of 3
-- Return 3 as LCA
+lowest_common_ancestor(t, n5, n1).val -> 3
+  at 3: the left call finds 5 and returns it, the right call finds 1 and returns it
+  both sides returned a node, so 3 is the answer
 
-Find LCA of nodes 5 and 4:
-- Start at root (3)
-- Left subtree contains 5
-- Right subtree contains 1
-- Continue in left subtree
-- At node 5:
-  - Left subtree contains 6
-  - Right subtree contains 2
-  - Continue in right subtree
-- At node 2:
-  - Left subtree contains 7
-  - Right subtree contains 4
-  - Return 5 as LCA`,
+lowest_common_ancestor(t, n5, n4).val -> 5
+  at 3: the left call reaches 5, which is one of the two targets, and returns 5
+        at once without looking below it
+  the right call (subtree 1) finds neither target and returns None
+  only one side returned a node, so 5 is passed up as the answer
+  This is correct because 4 lies under 5, and a node counts as its own ancestor.
+
+lowest_common_ancestor(t, n7, n6).val -> 5
+  at 5: the left call returns 6; at 2 the left call returns 7, so 2 passes 7 up
+  5 gets a node from both sides and returns itself; 3 then passes 5 up
+
+  This relies on both nodes being in the tree. If q is missing,
+  the search still returns p:
+lowest_common_ancestor(t, n4, TreeNode(99)).val -> 4
+`,
   implementation: `class TreeNode:
     def __init__(self, val=0, left=None, right=None):
         self.val = val
@@ -92,10 +99,12 @@ q = root.left.right.right  # node 4
 lca = lowest_common_ancestor(root, p, q)
 print(f"LCA of {p.val} and {q.val} is {lca.val}")  # Output: 5`,
   keySteps: [
-    "Check if current node is null or matches either target node",
-    "Recursively search for LCA in left and right subtrees",
-    "If both subtrees return non-null, current node is the LCA",
-    "Return the non-null result from either subtree",
-    "Return null if no LCA is found",
+    "If the current node is empty, or is p or q, return it as is",
+    "Otherwise search the left subtree and the right subtree",
+    "If both sides return a node, p and q split here, so the current node is the LCA",
+    "If only one side returns a node, pass that node up; it is either a target or an LCA found lower down",
   ],
+  procedures: {
+    "LOWEST-COMMON-ANCESTOR": "lowest_common_ancestor",
+  },
 };

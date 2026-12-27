@@ -6,27 +6,44 @@ export const bfsPattern: AlgorithmPattern = {
     "Breadth-First Search (BFS) is an algorithm for traversing or searching tree or graph data structures. It explores all vertices at the present depth before moving to vertices at the next depth level.",
   timeComplexity: "O(V + E)",
   spaceComplexity: "O(V)",
-  pseudocode: `1. Initialize visited set and queue
-2. Add start node to queue and mark as visited
-3. While queue is not empty:
-   a. Dequeue a node
-   b. Process the node (e.g., print or store)
-   c. For each unvisited neighbor:
-      - Mark as visited
-      - Add to queue
-4. Repeat until queue is empty`,
-  example: `Graph:
-    1 -- 2 -- 5
-    |    |    |
-    3 -- 4    6
+  pseudocode: `// Returns the vertices in the order BFS dequeues them
+BFS(G, s)
+    visited ← {s}
+    Q ← ∅
+    ENQUEUE(Q, s)
+    order ← empty list
+    while Q ≠ ∅
+        u ← DEQUEUE(Q)
+        append u to order
+        for each v in G.Adj[u]
+            if v ∉ visited
+                visited ← visited ∪ {v}     // mark when enqueued, so v enters Q once
+                ENQUEUE(Q, v)
+    return order
+`,
+  keySteps: [
+    "Mark the start vertex visited and put it in a queue",
+    "Dequeue the front vertex and append it to the visit order",
+    "Enqueue each unvisited neighbor, marking it visited as it is enqueued",
+    "Repeat until the queue is empty, then return the order",
+  ],
+  procedures: {
+    BFS: "bfs",
+  },
+  example: `graph = {1: [2, 3], 2: [1, 4, 5], 3: [1, 4], 4: [2, 3], 5: [2, 6], 6: [5]}
+      1 -- 2 -- 5
+      |    |    |
+      3 -- 4    6
 
-Starting from node 1:
-1. Visit 1
-2. Visit 2, 3 (neighbors of 1)
-3. Visit 4, 5 (neighbors of 2)
-4. Visit 6 (neighbor of 5)
+  dequeue 1: enqueue 2, 3             queue [2, 3]
+  dequeue 2: enqueue 4, 5             queue [3, 4, 5]
+  dequeue 3: 1 and 4 already visited  queue [4, 5]
+  dequeue 4: nothing new              queue [5]
+  dequeue 5: enqueue 6                queue [6]
+  dequeue 6: nothing new              queue []
 
-Traversal order: 1 -> 2 -> 3 -> 4 -> 5 -> 6`,
+bfs(graph, 1) -> [1, 2, 3, 4, 5, 6]
+`,
   implementation: `from collections import deque
 
 def bfs(graph, start):

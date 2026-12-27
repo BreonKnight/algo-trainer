@@ -8,41 +8,49 @@ export const matrixSpiralRecursivePattern: AlgorithmPattern = {
   spaceComplexity: "O(m*n) for recursion stack",
   category: "Matrix",
   difficulty: "Medium",
-  pseudocode: `function spiralTraversal(matrix, startRow, endRow, startCol, endCol):
-    if startRow > endRow or startCol > endCol:
-        return []
-    
-    result = []
-    
-    # Traverse top row
-    for j from startCol to endCol:
-        result.push(matrix[startRow][j])
-    
-    # Traverse right column
-    for i from startRow+1 to endRow:
-        result.push(matrix[i][endCol])
-    
-    # Traverse bottom row if exists
-    if startRow < endRow:
-        for j from endCol-1 to startCol:
-            result.push(matrix[endRow][j])
-    
-    # Traverse left column if exists
-    if startCol < endCol:
-        for i from endRow-1 to startRow+1:
-            result.push(matrix[i][startCol])
-    
-    # Recursively process inner spiral
-    result.push(...spiralTraversal(matrix, startRow+1, endRow-1, startCol+1, endCol-1))
-    
-    return result`,
-  example: `Matrix:
-[1,  2,  3,  4]
-[5,  6,  7,  8]
-[9,  10, 11, 12]
-[13, 14, 15, 16]
-
-Spiral Traversal: 1,2,3,4,8,12,16,15,14,13,9,5,6,7,11,10`,
+  pseudocode: `// Return the elements of the rectangle rows top‥bottom, columns left‥right in spiral order
+SPIRAL-TRAVERSAL(A, top, bottom, left, right)
+    if top > bottom or left > right
+        return []                       // empty rectangle
+    result ← []
+    for j ← left to right               // top row, left to right
+        append A[top][j] to result
+    for i ← top + 1 to bottom           // right column, downward
+        append A[i][right] to result
+    if top < bottom                     // bottom row, right to left
+        for j ← right - 1 downto left
+            append A[bottom][j] to result
+    if left < right                     // left column, upward
+        for i ← bottom - 1 downto top + 1
+            append A[i][left] to result
+    // peel off the outer ring and recurse on what is inside
+    append SPIRAL-TRAVERSAL(A, top + 1, bottom - 1, left + 1, right - 1) to result
+    return result
+`,
+  keySteps: [
+    "Return an empty list when the rectangle has no rows or no columns left",
+    "Read the top row left to right, then the right column downward",
+    "Read the bottom row right to left only if it is a different row from the top",
+    "Read the left column upward only if it is a different column from the right",
+    "Recurse on the inner rectangle and append its result",
+  ],
+  procedures: {
+    "SPIRAL-TRAVERSAL": "spiral_traversal",
+  },
+  example: `grid = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]
+  [ 1,  2,  3,  4]
+  [ 5,  6,  7,  8]
+  [ 9, 10, 11, 12]
+  [13, 14, 15, 16]
+  outer ring (rows 0..3, columns 0..3):
+    top 1 2 3 4, right 8 12 16, bottom 15 14 13, left 9 5
+  inner ring (rows 1..2, columns 1..2):
+    top 6 7, right 11, bottom 10, left column has nothing between the top and bottom rows
+  next call has rows 2..1, which is empty, so it returns []
+spiral_traversal(grid, 0, 1, 0, 1) -> [1, 2, 6, 5]
+spiral_traversal(grid, 0, 3, 0, 3) -> [1, 2, 3, 4, 8, 12, 16, 15, 14, 13, 9, 5, 6, 7, 11, 10]
+spiral_traversal([[1, 2, 3], [4, 5, 6]], 0, 1, 0, 2) -> [1, 2, 3, 6, 5, 4]
+`,
   implementation: `def spiral_traversal(matrix, start_row, end_row, start_col, end_col):
     if start_row > end_row or start_col > end_col:
         return []
