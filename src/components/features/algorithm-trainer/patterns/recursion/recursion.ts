@@ -3,9 +3,8 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const recursionPattern: AlgorithmPattern = {
   title: "Recursion",
   description:
-    "A problem-solving approach where a function calls itself to solve a smaller instance of the same problem. Recursion is based on the principle of mathematical induction and is particularly useful for problems that can be broken down into similar subproblems.",
-  timeComplexity:
-    "Varies by algorithm, depends on the number of recursive calls and work done in each call",
+    "A recursive function calls itself on a smaller input until it reaches a base case it can answer directly. This page computes n! as n * (n - 1)!. The base case returns 1 for any n of 1 or less, so a negative n also returns 1 instead of raising an error.",
+  timeComplexity: "O(n): one call for each value from n down to 1",
   spaceComplexity: "O(n) for the recursion call stack, where n is the depth of recursion",
   pseudocode: `// n! = n · (n - 1)!, with 0! = 1! = 1
 FACTORIAL(n)

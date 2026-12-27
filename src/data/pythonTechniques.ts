@@ -58,7 +58,8 @@ print(mood)  # calm
 print(0 < health < 50)  # True
 
 # 2. Truthiness
-# 0, None, "" and empty containers are falsy; everything else is truthy
+# False, None, 0, 0.0, "" and empty containers are falsy;
+# most other values are truthy
 quests = []
 if not quests:
     print("No quests")  # No quests
@@ -476,6 +477,8 @@ print(nums)  # [0, 0, 1, 1, 2, 2]
 
 # 5. Rotate
 # Rotate right by k with three reversals
+# The slices make temporary copies; for O(1) extra space,
+# call the two pointer reverse on each part instead
 def rotate(nums, k):
     k %= len(nums)
     nums.reverse()

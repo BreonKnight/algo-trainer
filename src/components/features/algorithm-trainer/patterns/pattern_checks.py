@@ -1592,6 +1592,7 @@ def a_star_expands_once(ns):
 
 
 EDGE_CASES = {
+    "Matrix Traversal Recursive": lambda ns: ns["traverse_matrix"]([], 0, 0, []) is None,
     "Bridges": lambda ns: ns["find_bridges"]({0: [1, 1], 1: [0, 0]}) == []
     and {frozenset(e) for e in ns["find_bridges"]({-1: [0], 0: [-1, 1], 1: [0]})} == {frozenset((-1, 0)), frozenset((0, 1))},
     "A* Search": a_star_expands_once,

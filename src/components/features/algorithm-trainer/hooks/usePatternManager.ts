@@ -1,12 +1,12 @@
 import { useState, useRef } from "react";
 
-import { monsterHunterPatternsByCategory } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterPatternsCombined";
+import { patternsByCategory } from "@/components/features/algorithm-trainer/data/pattern-categories";
 import { currentPatternName } from "@/components/features/algorithm-trainer/retired-patterns";
 import { PatternKey } from "@/components/features/algorithm-trainer/types/types";
 
 // Get all patterns in predefined order
 const getOrderedPatterns = () => {
-  return Object.values(monsterHunterPatternsByCategory).flat();
+  return Object.values(patternsByCategory).flat();
 };
 
 export function usePatternManager(requestedPattern?: string | null) {

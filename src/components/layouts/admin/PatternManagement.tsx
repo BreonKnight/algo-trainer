@@ -10,7 +10,7 @@ import {
 import { toast } from "react-hot-toast";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 
-import { getValidationResults } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterPatternsCombined";
+import { getValidationResults } from "@/components/features/algorithm-trainer/data/pattern-categories";
 import { patternMapping } from "@/lib/pseudocode/utils/pattern-mapping";
 import { patternManagementService } from "@/lib/services/pattern-management";
 import { SyntaxHighlighter } from "@/lib/syntax-highlighter";

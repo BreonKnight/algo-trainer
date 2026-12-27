@@ -3,9 +3,9 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const slidingWindowPattern: AlgorithmPattern = {
   title: "Sliding Window Pattern",
   description:
-    "An algorithmic technique that involves maintaining a subset of elements as a window that slides over the data, typically used for array/string problems involving contiguous sequences.",
-  timeComplexity: "Usually O(n)",
-  spaceComplexity: "Usually O(1) or O(k) where k is window size",
+    "A sliding window keeps a running result for a run of consecutive elements and updates it as the window moves, instead of recomputing it. This page finds the largest sum of any k consecutive elements: add the element entering the window and subtract the one leaving. It returns 0 when no window of size k fits, which looks the same as a real largest sum of 0.",
+  timeComplexity: "O(n): one pass, with O(1) work per step",
+  spaceComplexity: "O(1)",
   category: "Array",
   difficulty: "Medium",
   keyPoints: [

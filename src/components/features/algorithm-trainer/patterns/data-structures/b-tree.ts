@@ -4,7 +4,8 @@ export const bTreePattern: AlgorithmPattern = {
   title: "B Tree",
   description:
     "A B tree stores sorted keys in wide nodes so the tree stays balanced and shallow; with minimum degree t, every node except the root holds t - 1 to 2t - 1 keys. This code supports search and insert in O(t log_t n) time, splitting full nodes on the way down during insert. It does not implement deletion.",
-  timeComplexity: "O(log n)",
+  timeComplexity:
+    "O(t log_t n) for search and insert, where t is the minimum degree: O(log_t n) levels, with up to 2t - 1 keys scanned per node",
   spaceComplexity: "O(n)",
   pseudocode: `// t is the minimum degree: a node holds at most 2t - 1 keys; keys and children are 0 indexed
 B-TREE-INSERT(T, k)

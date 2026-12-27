@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { monsterHunterPatternsByCategory } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterPatternsCombined";
+import { patternsByCategory } from "@/components/features/algorithm-trainer/data/pattern-categories";
 import { patterns } from "@/components/features/algorithm-trainer/patterns";
 import {
   RETIRED_PATTERNS,
@@ -8,7 +8,7 @@ import {
   currentPatternNames,
 } from "@/components/features/algorithm-trainer/retired-patterns";
 
-const picker = Object.values(monsterHunterPatternsByCategory).flat() as string[];
+const picker = Object.values(patternsByCategory).flat() as string[];
 
 describe("retired trainer patterns", () => {
   it("sends each exact duplicate to the page it duplicated", () => {

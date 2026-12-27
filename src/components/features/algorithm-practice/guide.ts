@@ -66,7 +66,7 @@ def quicksort_in_place(arr, lo=0, hi=None):
     quicksort_in_place(arr, i + 1, hi)`,
     time: "O(n log n) on average; O(n²) when the pivot keeps landing on the smallest or largest item",
     space:
-      "O(n) for the version that builds new lists; O(log n) of recursion on average for the in place version",
+      "O(n) on average for the version that builds new lists (O(n²) in the worst case, since every frame on the recursion path keeps its own lists); O(log n) of recursion on average for the in place version",
     patterns: ["Quick Sort", "Quickselect"],
     problems: ["top-k-frequent"],
     leetCode: [
@@ -280,7 +280,7 @@ def level_order(root):
     why: "They answer reachability, connected groups and cycles, and BFS gives shortest paths when every edge costs the same.",
     clues: ["grid of cells", "neighbors", "fewest steps", "connected groups", "islands"],
     explanation:
-      "BFS uses a queue, so it reaches nodes in order of distance; that is why it finds the fewest steps. DFS uses a stack, or recursion, and goes deep first. A grid is a graph too: each cell's neighbors are the cells up, down, left and right.",
+      "BFS uses a queue, so it reaches nodes in order of distance; that is why it finds the fewest steps. DFS uses a stack, or recursion, and goes deep first. A grid is a graph too: each cell's neighbors are the cells up, down, left and right. graph.get(node, []) lets a node that only appears as a neighbor, with no list of its own, count as a dead end.",
     code: `from collections import deque
 
 
@@ -290,7 +290,7 @@ def bfs(graph, start):
     queue = deque([start])
     while queue:
         node = queue.popleft()
-        for neighbor in graph[node]:
+        for neighbor in graph.get(node, []):
             if neighbor not in visited:
                 visited.add(neighbor)
                 dist[neighbor] = dist[node] + 1
@@ -306,12 +306,13 @@ def dfs(graph, start):
         if node in visited:
             continue
         visited.add(node)
-        for neighbor in graph[node]:
+        for neighbor in graph.get(node, []):
             if neighbor not in visited:
                 stack.append(neighbor)
     return visited`,
     time: "O(V + E)",
-    space: "O(V) for the visited set and the queue or stack",
+    space:
+      "O(V) for the visited set and the bfs queue; the dfs stack can hold a node once for each edge into it, so O(V + E) in the worst case",
     patterns: ["BFS", "DFS", "Grid Traversal"],
     problems: ["count-islands", "rotting-oranges"],
     leetCode: [
@@ -378,7 +379,7 @@ def dfs(graph, start):
     slug: "interval-scheduling",
     category: "Greedy",
     name: "Interval Scheduling",
-    what: "Sort intervals by end time and keep each one that starts after the last kept one ends.",
+    what: "Sort intervals by end time and keep each one that starts no earlier than the last kept one ends.",
     why: "It is the cleanest example of a greedy choice that is provably best, and it answers most questions about overlapping meetings or ranges.",
     clues: ["non overlapping", "meetings", "most events you can attend", "fewest to remove"],
     explanation:
@@ -859,7 +860,7 @@ class Trie:
     why: "A prefix sum array answers range sums in O(1) but needs O(n) to update; these trees balance the two when both happen often.",
     clues: ["range sum with updates", "count smaller items so far", "many queries and changes"],
     explanation:
-      "The segment tree keeps leaves in the second half of an array and each parent as the sum of its two children; query(l, r) covers the half open range from l up to r. The Fenwick tree is 1 indexed: i & -i is the lowest set bit of i, which gives how far each step jumps.",
+      "The segment tree keeps leaves in the second half of an array and each parent as the sum of its two children; query(l, r) covers the half open range from l up to r. The Fenwick tree is 1 indexed: i & -i is the lowest set bit of i, which gives how far each step jumps. Position 0 has no set bit, so add(0, ...) would never move; the code rejects it.",
     code: `class SegmentTree:
     def __init__(self, arr):
         self.n = len(arr)
@@ -896,6 +897,8 @@ class FenwickTree:
         self.tree = [0] * (n + 1)
 
     def add(self, i, delta):
+        if not 1 <= i <= self.n:
+            raise IndexError("Fenwick positions run from 1 to n")
         while i <= self.n:
             self.tree[i] += delta
             i += i & -i
@@ -942,7 +945,7 @@ def dijkstra(graph, start):
         d, node = heapq.heappop(heap)
         if d > dist[node]:
             continue
-        for neighbor, weight in graph[node]:
+        for neighbor, weight in graph.get(node, []):
             candidate = d + weight
             if candidate < dist.get(neighbor, float("inf")):
                 dist[neighbor] = candidate
@@ -957,9 +960,9 @@ def dijkstra(graph, start):
       { title: "Path With Minimum Effort", slug: "path-with-minimum-effort", difficulty: "Medium" },
     ],
     check: {
-      question: "Why does Dijkstra give wrong answers when an edge weight is negative?",
+      question: "What goes wrong when this dijkstra gets a negative edge weight?",
       answer:
-        "It treats a node as settled the first time it comes off the heap, assuming no later path can be cheaper. A negative edge can make a later path cheaper. Bellman-Ford handles negative weights.",
+        "Textbook Dijkstra settles a node the first time it leaves the heap, and a negative edge can make a later path cheaper. This version keeps no settled set, so a cheaper path just pushes the node again: without a negative cycle it still ends with the right distances, but it can take exponential time, and a negative cycle makes it loop forever. Bellman-Ford handles negative weights.",
     },
   },
 ];

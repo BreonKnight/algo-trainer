@@ -52,7 +52,7 @@ list(seen) -> [1, 4, 7, 8, 5, 2, 3, 6, 9]
 `,
   implementation: `def traverse_matrix(matrix, row, col, visited):
     rows = len(matrix)
-    cols = len(matrix[0])
+    cols = len(matrix[0]) if rows else 0
     
     # Base cases
     if row < 0 or row >= rows or col < 0 or col >= cols:

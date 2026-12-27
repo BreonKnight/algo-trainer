@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { monsterHunterPatternsByCategory } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterPatternsCombined";
+import { patternsByCategory } from "@/components/features/algorithm-trainer/data/pattern-categories";
 import { problems } from "@/components/features/interview/problems";
 import { pythonTechniques } from "@/data/pythonTechniques";
 import tutorials from "@/data/tutorials.json";
@@ -14,7 +14,7 @@ import {
   tutorialIdForPattern,
 } from "@/lib/study-links";
 
-const trainerPatterns = new Set<string>(Object.values(monsterHunterPatternsByCategory).flat());
+const trainerPatterns = new Set<string>(Object.values(patternsByCategory).flat());
 const tutorialIds = new Set(
   Object.values(tutorials as Record<string, { id: string }[]>)
     .flat()

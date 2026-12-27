@@ -1,4 +1,4 @@
-import { monsterHunterPatternsByCategory } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterPatternsCombined";
+import { patternsByCategory } from "@/components/features/algorithm-trainer/data/pattern-categories";
 import type { PatternKey } from "@/components/features/algorithm-trainer/types/types";
 
 export const RETIRED_PATTERNS: Record<string, PatternKey> = {
@@ -12,7 +12,7 @@ export const currentPatternName = (name: string): string => RETIRED_PATTERNS[nam
 
 export function currentPatternNames(saved: unknown): PatternKey[] {
   if (!Array.isArray(saved)) return [];
-  const shown = new Set<string>(Object.values(monsterHunterPatternsByCategory).flat());
+  const shown = new Set<string>(Object.values(patternsByCategory).flat());
   const names = saved
     .filter((name): name is string => typeof name === "string")
     .map(currentPatternName)

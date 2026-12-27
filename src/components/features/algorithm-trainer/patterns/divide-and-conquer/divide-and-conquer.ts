@@ -3,8 +3,8 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const divideAndConquerPattern: AlgorithmPattern = {
   title: "Divide and Conquer",
   description:
-    "A problem-solving approach that recursively breaks down a problem into smaller, more manageable subproblems until they become simple enough to solve directly. The solutions to the subproblems are then combined to solve the original problem.",
-  timeComplexity: "Varies by algorithm, typically O(n log n) for sorting and searching algorithms",
+    "Divide and conquer splits a problem into smaller parts of the same kind, solves each part recursively, and combines the answers. This page uses merge sort: split the list in half, sort each half recursively, then merge the two sorted halves.",
+  timeComplexity: "O(n log n): log n levels of halving, with O(n) merge work on each level",
   spaceComplexity: "O(n) for the slices and merge buffers, plus O(log n) for the recursion stack",
   pseudocode: `// Merge sort returns a new sorted list
 MERGE-SORT(arr)

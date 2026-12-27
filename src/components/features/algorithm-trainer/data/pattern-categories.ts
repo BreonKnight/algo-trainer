@@ -1,17 +1,9 @@
+import { monsterHunterExplanations } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterExplanations";
 import { patterns as algorithmPatterns } from "@/components/features/algorithm-trainer/patterns/index";
 import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/pattern-types";
 import { PatternKey, PATTERN_KEYS } from "@/components/features/algorithm-trainer/types/types";
 
-import { monsterHunterPatterns } from "./monsterHunterPatterns";
-import { monsterHunterPatternsExtended } from "./monsterHunterPatternsExtended";
-import { monsterHunterPatternsExtended2 } from "./monsterHunterPatternsExtended2";
-import { monsterHunterPatternsExtended3 } from "./monsterHunterPatternsExtended3";
-import { monsterHunterPatternsExtended4 } from "./monsterHunterPatternsExtended4";
-import { monsterHunterPatternsExtended5 } from "./monsterHunterPatternsExtended5";
-import { monsterHunterPatternsExtended6 } from "./monsterHunterPatternsExtended6";
-import { monsterHunterPatternsExtended7 } from "./monsterHunterPatternsExtended7";
-import { monsterHunterPatternsExtended8 } from "./monsterHunterPatternsExtended8";
-import { monsterHunterPatternsExtended9 } from "./monsterHunterPatternsExtended9";
+const guideNames = Object.keys(monsterHunterExplanations) as PatternKey[];
 
 // Helper function to calculate Levenshtein distance
 function levenshteinDistance(a: string, b: string): number {
@@ -85,25 +77,8 @@ function findSimilarPatterns(patterns: PatternKey[]): Record<string, string[]> {
 }
 
 // Combine all patterns
-const allPatterns = new Map<PatternKey, string>(
-  [
-    ...Array.from(monsterHunterPatternsExtended.entries()),
-    ...Array.from(monsterHunterPatternsExtended2.entries()),
-    ...Array.from(monsterHunterPatternsExtended3.entries()),
-    ...Array.from(monsterHunterPatternsExtended4.entries()),
-    ...Array.from(monsterHunterPatternsExtended5.entries()),
-    ...Array.from(monsterHunterPatternsExtended6.entries()),
-    ...Array.from(monsterHunterPatternsExtended7.entries()),
-    ...Array.from(monsterHunterPatternsExtended8.entries()),
-    ...Array.from(monsterHunterPatternsExtended9.entries()),
-    ...Array.from(monsterHunterPatterns.entries()),
-  ]
-    .map(([key, value]) => [key, value] as const)
-    .filter(([key]) => PATTERN_KEYS.includes(key as PatternKey))
-);
-
 // Organize patterns by category
-export const monsterHunterPatternsByCategory = {
+export const patternsByCategory = {
   Array: [
     "Two Sum",
     "Two Sum Dictionary",
@@ -262,7 +237,7 @@ export function verifyPatternCompleteness() {
   });
 
   const missingMonsterHunterPatterns = PATTERN_KEYS.filter((key: PatternKey) => {
-    return !allPatterns.has(key);
+    return !(key in monsterHunterExplanations);
   });
 
   return {
@@ -270,7 +245,7 @@ export function verifyPatternCompleteness() {
     missingMonsterHunterPatterns,
     totalPatterns: PATTERN_KEYS.length,
     regularPatternsCount: Object.keys(typedAlgorithmPatterns).length,
-    monsterHunterPatternsCount: allPatterns.size,
+    monsterHunterPatternsCount: guideNames.length,
   };
 }
 
@@ -278,8 +253,8 @@ export function verifyPatternCompleteness() {
 export function verifyPatternConsistency() {
   // Get all patterns from different sources
   const typePatterns = PATTERN_KEYS;
-  const monsterHunterPatterns = Array.from(allPatterns.keys());
-  const categoryPatterns = Object.values(monsterHunterPatternsByCategory).flat() as PatternKey[];
+  const monsterHunterPatterns = guideNames;
+  const categoryPatterns = Object.values(patternsByCategory).flat() as PatternKey[];
 
   // Create sets for easier comparison
   const monsterHunterSet = new Set(monsterHunterPatterns);
@@ -327,14 +302,10 @@ export function checkExtraPatterns() {
   const patternKeySet = new Set(PATTERN_KEYS);
 
   // Check Monster Hunter patterns
-  const extraMonsterHunterPatterns = Array.from(allPatterns.keys()).filter(
-    (pattern) => !patternKeySet.has(pattern)
-  );
+  const extraMonsterHunterPatterns = guideNames.filter((pattern) => !patternKeySet.has(pattern));
 
   // Check Categories
-  const categoryPatterns = new Set(
-    Object.values(monsterHunterPatternsByCategory).flat()
-  ) as Set<PatternKey>;
+  const categoryPatterns = new Set(Object.values(patternsByCategory).flat()) as Set<PatternKey>;
   const extraCategoryPatterns = Array.from(categoryPatterns).filter(
     (pattern) => !patternKeySet.has(pattern)
   );
@@ -350,7 +321,7 @@ export function getValidationResults() {
   const completeness = verifyPatternCompleteness();
   const consistency = verifyPatternConsistency();
   const extraPatterns = checkExtraPatterns();
-  const similarPatterns = findSimilarPatterns(Array.from(allPatterns.keys()));
+  const similarPatterns = findSimilarPatterns(guideNames);
 
   return {
     similarPatterns,
@@ -370,6 +341,3 @@ export function getValidationResults() {
     },
   };
 }
-
-// Export the combined patterns
-export const allMonsterHunterPatterns = allPatterns;

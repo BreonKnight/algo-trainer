@@ -3,9 +3,9 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const dynamicProgrammingIterativePattern: AlgorithmPattern = {
   title: "Dynamic Programming Iterative",
   description:
-    "A bottom-up approach to dynamic programming that solves problems by building solutions iteratively from smaller subproblems.",
+    "Bottom up dynamic programming fills a table from the smallest cases toward the answer, so every value it needs is already computed. This page counts the ways to climb n stairs taking 1 or 2 steps at a time: ways(i) = ways(i - 1) + ways(i - 2). climb_stairs keeps the whole table; climb_stairs_optimized keeps only the last two values.",
   timeComplexity: "O(n)",
-  spaceComplexity: "O(n) or O(1) with optimization",
+  spaceComplexity: "O(n) for climb_stairs's table; O(1) for climb_stairs_optimized",
   pseudocode: `// dp[i] = number of ways to climb i steps taking 1 or 2 steps at a time
 CLIMB-STAIRS(n)
     if n ≤ 1

@@ -6,7 +6,7 @@ export const radixSortPattern: BasePattern = {
     "A non-comparative sorting algorithm that sorts data with integer keys by grouping keys by the individual digits which share the same significant position and value.",
   timeComplexity:
     "O(d * (n + b)) where d is the number of digits in the largest absolute value, n is the number of elements, and b is the base (10 here)",
-  spaceComplexity: "O(n + k)",
+  spaceComplexity: "O(n + b) for the output list and the b counting buckets",
   category: "Sorting" as PatternCategory,
   difficulty: "Medium",
   pseudocode: `// Least significant digit first, on integers

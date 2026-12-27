@@ -2,9 +2,6 @@ import Editor, { Monaco } from "@monaco-editor/react";
 import { Check, Copy } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { monsterHunterPatterns } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterPatterns";
-import { monsterHunterTestData } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterTestData";
-import { useMonsterHunterMode } from "@/components/features/algorithm-trainer/hooks/useMonsterHunterMode";
 import { patterns as algorithmPatterns } from "@/components/features/algorithm-trainer/patterns/index";
 import { AlgorithmPattern, PatternKey } from "@/components/features/algorithm-trainer/types/types";
 import { useTheme } from "@/components/theme/use-theme";
@@ -33,25 +30,16 @@ const defineThemes = (monaco: Monaco) => {
 };
 
 export function AnswerCard({ currentPattern, showAnswer, setShowAnswer }: AnswerCardProps) {
-  const { enabled: monsterHunter } = useMonsterHunterMode();
   const { theme } = useTheme();
   const [view, setView] = useState<"code" | "example">("code");
   const [copied, setCopied] = useState(false);
 
-  const code = useMemo(() => {
-    const source = monsterHunter
-      ? monsterHunterPatterns.get(currentPattern)
-      : (algorithmPatterns as Record<PatternKey, AlgorithmPattern | undefined>)[currentPattern];
-    return field(source, "implementation") ?? `# No implementation for ${currentPattern} yet.`;
-  }, [currentPattern, monsterHunter]);
-
-  const example = useMemo(() => {
-    if (monsterHunter) return monsterHunterTestData.get(currentPattern);
-    const source = (algorithmPatterns as Record<PatternKey, AlgorithmPattern | undefined>)[
-      currentPattern
-    ];
-    return field(source, "example");
-  }, [currentPattern, monsterHunter]);
+  const source = useMemo(
+    () => (algorithmPatterns as Record<PatternKey, AlgorithmPattern | undefined>)[currentPattern],
+    [currentPattern]
+  );
+  const code = field(source, "implementation") ?? `# No implementation for ${currentPattern} yet.`;
+  const example = field(source, "example");
 
   if (!showAnswer) {
     return (

@@ -5,7 +5,7 @@ export const matrixExponentiationPattern: AlgorithmPattern = {
   description:
     "Computes a square matrix raised to a non negative integer power p by repeated squaring, so it needs only O(log p) matrix multiplications instead of p. Each multiplication is the plain O(k^3) triple loop for a k x k matrix, and the recursion is O(log p) calls deep.",
   timeComplexity: "O(k^3 log p) for a k x k matrix raised to power p",
-  spaceComplexity: "O(log n)",
+  spaceComplexity: "O(k^2) for the matrices being multiplied, plus O(log p) recursion depth",
   category: "Matrix",
   difficulty: "Hard",
   pseudocode: `// Square matrices only: n × n times n × n

@@ -4,7 +4,8 @@ export const manachersAlgorithmPattern: AlgorithmPattern = {
   title: "Manacher's Algorithm",
   description:
     'Computes, in O(n) time, the radius of the longest palindrome centered at each character and at each gap between characters. find_palindromes lists those longest palindromes, one per center and without duplicates; it does not list every palindromic substring (for "abba" it returns "abba" but not "bb").',
-  timeComplexity: "O(n)",
+  timeComplexity:
+    "O(n) for manacher, which computes every radius. find_palindromes also checks each result against a Python list before adding it, so it is slower than O(n)",
   spaceComplexity: "O(n)",
   category: "String",
   pseudocode: `// "#" between letters makes every palindrome odd length in t

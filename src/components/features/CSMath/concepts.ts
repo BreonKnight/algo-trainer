@@ -348,7 +348,7 @@ export const allConcepts: Concept[] = [
       "The last line links combinations to subsets.",
     ],
     interview:
-      "Counting tells you the size of the output before you write code: all permutations is n!, all subsets is 2ⁿ, and grid paths that only move right or down number C(m + n, m). That count is also a lower bound on the time to list them.",
+      "Counting tells you the size of the output before you write code: all permutations is n!, all subsets is 2ⁿ, and paths that make m right moves and n down moves number C(m + n, m). That count is also a lower bound on the time to list them.",
     patterns: ["Backtracking"],
     problems: ["combination-sum", "subsets"],
     check: {
@@ -574,7 +574,7 @@ export const allConcepts: Concept[] = [
     example:
       "13 is 1101 in binary. 13 & 1 = 1, so 13 is odd. 13 & 12 = 12 clears the lowest set bit (1101 becomes 1100). 1 << 3 = 8 is a mask with only bit 3 set. A subset of 4 items fits in a 4 bit mask, such as 1010 for items 1 and 3.",
     notation:
-      "x & 1           is x odd\nx & (x - 1)     clear the lowest set bit; 0 exactly when x is a power of 2\nx & -x          keep only the lowest set bit\nx | (1 << i)    set bit i\nx & ~(1 << i)   clear bit i\n(x >> i) & 1    read bit i\n-x = ~x + 1     two's complement",
+      "x & 1           is x odd\nx & (x - 1)     clear the lowest set bit; 0 exactly when x is 0 or a power of 2\nx & -x          keep only the lowest set bit\nx | (1 << i)    set bit i\nx & ~(1 << i)   clear bit i\n(x >> i) & 1    read bit i\n-x = ~x + 1     two's complement",
     breakdown: [
       "& is AND, | is OR, ^ is XOR and ~ is NOT, applied to every bit.",
       "<< shifts left, which multiplies by 2. >> shifts right, which floor divides by 2.",

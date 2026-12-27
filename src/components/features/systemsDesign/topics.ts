@@ -687,7 +687,7 @@ export const topics: Topic[] = [
     monsterHunter: {
       title: "Dividing the hunting grounds",
       summary:
-        "The guild splits the regions between squads so no single squad patrols the whole world. Split by region and the squad covering the Ancient Forest during Rathalos season gets swamped; split by the first letter of each monster's name and every squad shares the work. Redrawing the borders later means moving crews, so draw them well.",
+        "The guild splits the regions between squads so no single squad patrols the whole world. Split by region and the squad covering the Ancient Forest during Rathalos season gets swamped; split by a hash of each monster's name and every squad shares the work. Redrawing the borders later means moving crews, so draw them well.",
     },
   },
   {
@@ -796,7 +796,7 @@ export const topics: Topic[] = [
     takeaways: [
       "Put slow or unreliable work behind a queue so users do not wait for it.",
       "Assume duplicates and make consumers idempotent.",
-      "Order is only guaranteed within a partition or a single queue.",
+      "Order is only guaranteed within a partition or a FIFO queue, and only while one consumer handles it at a time.",
       "Messages that keep failing need somewhere to go.",
     ],
     terms: [

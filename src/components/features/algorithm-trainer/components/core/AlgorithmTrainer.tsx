@@ -7,7 +7,7 @@ import { AnswerCard } from "@/components/features/algorithm-trainer/components/v
 import { CodeEditor } from "@/components/features/algorithm-trainer/components/visualization/CodeEditor";
 import { PatternCard } from "@/components/features/algorithm-trainer/components/visualization/PatternCard";
 import { ReplCard } from "@/components/features/algorithm-trainer/components/visualization/ReplCard";
-import { monsterHunterPatternsByCategory } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterPatternsCombined";
+import { patternsByCategory } from "@/components/features/algorithm-trainer/data/pattern-categories";
 import { usePatternManager } from "@/components/features/algorithm-trainer/hooks/usePatternManager";
 import { PatternKey } from "@/components/features/algorithm-trainer/types/types";
 import { Background } from "@/components/ui/background";
@@ -17,10 +17,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { problemsForPattern } from "@/lib/study-links";
 import { recordTrainerRun } from "@/lib/study-state";
 
-const patternCount = Object.values(monsterHunterPatternsByCategory).flat().length;
+const patternCount = Object.values(patternsByCategory).flat().length;
 
 const categoryOf = (pattern: PatternKey) =>
-  Object.entries(monsterHunterPatternsByCategory).find(([, patterns]) =>
+  Object.entries(patternsByCategory).find(([, patterns]) =>
     (patterns as PatternKey[]).includes(pattern)
   )?.[0] ?? "Other";
 

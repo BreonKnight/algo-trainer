@@ -4,7 +4,7 @@ export const redBlackTreePattern: AlgorithmPattern = {
   title: "Red-Black Tree",
   description: `
     A self-balancing binary search tree where each node has an extra bit for color (red or black). 
-    The tree maintains balance through color properties and rotations, ensuring O(log n) performance for all operations.
+    The tree maintains balance through color properties and rotations, ensuring O(log n) search and insert (this code has no delete).
 
     Properties:
     1. Every node is either red or black

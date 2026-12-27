@@ -3,10 +3,11 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const digitDPPattern: AlgorithmPattern = {
   title: "Digit DP",
   description:
-    "A dynamic programming technique for solving problems involving digits of numbers, such as counting numbers with specific properties in a range.",
+    "Digit DP counts numbers up to a limit by building them one digit at a time, so the work grows with the number of digits instead of with the limit. This page counts the integers from 0 to n whose decimal digits never have two 1s next to each other (0 is counted), with a memoized dp over the digit position, a tight flag that says whether the prefix still equals n's prefix, and the previous digit.",
   timeComplexity:
     "O(d * 2 * 10 * 10) = O(d): d digit positions, 2 values of tight, 10 values of prev, and up to 10 digit choices per state, where d is the number of digits in n",
-  spaceComplexity: "O(d * s * t)",
+  spaceComplexity:
+    "O(d * 2 * 10) = O(d) memoized states, plus O(d) recursion depth, where d is the number of digits in n",
   pseudocode: `// Count the numbers 0..n whose decimal digits never have two 1s in a row
 COUNT-WITHOUT-CONSECUTIVE-ONES(n)
     s ← decimal digits of n

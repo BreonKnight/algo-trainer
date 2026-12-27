@@ -11,14 +11,14 @@ import { ChevronDown, Search, Star } from "lucide-react";
 import { useState, useRef, useEffect, KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 
-import { monsterHunterPatternsByCategory } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterPatternsCombined";
+import { patternsByCategory } from "@/components/features/algorithm-trainer/data/pattern-categories";
 import { currentPatternNames } from "@/components/features/algorithm-trainer/retired-patterns";
 import { PatternKey } from "@/components/features/algorithm-trainer/types/types";
 
 // Group patterns by their category
 const getPatternCategories = () => {
-  // Use the predefined categories from monsterHunterPatternsByCategory
-  return monsterHunterPatternsByCategory;
+  // Use the predefined categories from patternsByCategory
+  return patternsByCategory;
 };
 
 interface AlgorithmSelectorProps {

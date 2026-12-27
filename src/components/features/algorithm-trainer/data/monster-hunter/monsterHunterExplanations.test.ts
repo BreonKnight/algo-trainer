@@ -28,4 +28,26 @@ describe("Monster Hunter guides", () => {
       expect(guide?.tips.length, name).toBeGreaterThanOrEqual(3);
     }
   });
+
+  it("uses no dashes as punctuation", () => {
+    const dashed = Object.entries(monsterHunterExplanations).filter(([, guide]) =>
+      [guide?.title, guide?.description, guide?.example, ...(guide?.tips ?? [])].some((text) =>
+        /[\u2013\u2014]| - /.test(text ?? "")
+      )
+    );
+    expect(dashed.map(([name]) => name)).toEqual([]);
+  });
+
+  it("gives each page its own tips instead of shared filler", () => {
+    const seen = new Map<string, string>();
+    const repeated: string[] = [];
+    for (const [name, guide] of Object.entries(monsterHunterExplanations)) {
+      for (const tip of guide?.tips ?? []) {
+        const key = tip.toLowerCase().trim();
+        if (seen.has(key)) repeated.push(`${seen.get(key)} and ${name}: ${tip}`);
+        else seen.set(key, name);
+      }
+    }
+    expect(repeated).toEqual([]);
+  });
 });

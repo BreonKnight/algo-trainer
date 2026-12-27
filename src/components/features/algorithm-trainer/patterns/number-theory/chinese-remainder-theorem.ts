@@ -4,7 +4,8 @@ export const chineseRemainderTheoremPattern: AlgorithmPattern = {
   title: "Chinese Remainder Theorem",
   description:
     "A theorem that gives a unique solution to simultaneous congruences with pairwise coprime moduli. It's useful for solving systems of linear congruences.",
-  timeComplexity: "O(n log M), where n is the number of congruences and M is the product of moduli",
+  timeComplexity:
+    "O(n log M) to combine the congruences, plus O(n²) gcd calls to check that the moduli are pairwise coprime, where n is the number of congruences and M is the product of moduli",
   spaceComplexity:
     "O(log M), where M is the product of the moduli (the recursion depth of extended_euclidean and the size of M)",
   pseudocode: `// Solves x ≡ r[i] (mod m[i]) for pairwise coprime moduli

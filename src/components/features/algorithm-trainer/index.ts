@@ -26,5 +26,4 @@ export { AlgorithmVisualizer } from "./components/visualization/AlgorithmVisuali
 export * from "./types/types";
 
 // Data
-export * from "./data/monster-hunter/monsterHunterPatterns";
 export * from "./data/monster-hunter/monsterHunterExplanations";

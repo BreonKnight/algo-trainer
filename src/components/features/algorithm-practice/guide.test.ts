@@ -1,10 +1,14 @@
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { GUIDE_CATEGORIES, guideEntries } from "@/components/features/algorithm-practice/guide";
-import { monsterHunterPatternsByCategory } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterPatternsCombined";
+import { patternsByCategory } from "@/components/features/algorithm-trainer/data/pattern-categories";
 import { problems } from "@/components/features/interview/problems";
 
-const trainerPatterns = new Set<string>(Object.values(monsterHunterPatternsByCategory).flat());
+const trainerPatterns = new Set<string>(Object.values(patternsByCategory).flat());
 const problemIds = new Set(problems.map((p) => p.id));
 const entry = (slug: string) => guideEntries.find((e) => e.slug === slug)!;
 
@@ -79,4 +83,32 @@ describe("algorithm guide", () => {
     const bfs = code.slice(code.indexOf("def bfs"), code.indexOf("def dfs"));
     expect(bfs).toMatch(/visited\.add\(neighbor\)/);
   });
+});
+
+const python = ["python3.13", "python3.12", "python3.11", "python3"].find(
+  (cmd) => spawnSync(cmd, ["--version"]).status === 0
+);
+
+describe("algorithm guide code", () => {
+  it.skipIf(!python)(
+    "runs and gives correct results for every entry",
+    () => {
+      const checks = readFileSync(join(__dirname, "guide_checks.py"), "utf8");
+      const run = spawnSync(python as string, ["-I", "-c", checks], {
+        input: JSON.stringify(Object.fromEntries(guideEntries.map((e) => [e.slug, e.code]))),
+        encoding: "utf8",
+        timeout: 120_000,
+      });
+      expect(run.stderr).toBe("");
+      const report = JSON.parse(run.stdout) as {
+        fails: string[];
+        missing: string[];
+        stale: string[];
+      };
+      expect(report.fails).toEqual([]);
+      expect(report.missing).toEqual([]);
+      expect(report.stale).toEqual([]);
+    },
+    150_000
+  );
 });

@@ -4,7 +4,8 @@ export const matrixSpiralRecursivePattern: AlgorithmPattern = {
   title: "Matrix Spiral Recursive",
   description:
     "A recursive approach to traverse a matrix in a spiral pattern, starting from the outer layer and moving inward.",
-  timeComplexity: "O(m*n)",
+  timeComplexity:
+    "O(m*n*min(m, n)) in the worst case: each call copies the inner rings' list into its own with extend, so a cell in an inner ring is copied once per ring outside it. Passing one result list down the recursion would make it O(m*n)",
   spaceComplexity:
     "O(m*n) for the result lists, plus O(min(m, n)) recursion depth, for a matrix with m rows and n columns",
   category: "Matrix",

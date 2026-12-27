@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { monsterHunterPatternsByCategory } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterPatternsCombined";
+import { patternsByCategory } from "@/components/features/algorithm-trainer/data/pattern-categories";
 import {
   CATEGORIES,
   allConcepts,
@@ -12,7 +12,7 @@ import { problems } from "@/components/features/interview/problems";
 
 const themed =
   /\b(monsters?|hunters?|hunts?|hunting|rathalos|rathian|nergigante|diablos|teostra|kushala|quests?|carves?|palico|ancient forest)\b/i;
-const trainerPatterns = new Set<string>(Object.values(monsterHunterPatternsByCategory).flat());
+const trainerPatterns = new Set<string>(Object.values(patternsByCategory).flat());
 const problemIds = new Set(problems.map((p) => p.id));
 const bySlug = (slug: string) => allConcepts.find((c) => c.slug === slug)!;
 

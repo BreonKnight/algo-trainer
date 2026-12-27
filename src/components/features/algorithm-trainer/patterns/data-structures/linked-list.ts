@@ -4,7 +4,8 @@ export const linkedListPattern: AlgorithmPattern = {
   title: "Linked List Implementation",
   description:
     "Implementation of a linear data structure where each element points to the next element in the sequence.",
-  timeComplexity: "Access: O(n), Insert/Delete at known position: O(1)",
+  timeComplexity:
+    "Access: O(n). prepend: O(1). append, insert at a position and delete by value: O(n), because each walks the list first; the relinking itself is O(1)",
   category: "Data Structures",
   spaceComplexity: "O(n) for n elements",
   pseudocode: `// Each node holds data and next; L.head is the first node, NIL when the list is empty

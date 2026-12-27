@@ -3,9 +3,9 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const greedyPattern: AlgorithmPattern = {
   title: "Greedy Algorithm",
   description:
-    "A problem-solving approach that makes the locally optimal choice at each step, hoping that these choices will lead to a globally optimal solution.",
-  timeComplexity: "Varies by algorithm, typically O(n log n) for sorting-based greedy algorithms",
-  spaceComplexity: "Varies by algorithm, typically O(1) to O(n)",
+    "A greedy algorithm makes the choice that looks best right now and never revisits it, which gives the optimal answer only for problems where a local choice can be proven safe. This page solves activity selection: sort by end time and keep each activity that starts no earlier than the last kept one ends.",
+  timeComplexity: "O(n log n) for the sort; the scan after it is O(n)",
+  spaceComplexity: "O(n) for the sorted copy and the selected list",
   pseudocode: `// Pick the largest set of activities that do not overlap.
 // Greedy choice: always take the compatible activity that ends first.
 ACTIVITY-SELECTION(activities)
