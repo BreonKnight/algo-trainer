@@ -1568,7 +1568,33 @@ def raises(error, fn, *args):
     return False
 
 
+class CountingGraph:
+    def __init__(self, edges):
+        self.costs = {}
+        for a, b, c in edges:
+            self.costs.setdefault(a, {})[b] = c
+            self.costs.setdefault(b, {})[a] = c
+        self.nodes = [{"x": 0, "y": 0} for _ in range(len(self.costs))]
+        self.expanded = []
+
+    def neighbors(self, node):
+        self.expanded.append(node)
+        return list(self.costs[node])
+
+    def cost(self, a, b):
+        return self.costs[a][b]
+
+
+def a_star_expands_once(ns):
+    graph = CountingGraph([(0, 2, 10), (0, 1, 1), (1, 2, 1), (2, 3, 20)])
+    path = ns["a_star"](0, 3, graph)
+    return path == [0, 1, 2, 3] and len(graph.expanded) == len(set(graph.expanded))
+
+
 EDGE_CASES = {
+    "Bridges": lambda ns: ns["find_bridges"]({0: [1, 1], 1: [0, 0]}) == []
+    and {frozenset(e) for e in ns["find_bridges"]({-1: [0], 0: [-1, 1], 1: [0]})} == {frozenset((-1, 0)), frozenset((0, 1))},
+    "A* Search": a_star_expands_once,
     "Articulation Points": lambda ns: sorted(ns["find_articulation_points"]({-1: [0], 0: [-1, 1], 1: [0]})) == [0],
     "Bellman-Ford": lambda ns: ns["bellman_ford"]({"a": {"b": 1}}, "a") == {"a": 0, "b": 1},
     "Dijkstra's Algorithm": lambda ns: ns["dijkstra"]({"a": {"b": 1}}, "a") == {"a": 0, "b": 1},

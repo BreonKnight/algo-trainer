@@ -6,14 +6,8 @@ interface MonsterHunterGuideProps {
 }
 
 export function MonsterHunterGuide({ currentPattern }: MonsterHunterGuideProps) {
-  const explanation = monsterHunterExplanations[
-    currentPattern as keyof typeof monsterHunterExplanations
-  ] || {
-    title: "Monster Hunter Guide",
-    description: "No monster hunting guide available for this algorithm yet.",
-    example: "Check back later for a monster-themed explanation!",
-    tips: ["More monster hunting tips coming soon!"],
-  };
+  const explanation = monsterHunterExplanations[currentPattern];
+  if (!explanation) return null;
 
   return (
     <div className="space-y-5 text-left text-sm leading-relaxed text-foreground">

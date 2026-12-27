@@ -1,4 +1,5 @@
 import { MonsterHunterGuide } from "@/components/features/algorithm-trainer/components/core/MonsterHunterGuide";
+import { monsterHunterExplanations } from "@/components/features/algorithm-trainer/data/monster-hunter/monsterHunterExplanations";
 import { useMonsterHunterMode } from "@/components/features/algorithm-trainer/hooks/useMonsterHunterMode";
 import { patterns } from "@/components/features/algorithm-trainer/patterns";
 import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/pattern-types";
@@ -12,7 +13,8 @@ interface PatternCardProps {
 export function PatternCard({ currentPattern }: PatternCardProps) {
   const { enabled: monsterHunter } = useMonsterHunterMode();
 
-  if (monsterHunter) return <MonsterHunterGuide currentPattern={currentPattern} />;
+  if (monsterHunter && monsterHunterExplanations[currentPattern])
+    return <MonsterHunterGuide currentPattern={currentPattern} />;
 
   const info = patterns[currentPattern as keyof typeof patterns] as AlgorithmPattern | undefined;
   if (!info) return null;

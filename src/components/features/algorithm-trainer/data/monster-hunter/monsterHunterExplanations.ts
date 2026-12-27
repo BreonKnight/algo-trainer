@@ -1437,6 +1437,20 @@ export const monsterHunterExplanations: Partial<
       "Consider using it for finding cycle start points",
     ],
   },
+  "Floyd Cycle Detection": {
+    title: "Monster Patrol Loop Tracker",
+    description:
+      "A monster patrols by always taking the same trail out of each clearing, so its route either ends or falls into a loop. Two scouts follow the route at different speeds to learn whether it loops, then find the clearing where the loop begins, without marking a single clearing on the map.",
+    example:
+      "Send one scout one clearing per turn and a faster scout two clearings per turn. If the fast scout reaches a dead end, the patrol never loops. If the scouts meet, it loops. Send one scout back to the start and move both one clearing per turn; the clearing where they meet again is where the loop begins, the best place to lay a trap.",
+    tips: [
+      "The fast scout gains one clearing per turn, so inside a loop it always catches the slow one",
+      "Check that the fast scout and its next clearing exist before every double step",
+      "Meeting proves a loop exists; it does not mark where the loop begins",
+      "For the start, reset one scout to the beginning and move both at the same speed",
+      "Uses no extra memory, unlike recording every clearing visited",
+    ],
+  },
   "Ford-Fulkerson Algorithm": {
     title: "Monster Territory Flow Optimizer",
     description:

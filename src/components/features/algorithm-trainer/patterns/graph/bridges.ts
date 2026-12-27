@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const bridgesPattern: AlgorithmPattern = {
   title: "Bridges",
   description:
-    "Finds every edge whose removal increases the number of connected components, using one DFS that tracks discovery times and low values (Tarjan's method). It expects an undirected graph as a dict of adjacency lists without parallel edges: a doubled edge is still reported as a bridge. The DFS is recursive, so a very deep graph can hit Python's recursion limit.",
+    "Finds every edge whose removal increases the number of connected components, using one DFS that tracks discovery times and low values (Tarjan's method). It expects an undirected graph as a dict of adjacency lists. Only one edge back to the parent is skipped, so two parallel edges between the same pair form a cycle and are never reported as a bridge. The DFS is recursive, so a very deep graph can hit Python's recursion limit.",
   timeComplexity: "O(V + E)",
   spaceComplexity: "O(V)",
   pseudocode: `// G is undirected; disc[u] is u's discovery time and low[u] the earliest
@@ -25,18 +25,21 @@ DFS-BRIDGES(G, u, parent)
     disc[u] ← time
     low[u] ← time
     time ← time + 1
+    skippedParent ← FALSE
     for each v in G.Adj[u]
         if not visited[v]
             DFS-BRIDGES(G, v, u)
             low[u] ← min(low[u], low[v])
             if low[v] > disc[u]
                 append (u, v) to bridges     // v's subtree cannot reach u or above
-        else if v ≠ parent
-            low[u] ← min(low[u], disc[v])    // back edge
+        else if v = parent and not skippedParent
+            skippedParent ← TRUE             // the tree edge to the parent, skipped once
+        else
+            low[u] ← min(low[u], disc[v])    // back edge, or a second edge to the parent
 `,
   keySteps: [
     "Run a DFS from every unvisited vertex, giving each vertex a discovery time",
-    "Set low[u] to the earliest discovery time reachable from u's subtree, using back edges to vertices other than the parent",
+    "Set low[u] to the earliest discovery time reachable from u's subtree using back edges; skip the edge to the parent once, so a second parallel edge counts as a back edge",
     "After returning from a child v, update low[u] with low[v]",
     "Edge (u, v) is a bridge when low[v] > disc[u]; bridges are appended as their DFS calls finish",
   ],
@@ -62,6 +65,9 @@ graph = {0: [1, 2], 1: [0, 2], 2: [0, 1, 3], 3: [2, 4, 5], 4: [3, 5], 5: [3, 4, 
   5-6 is found first because the deeper DFS call finishes first.
 
 find_bridges(graph) -> [(5, 6), (2, 3)]
+
+  Two parallel edges between the same pair form a cycle, so neither is a bridge:
+find_bridges({0: [1, 1], 1: [0, 0]}) -> []
 `,
   implementation: `def find_bridges(graph):
     def dfs(u, parent, visited, disc, low, time, bridges):
@@ -72,7 +78,8 @@ find_bridges(graph) -> [(5, 6), (2, 3)]
         disc[u] = low[u] = time[0]
         time[0] += 1
         
-        # Go through all vertices adjacent to this
+        # Skip the edge back to the parent only once, so a doubled edge still counts as a cycle
+        skipped_parent = False
         for v in graph[u]:
             # If v is not visited yet, then recur for it
             if not visited[v]:
@@ -88,7 +95,9 @@ find_bridges(graph) -> [(5, 6), (2, 3)]
                     bridges.append((u, v))
                     
             # Update low value of u for parent function calls
-            elif v != parent:
+            elif v == parent and not skipped_parent:
+                skipped_parent = True
+            else:
                 low[u] = min(low[u], disc[v])
     
     # Initialize variables
@@ -102,7 +111,7 @@ find_bridges(graph) -> [(5, 6), (2, 3)]
     # in DFS tree rooted with vertex 'i'
     for i in graph:
         if not visited[i]:
-            dfs(i, -1, visited, disc, low, time, bridges)
+            dfs(i, None, visited, disc, low, time, bridges)
             
     return bridges`,
   category: "Graph",

@@ -3,10 +3,11 @@ import { BasePattern, PatternCategory } from "@/lib/patterns/types";
 export const aStarSearchPattern: BasePattern = {
   title: "A* Search",
   description:
-    "A graph algorithm that finds the shortest path between two nodes using a heuristic function to guide the search. It combines the advantages of Dijkstra's Algorithm (guaranteed shortest path) with the efficiency of greedy best-first search.",
+    "A graph algorithm that finds the shortest path between two nodes using a heuristic function to guide the search. It combines the advantages of Dijkstra's Algorithm (guaranteed shortest path) with the efficiency of greedy best-first search. Older, worse entries for a node stay in the heap; a closed set skips them, which is safe because the straight line heuristic used here never overestimates and obeys the triangle inequality (it is consistent).",
   timeComplexity:
-    "O(E log E) with a consistent heuristic such as the Euclidean distance used here, where E is the number of edges; stale heap entries are not skipped, so a node can be expanded more than once",
-  spaceComplexity: "O(b^d)",
+    "O(E log E), where E is the number of edges: every node is expanded at most once, and each edge can push one heap entry",
+  spaceComplexity:
+    "O(V + E): the scores, parents and closed set hold one entry per node, and the heap can hold one entry per edge",
   pseudocode: `// h is the straight line (Euclidean) distance between two nodes
 HEURISTIC(a, b, G)
     dx ← G.x[a] - G.x[b]
@@ -19,8 +20,12 @@ A-STAR(start, goal, G)
     INSERT(open, start, 0)
     cameFrom ← empty map
     g[start] ← 0
+    closed ← empty set
     while open is not empty
         current ← EXTRACT-MIN(open)
+        if current ∈ closed
+            continue                            // stale entry from before a better g was found
+        add current to closed
         if current = goal
             return RECONSTRUCT-PATH(cameFrom, current)
         for each neighbor in G.Adj[current]
@@ -29,7 +34,7 @@ A-STAR(start, goal, G)
                 cameFrom[neighbor] ← current
                 g[neighbor] ← tentative
                 f ← g[neighbor] + HEURISTIC(neighbor, goal, G)
-                INSERT(open, neighbor, f)       // old entries stay in the queue
+                INSERT(open, neighbor, f)       // older entries are skipped when popped
     return NIL                                  // goal not reachable
 
 RECONSTRUCT-PATH(cameFrom, current)
@@ -42,7 +47,7 @@ RECONSTRUCT-PATH(cameFrom, current)
 `,
   keySteps: [
     "Push the start node with priority 0 and set g[start] = 0",
-    "Pop the node with the smallest f = g + h; stop when it is the goal",
+    "Pop the node with the smallest f = g + h; skip it if it is already closed, otherwise close it, and stop when it is the goal",
     "For each neighbor, compute g through the current node and keep it if it beats the best known g",
     "On an improvement, record the parent and push the neighbor with f = g + straight line distance to the goal",
     "Rebuild the path by following parents back from the goal, or return None if the queue empties",
@@ -119,9 +124,13 @@ def a_star(start, goal, graph):
     came_from = {}
     g_score = {start: 0}
     f_score = {start: heuristic(start, goal, graph)}
+    closed = set()
     
     while not open_set.empty():
         current = open_set.get()
+        if current in closed:
+            continue
+        closed.add(current)
         
         if current == goal:
             return reconstruct_path(came_from, current)
