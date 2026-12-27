@@ -66,6 +66,10 @@ def interpolation_search(arr: List[int], target: int) -> int:
                 return left
             return -1
         
+        # All values in the range are equal, so the formula would divide by zero
+        if arr[left] == arr[right]:
+            return left if arr[left] == target else -1
+
         # Probing the position with keeping uniform distribution in mind
         pos = left + int((right - left) * (target - arr[left]) / (arr[right] - arr[left]))
         

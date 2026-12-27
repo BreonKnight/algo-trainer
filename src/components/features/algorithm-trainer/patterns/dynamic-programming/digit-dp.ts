@@ -19,7 +19,10 @@ export const digitDPPattern: AlgorithmPattern = {
 Numbers: 0, 1, 2, 3, 4, 5
 Valid numbers: 0, 1, 2, 3, 4, 5
 Result: 6 numbers`,
-  implementation: `def count_numbers_without_consecutive_ones(n):
+  implementation: `from functools import lru_cache
+
+
+def count_numbers_without_consecutive_ones(n):
     s = str(n)
     n = len(s)
     

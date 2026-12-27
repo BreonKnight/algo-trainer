@@ -72,12 +72,12 @@ result_add = add_matrices(a, b)
 for row in result_add:
     print(row)
 
-print("\nMatrix Multiplication:")
+print("\\nMatrix Multiplication:")
 result_mult = multiply_matrices(a, b)
 for row in result_mult:
     print(row)
 
-print("\nMatrix Transpose:")
+print("\\nMatrix Transpose:")
 result_trans = transpose(a)
 for row in result_trans:
     print(row)`,

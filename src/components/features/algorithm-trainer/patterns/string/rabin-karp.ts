@@ -43,6 +43,9 @@ Found matches at positions 0 and 10`,
     p = 0  # Hash value for pattern
     t = 0  # Hash value for text window
     h = 1
+
+    if M > N:
+        return -1
     
     # Calculate h = d^(M-1) % q
     for i in range(M-1):

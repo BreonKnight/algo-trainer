@@ -23,7 +23,7 @@ stack.peek()   # returns 2, stack=[1,2]`,
     
     def pop(self):
         if not self.isEmpty():
-        return self.items.pop()
+            return self.items.pop()
         raise IndexError("Stack is empty")
     
     def peek(self):

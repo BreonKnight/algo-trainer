@@ -254,8 +254,6 @@ export const monsterHunterPatternsByCategory = {
     "Divide and Conquer",
     "Karatsuba Multiplication",
     "Recursion",
-    "Null Pattern",
-    "Test Data",
   ],
 };
 

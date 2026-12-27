@@ -21,10 +21,8 @@ right = 4
 Step 3: left = 4, right = 4
 Answer: 4`,
   implementation: `def binary_search_answer(min_val, max_val, check):
-    def check(x):
-        # Problem-specific check function
-        pass
-    
+    # check(x) must be False up to some point and True from then on;
+    # this returns the first x in [min_val, max_val] where it is True
     left, right = min_val, max_val
     while left < right:
         mid = (left + right) // 2

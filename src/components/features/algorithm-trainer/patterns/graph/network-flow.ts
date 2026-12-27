@@ -109,7 +109,7 @@ a       b
 
 Maximum flow = 5`,
   implementation: `from collections import deque
-from typing import List, Dict, Tuple
+from typing import List, Optional
 
 class Edge:
     def __init__(self, to: int, rev: int, capacity: int):
@@ -175,45 +175,44 @@ class NetworkFlow:
     
     def edmonds_karp(self, s: int, t: int) -> int:
         flow = 0
-        parent = [-1] * self.size
-        
+        # parent[v] is the edge the BFS used to reach v, so the path is
+        # retraced along exactly those edges (parallel edges included)
+        parent: List[Optional[Edge]] = [None] * self.size
+
         def bfs() -> bool:
-            parent[:] = [-1] * self.size
-            parent[s] = -2
+            parent[:] = [None] * self.size
+            visited = [False] * self.size
+            visited[s] = True
             q = deque([s])
-            
+
             while q:
                 v = q.popleft()
                 for edge in self.graph[v]:
-                    if edge.capacity > 0 and parent[edge.to] == -1:
-                        parent[edge.to] = v
+                    if edge.capacity > 0 and not visited[edge.to]:
+                        visited[edge.to] = True
+                        parent[edge.to] = edge
                         if edge.to == t:
                             return True
                         q.append(edge.to)
-            
+
             return False
-        
+
         while bfs():
             path_flow = float('inf')
             v = t
             while v != s:
-                u = parent[v]
-                for edge in self.graph[u]:
-                    if edge.to == v:
-                        path_flow = min(path_flow, edge.capacity)
-                        break
-                v = u
-            
+                edge = parent[v]
+                path_flow = min(path_flow, edge.capacity)
+                v = self.graph[edge.to][edge.rev].to
+
             v = t
             while v != s:
-                u = parent[v]
-                for edge in self.graph[u]:
-                    if edge.to == v:
-                        edge.capacity -= path_flow
-                        self.graph[edge.to][edge.rev].capacity += path_flow
-                        break
-                v = u
-            
+                edge = parent[v]
+                edge.capacity -= path_flow
+                reverse = self.graph[edge.to][edge.rev]
+                reverse.capacity += path_flow
+                v = reverse.to
+
             flow += path_flow
         
         return flow
@@ -252,9 +251,6 @@ n = 6  # Number of vertices
 s = 0  # Source
 t = 5  # Sink
 
-# Create network flow instance
-nf = NetworkFlow(n)
-
 # Add edges (from, to, capacity)
 edges = [
     (0, 1, 10),
@@ -268,16 +264,14 @@ edges = [
     (4, 5, 10)
 ]
 
-for fr, to, cap in edges:
-    nf.add_edge(fr, to, cap)
+# Each algorithm changes the residual capacities, so give each a fresh network
+def build_network() -> NetworkFlow:
+    nf = NetworkFlow(n)
+    for fr, to, cap in edges:
+        nf.add_edge(fr, to, cap)
+    return nf
 
-# Calculate maximum flow using different algorithms
-dinic_flow = nf.dinic(s, t)
-print(f"Dinic's algorithm max flow: {dinic_flow}")
-
-edmonds_karp_flow = nf.edmonds_karp(s, t)
-print(f"Edmonds-Karp algorithm max flow: {edmonds_karp_flow}")
-
-ford_fulkerson_flow = nf.ford_fulkerson(s, t)
-print(f"Ford-Fulkerson Algorithm algorithm max flow: {ford_fulkerson_flow}")`,
+print(f"Dinic's algorithm max flow: {build_network().dinic(s, t)}")  # 19
+print(f"Edmonds-Karp max flow: {build_network().edmonds_karp(s, t)}")  # 19
+print(f"Ford-Fulkerson max flow: {build_network().ford_fulkerson(s, t)}")  # 19`,
 };

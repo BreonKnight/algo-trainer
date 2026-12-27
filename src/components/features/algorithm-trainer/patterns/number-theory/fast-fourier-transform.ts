@@ -66,7 +66,7 @@ def fft(a: List[complex], invert: bool = False) -> List[complex]:
     # Combine results
     y = [0] * n
     w = 1
-    wn = cmath.exp(2j * cmath.pi / n * (-1 if invert else 1))
+    wn = cmath.exp(2j * cmath.pi / n * (1 if invert else -1))
     
     for k in range(n//2):
         t = w * y1[k]

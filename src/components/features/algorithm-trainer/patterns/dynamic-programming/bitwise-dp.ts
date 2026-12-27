@@ -28,6 +28,9 @@ For each unvisited city j:
   new_mask = mask | (1 << j)
   dp[new_mask][j] = min(dp[new_mask][j], dp[mask][i] + cost[i][j])`,
   implementation: `def tsp_bitwise_dp(n: int, cost: list[list[int]]) -> int:
+    if n == 1:
+        return 0
+
     # Initialize DP table with infinity
     dp = [[float('inf')] * n for _ in range(1 << n)]
     

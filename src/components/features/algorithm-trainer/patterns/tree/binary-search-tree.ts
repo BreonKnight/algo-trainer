@@ -51,12 +51,12 @@ class BST:
             if value < node.value:
                 if node.left is None:
                     node.left = Node(value)
-            else:
+                else:
                     _insert(node.left, value)
             else:
                 if node.right is None:
                     node.right = Node(value)
-            else:
+                else:
                     _insert(node.right, value)
                     
         _insert(self.root, value)

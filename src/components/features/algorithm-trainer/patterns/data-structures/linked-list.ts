@@ -68,6 +68,5 @@ class LinkedList:
         if current:
             new_node.next = current.next
             current.next = new_node
-}
 `,
 };

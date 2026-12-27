@@ -61,21 +61,15 @@ def find_palindromes(s):
     palindromes = []
     
     for i in range(len(p)):
-        # Convert transformed index to original
-        center = (i - 1) // 2
-        radius = p[i] // 2
-        
+        # In the transformed string, the palindrome centered at i has
+        # radius p[i]; in the original string it has length p[i] and
+        # starts at (i - p[i]) // 2. Odd i is a gap between two letters,
+        # so those centers give the even length palindromes.
         if p[i] > 0:
-            # Even length palindromes
-            if i % 2 == 0:
-                start = center - radius + 1
-                end = center + radius
-                palindromes.append(s[start:end])
-            # Odd length palindromes
-            else:
-                start = center - radius
-                end = center + radius + 1
-                palindromes.append(s[start:end])
-    
+            start = (i - p[i]) // 2
+            palindrome = s[start:start + p[i]]
+            if palindrome not in palindromes:
+                palindromes.append(palindrome)
+
     return palindromes`,
 };

@@ -40,116 +40,69 @@ Step 2: Subtract column minimums
 ]
 
 Step 3: Cover zeros with minimum lines
-Lines: 2 (less than n=3)
+The zeros at (0,0), (0,1), (1,2) and (2,0) need 3 lines, which equals n = 3,
+so an assignment of zeros already exists and no adjustment is needed.
 
-Step 4: Find minimum uncovered element (50)
-Adjust matrix:
-[
-  [0, 0, 150],
-  [0, 50, 0],
-  [0, 0, 50]
-]
+Final assignment (one zero in every row and column):
+Worker 1 -> Job 2 (400)
+Worker 2 -> Job 3 (350)
+Worker 3 -> Job 1 (200)
+Total cost: 950
 
-Final assignment:
-Worker 1 -> Job 2
-Worker 2 -> Job 3
-Worker 3 -> Job 1
-Total cost: 950`,
+hungarian_algorithm(cost_matrix) returns [1, 2, 0]`,
   implementation: `def hungarian_algorithm(cost_matrix):
+    """Assign each worker (row) to one job (column) at the lowest total cost.
+
+    Returns assignment, where assignment[i] is the column given to row i.
+    This is the O(n^3) version that keeps a potential for every row (u)
+    and column (v), so reduced costs cost[i][j] - u[i] - v[j] never go
+    below zero; the zero reduced cost cells are where rows can be matched.
+    """
     n = len(cost_matrix)
-    
-    # Step 1: Subtract row minimums
-    for i in range(n):
-        min_val = min(cost_matrix[i])
-        for j in range(n):
-            cost_matrix[i][j] -= min_val
-    
-    # Step 2: Subtract column minimums
-    for j in range(n):
-        min_val = min(cost_matrix[i][j] for i in range(n))
-        for i in range(n):
-            cost_matrix[i][j] -= min_val
-    
-    # Step 3: Cover zeros with minimum lines
-    while True:
-        # Find minimum number of lines to cover all zeros
-        lines = cover_zeros(cost_matrix)
-        if len(lines) == n:
-            break
-        
-        # Find minimum uncovered element
-        min_uncovered = float('inf')
-        for i in range(n):
-            for j in range(n):
-                if not is_covered(i, j, lines):
-                    min_uncovered = min(min_uncovered, cost_matrix[i][j])
-        
-        # Adjust matrix
-        for i in range(n):
-            for j in range(n):
-                if not is_covered(i, j, lines):
-                    cost_matrix[i][j] -= min_uncovered
-                elif is_double_covered(i, j, lines):
-                    cost_matrix[i][j] += min_uncovered
-    
-    # Find optimal assignment
-    assignment = find_assignment(cost_matrix)
-    return assignment
+    INF = float("inf")
+    u = [0] * (n + 1)
+    v = [0] * (n + 1)
+    match = [0] * (n + 1)  # match[j] is the row given column j (1 based, 0 = none)
+    way = [0] * (n + 1)
 
-def cover_zeros(matrix):
-    n = len(matrix)
-    lines = []
-    
-    # Try to cover with minimum lines
-    while True:
-        # Find row or column with most zeros
-        max_zeros = -1
-        max_index = -1
-        is_row = True
-        
-        # Check rows
-        for i in range(n):
-            zeros = sum(1 for j in range(n) if matrix[i][j] == 0)
-            if zeros > max_zeros:
-                max_zeros = zeros
-                max_index = i
-        
-        # Check columns
-        for j in range(n):
-            zeros = sum(1 for i in range(n) if matrix[i][j] == 0)
-            if zeros > max_zeros:
-                max_zeros = zeros
-                max_index = j
-                is_row = False
-        
-        if max_zeros == 0:
-            break
-        
-        if is_row:
-            lines.append(('row', max_index))
-        else:
-            lines.append(('col', max_index))
-    
-    return lines
-
-def is_covered(i, j, lines):
-    return any(line[0] == 'row' and line[1] == i or line[0] == 'col' and line[1] == j for line in lines)
-
-def is_double_covered(i, j, lines):
-    return sum(1 for line in lines if (line[0] == 'row' and line[1] == i) or (line[0] == 'col' and line[1] == j)) == 2
-
-def find_assignment(matrix):
-    n = len(matrix)
-    assignment = [-1] * n
-    
-    # Find zeros and assign
-    for i in range(n):
-        for j in range(n):
-            if matrix[i][j] == 0 and assignment[j] == -1:
-                assignment[j] = i
+    for i in range(1, n + 1):
+        # Add row i, then grow alternating paths until a free column is found
+        match[0] = i
+        j0 = 0
+        min_to = [INF] * (n + 1)
+        used = [False] * (n + 1)
+        while True:
+            used[j0] = True
+            i0 = match[j0]
+            delta, j1 = INF, 0
+            for j in range(1, n + 1):
+                if not used[j]:
+                    reduced = cost_matrix[i0 - 1][j - 1] - u[i0] - v[j]
+                    if reduced < min_to[j]:
+                        min_to[j], way[j] = reduced, j0
+                    if min_to[j] < delta:
+                        delta, j1 = min_to[j], j
+            # Shift the potentials so at least one new zero appears
+            for j in range(n + 1):
+                if used[j]:
+                    u[match[j]] += delta
+                    v[j] -= delta
+                else:
+                    min_to[j] -= delta
+            j0 = j1
+            if match[j0] == 0:
                 break
-    
+        # Flip the alternating path so row i gets matched
+        while j0:
+            j1 = way[j0]
+            match[j0] = match[j1]
+            j0 = j1
+
+    assignment = [0] * n
+    for j in range(1, n + 1):
+        assignment[match[j] - 1] = j - 1
     return assignment
+
 
 # Example usage
 cost_matrix = [
@@ -158,7 +111,9 @@ cost_matrix = [
     [200, 400, 250]
 ]
 assignment = hungarian_algorithm(cost_matrix)
-print("Assignment:", assignment)  # Output: [2, 0, 1]`,
+print("Assignment:", assignment)  # [1, 2, 0]
+print("Total cost:", sum(cost_matrix[i][j] for i, j in enumerate(assignment)))  # 950
+`,
   keySteps: [
     "Subtract row minimums from each row",
     "Subtract column minimums from each column",

@@ -54,8 +54,9 @@ class FordFulkerson:
         self.visited = [False] * vertices
     
     def add_edge(self, from_vertex: int, to_vertex: int, capacity: int) -> None:
-        self.graph[from_vertex][to_vertex] = capacity
-        self.residual_graph[from_vertex][to_vertex] = capacity
+        # += so that two edges between the same pair add their capacities
+        self.graph[from_vertex][to_vertex] += capacity
+        self.residual_graph[from_vertex][to_vertex] += capacity
     
     def _bfs(self, source: int, sink: int) -> bool:
         # Reset visited array and parent array

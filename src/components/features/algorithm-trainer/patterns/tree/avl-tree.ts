@@ -29,453 +29,141 @@ export const avlTreePattern: AlgorithmPattern = {
     # Is Skewed: O(n)
     # Is Heap: O(n)
   `,
-  example: `
-    # Example usage:
-    tree = AVLTree()
-    tree.insert(10)
-    tree.insert(20)
-    tree.insert(30)
-    tree.insert(40)
-    tree.insert(50)
-    tree.insert(60)
-    tree.insert(70)
-    tree.insert(80)
-    tree.insert(90)
-    tree.insert(100)
-  `,
-  implementation: `class AVLTree:
-    """A self-balancing binary search tree implementation."""
-    
+  example: `tree = AVLTree()
+for key in [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]:
+    tree.insert(key)
+
+Inserting 10, 20, 30 in order makes 10 right heavy, so it rotates left
+and 20 becomes the root. Later inserts rotate the same way, and the tree
+ends up balanced with height 4 instead of a chain of height 10:
+
+              40
+           /      \\
+         20        80
+        /  \\      /  \\
+      10   30   60    90
+               /  \\     \\
+              50  70    100
+
+tree.root.key -> 40
+tree.delete(40) -> 50 (the next larger key) takes its place
+tree.inorder() -> [10, 20, 30, 50, 60, 70, 80, 90, 100]
+`,
+  implementation: `class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+        self.height = 1  # A leaf has height 1
+
+
+class AVLTree:
     def __init__(self):
-        """Initialize an empty AVL tree."""
         self.root = None
 
+    # Height and balance are read from the stored heights, so each is O(1)
+    def height(self, node):
+        return node.height if node else 0
+
+    def balance(self, node):
+        return self.height(node.left) - self.height(node.right) if node else 0
+
+    def update(self, node):
+        node.height = 1 + max(self.height(node.left), self.height(node.right))
+
+    def rotate_right(self, y):
+        x = y.left
+        y.left = x.right
+        x.right = y
+        self.update(y)
+        self.update(x)
+        return x
+
+    def rotate_left(self, x):
+        y = x.right
+        x.right = y.left
+        y.left = x
+        self.update(x)
+        self.update(y)
+        return y
+
+    def rebalance(self, node):
+        self.update(node)
+        balance = self.balance(node)
+        if balance > 1:  # Left heavy
+            if self.balance(node.left) < 0:  # Left right case
+                node.left = self.rotate_left(node.left)
+            return self.rotate_right(node)  # Left left case
+        if balance < -1:  # Right heavy
+            if self.balance(node.right) > 0:  # Right left case
+                node.right = self.rotate_right(node.right)
+            return self.rotate_left(node)  # Right right case
+        return node
+
     def insert(self, key):
-        """Insert a key into the AVL tree.
-        
-        Args:
-            key: The value to insert into the tree.
-        """
-        if not self.root:
-            self.root = Node(key)
-            return
         self.root = self._insert(self.root, key)
 
     def _insert(self, node, key):
-        """Helper method for inserting a key into the tree.
-        
-        Args:
-            node: Current node being processed
-            key: Value to insert
-            
-        Returns:
-            The balanced node after insertion
-        """
+        if node is None:
+            return Node(key)
         if key < node.key:
-            if node.left is None:
-                node.left = Node(key)
-                node.left.parent = node
-                return self._balance(node)
             node.left = self._insert(node.left, key)
-            return self._balance(node)
-
-        if key > node.key:
-            if node.right is None:
-                node.right = Node(key)
-                node.right.parent = node
-                return self._balance(node)
+        elif key > node.key:
             node.right = self._insert(node.right, key)
-            return self._balance(node)
-
-    def _balance(self, node):
-        """Balance the tree at the given node.
-        
-        Args:
-            node: Node to balance
-            
-        Returns:
-            The balanced node
-        """
-        if node.left_height - node.right_height > 1:
-            if node.left.right_height > node.left.left_height:
-                node.left = self._rotate_left(node.left)
-                return self._rotate_right(node)
-            else:
-                return self._rotate_right(node)
-        elif node.right_height - node.left_height > 1:
-            if node.right.left_height > node.right.right_height:
-                node.right = self._rotate_right(node.right)
-                return self._rotate_left(node)
-            else:
-                return self._rotate_left(node)
-        return node
-
-    def _rotate_left(self, node):
-        """Perform a left rotation on the given node.
-        
-        Args:
-            node: Node to rotate
-            
-        Returns:
-            The new root after rotation
-        """
-        new_root = node.right
-        node.right = new_root.left
-        if new_root.left:
-            new_root.left.parent = node
-        new_root.parent = node.parent
-        if node.parent is None:
-            self.root = new_root
-        elif node == node.parent.left:
-            node.parent.left = new_root
         else:
-            node.parent.right = new_root
-        new_root.left = node
-        node.parent = new_root
-        return new_root
-
-    def _rotate_right(self, node):
-        """Perform a right rotation on the given node.
-        
-        Args:
-            node: Node to rotate
-            
-        Returns:
-            The new root after rotation
-        """
-        new_root = node.left
-        node.left = new_root.right
-        if new_root.right:
-            new_root.right.parent = node
-        new_root.parent = node.parent
-        if node.parent is None:
-            self.root = new_root
-        elif node == node.parent.right:
-            node.parent.right = new_root
-        else:
-            node.parent.left = new_root
-        new_root.right = node
-        node.parent = new_root
-        return new_root
-
-    def search(self, key):
-        """Search for a key in the tree.
-        
-        Args:
-            key: Value to search for
-            
-        Returns:
-            Node containing the key if found, None otherwise
-        """
-        return self._search(self.root, key)
-
-    def _search(self, node, key):
-        """Helper method for searching a key in the tree.
-        
-        Args:
-            node: Current node being processed
-            key: Value to search for
-            
-        Returns:
-            Node containing the key if found, None otherwise
-        """
-        if node is None or node.key == key:
-            return node
-        if key < node.key:
-            return self._search(node.left, key)
-        return self._search(node.right, key)
+            return node  # The key is already in the tree
+        return self.rebalance(node)
 
     def delete(self, key):
-        """Delete a key from the tree.
-        
-        Args:
-            key: Value to delete
-        """
-        if not self.root:
-            return
         self.root = self._delete(self.root, key)
 
     def _delete(self, node, key):
-        """Helper method for deleting a key from the tree.
-        
-        Args:
-            node: Current node being processed
-            key: Value to delete
-            
-        Returns:
-            The balanced node after deletion
-        """
         if node is None:
-            return node
+            return None
         if key < node.key:
             node.left = self._delete(node.left, key)
-            return node
-        if key > node.key:
+        elif key > node.key:
             node.right = self._delete(node.right, key)
-            return node
-        if node.left is None:
-            return node.right
-        if node.right is None:
-            return node.left
-        successor = node.right
-        while successor.left:
-            successor = successor.left
-        node.key = successor.key
-        node.right = self._delete(node.right, successor.key)
-        return self._balance(node)
+        else:
+            if node.left is None:
+                return node.right
+            if node.right is None:
+                return node.left
+            # Two children: copy the next larger key here, then delete it below
+            successor = node.right
+            while successor.left:
+                successor = successor.left
+            node.key = successor.key
+            node.right = self._delete(node.right, successor.key)
+        # Every node on the way back up may need rebalancing
+        return self.rebalance(node)
 
-    def get_height(self, node):
-        """Get the height of a node.
-        
-        Args:
-            node: Node to get height of
-            
-        Returns:
-            Height of the node
-        """
-        if node is None:
-            return 0
-        return max(self.get_height(node.left), self.get_height(node.right)) + 1
+    def search(self, key):
+        node = self.root
+        while node and node.key != key:
+            node = node.left if key < node.key else node.right
+        return node
 
-    def get_balance(self, node):
-        """Get the balance factor of a node.
-        
-        Args:
-            node: Node to get balance factor of
-            
-        Returns:
-            Balance factor (left height - right height)
-        """
-        if node is None:
-            return 0
-        return self.get_height(node.left) - self.get_height(node.right)
+    def inorder(self):
+        result = []
 
-    def get_min(self, node):
-        """Get the minimum value in the tree.
-        
-        Args:
-            node: Root of the subtree to search
-            
-        Returns:
-            Node containing the minimum value
-        """
-        if node is None or node.left is None:
-            return node
-        return self.get_min(node.left)
+        def walk(node):
+            if node:
+                walk(node.left)
+                result.append(node.key)
+                walk(node.right)
 
-    def get_max(self, node):
-        """Get the maximum value in the tree.
-        
-        Args:
-            node: Root of the subtree to search
-            
-        Returns:
-            Node containing the maximum value
-        """
-        if node is None or node.right is None:
-            return node
-        return self.get_max(node.right)
+        walk(self.root)
+        return result
 
-    def inorder_traversal(self, node):
-        """Perform an inorder traversal of the tree.
-        
-        Args:
-            node: Root of the subtree to traverse
-        """
-        if node is None:
-            return
-        self.inorder_traversal(node.left)
-        print(node.key, end=" ")
-        self.inorder_traversal(node.right)
 
-    def preorder_traversal(self, node):
-        """Perform a preorder traversal of the tree.
-        
-        Args:
-            node: Root of the subtree to traverse
-        """
-        if node is None:
-            return
-        print(node.key, end=" ")
-        self.preorder_traversal(node.left)
-        self.preorder_traversal(node.right)
-
-    def postorder_traversal(self, node):
-        """Perform a postorder traversal of the tree.
-        
-        Args:
-            node: Root of the subtree to traverse
-        """
-        if node is None:
-            return
-        self.postorder_traversal(node.left)
-        self.postorder_traversal(node.right)
-        print(node.key, end=" ")
-
-    def level_order_traversal(self, node):
-        """Perform a level order traversal of the tree.
-        
-        Args:
-            node: Root of the subtree to traverse
-        """
-        if node is None:
-            return
-        queue = [node]
-        while queue:
-            current = queue.pop(0)
-            print(current.key, end=" ")
-            if current.left:
-                queue.append(current.left)
-            if current.right:
-                queue.append(current.right)
-
-    def is_balanced(self, node):
-        """Check if the tree is balanced.
-        
-        Args:
-            node: Root of the subtree to check
-            
-        Returns:
-            True if balanced, False otherwise
-        """
-        if node is None:
-            return True
-        if abs(self.get_balance(node)) > 1:
-            return False
-        return self.is_balanced(node.left) and self.is_balanced(node.right)
-
-    def is_bst(self, node, min_val=float('-inf'), max_val=float('inf')):
-        """Check if the tree is a valid BST.
-        
-        Args:
-            node: Root of the subtree to check
-            min_val: Minimum allowed value
-            max_val: Maximum allowed value
-            
-        Returns:
-            True if valid BST, False otherwise
-        """
-        if node is None:
-            return True
-        if node.key <= min_val or node.key >= max_val:
-            return False
-        return self.is_bst(node.left, min_val, node.key) and self.is_bst(node.right, node.key, max_val)
-
-    def is_avl(self, node):
-        """Check if the tree is a valid AVL tree.
-        
-        Args:
-            node: Root of the subtree to check
-            
-        Returns:
-            True if valid AVL tree, False otherwise
-        """
-        if node is None:
-            return True
-        if not self.is_balanced(node):
-            return False
-        return self.is_avl(node.left) and self.is_avl(node.right)
-
-    def is_complete(self, node):
-        """Check if the tree is complete.
-        
-        Args:
-            node: Root of the subtree to check
-            
-        Returns:
-            True if complete, False otherwise
-        """
-        if node is None:
-            return True
-        queue = [node]
-        while queue:
-            current = queue.pop(0)
-            if current is None:
-                return False
-            queue.append(current.left)
-            queue.append(current.right)
-        return True
-
-    def is_full(self, node):
-        """Check if the tree is full.
-        
-        Args:
-            node: Root of the subtree to check
-            
-        Returns:
-            True if full, False otherwise
-        """
-        if node is None:
-            return True
-        if node.left is None and node.right is None:
-            return True
-        if node.left and node.right:
-            return self.is_full(node.left) and self.is_full(node.right)
-        return False
-
-    def is_perfect(self, node):
-        """Check if the tree is perfect.
-        
-        Args:
-            node: Root of the subtree to check
-            
-        Returns:
-            True if perfect, False otherwise
-        """
-        if node is None:
-            return True
-        if node.left is None and node.right is None:
-            return True
-        if node.left and node.right:
-            return self.is_perfect(node.left) and self.is_perfect(node.right)
-        return False
-
-    def is_degenerate(self, node):
-        """Check if the tree is degenerate.
-        
-        Args:
-            node: Root of the subtree to check
-            
-        Returns:
-            True if degenerate, False otherwise
-        """
-        if node is None:
-            return True
-        if node.left is None and node.right is None:
-            return True
-        if node.left and node.right:
-            return False
-        return self.is_degenerate(node.left)
-
-    def is_skewed(self, node):
-        """Check if the tree is skewed.
-        
-        Args:
-            node: Root of the subtree to check
-            
-        Returns:
-            True if skewed, False otherwise
-        """
-        if node is None:
-            return True
-        if node.left and node.right:
-            return False
-        return self.is_skewed(node.left)
-
-    def is_heap(self, node):
-        """Check if the tree is a heap.
-        
-        Args:
-            node: Root of the subtree to check
-            
-        Returns:
-            True if heap, False otherwise
-        """
-        if node is None:
-            return True
-        if node.left and node.right:
-            return False
-        return self.is_heap(node.left)
-  `,
+tree = AVLTree()
+for key in [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]:
+    tree.insert(key)
+print(tree.root.key)  # 40
+print(tree.root.height)  # 4
+tree.delete(40)
+print(tree.inorder())  # [10, 20, 30, 50, 60, 70, 80, 90, 100]
+`,
   category: "Data Structure",
 };

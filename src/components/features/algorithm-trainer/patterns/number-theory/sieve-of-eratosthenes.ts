@@ -30,6 +30,9 @@ const primesPatternPatternPatternPattern = sieveOfEratosthenes(30);
     Returns:
         List of prime numbers up to n
     """
+    if n < 2:
+        return []
+
     is_prime = [True] * (n + 1)
     is_prime[0] = is_prime[1] = False
     
@@ -66,9 +69,9 @@ def segmented_sieve(low: int, high: int) -> list[int]:
         for j in range(start, high + 1, p):
             is_prime[j - low] = False
     
-    # Handle the case when low is 1
-    if low == 1:
-        is_prime[0] = False
+    # 0 and 1 are not prime
+    for number in range(low, min(2, high + 1)):
+        is_prime[number - low] = False
     
     primes = [i + low for i, prime in enumerate(is_prime) if prime]
     return primes

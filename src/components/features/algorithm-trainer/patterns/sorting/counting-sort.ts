@@ -28,15 +28,16 @@ Step 5: Create output array
 Step 6: Place elements
 [1, 2, 2, 3, 3, 4, 8]`,
   implementation: `def counting_sort(arr):
-    # Find the maximum element
-    max_val = max(arr)
-    
-    # Create count array
-    count = [0] * (max_val + 1)
-    
+    if not arr:
+        return []
+
+    # Shift every value by the minimum so negative numbers work too
+    min_val = min(arr)
+    count = [0] * (max(arr) - min_val + 1)
+
     # Store count of each element
     for num in arr:
-        count[num] += 1
+        count[num - min_val] += 1
     
     # Modify count array to store position of each element
     for i in range(1, len(count)):
@@ -47,8 +48,8 @@ Step 6: Place elements
     
     # Place elements in their correct positions
     for num in reversed(arr):
-        output[count[num] - 1] = num
-        count[num] -= 1
+        output[count[num - min_val] - 1] = num
+        count[num - min_val] -= 1
     
     return output`,
   category: "Sorting",

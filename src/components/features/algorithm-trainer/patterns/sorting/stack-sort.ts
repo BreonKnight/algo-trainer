@@ -75,15 +75,15 @@ def stack_sort(arr):
         # Pop element from input stack
         temp = input_stack.pop()
         
-        # Move elements from output stack to input stack
-        # until we find the right position for temp
-        while not output_stack.is_empty() and output_stack.peek() > temp:
+        # Move smaller elements back to the input stack, so the
+        # output stack keeps its smallest element on top
+        while not output_stack.is_empty() and output_stack.peek() < temp:
             input_stack.push(output_stack.pop())
         
         # Push temp to output stack
         output_stack.push(temp)
     
-    # Pop all elements from output stack to get sorted array
+    # Popping the output stack now gives the elements in ascending order
     result = []
     while not output_stack.is_empty():
         result.append(output_stack.pop())

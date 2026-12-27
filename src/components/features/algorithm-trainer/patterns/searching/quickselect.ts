@@ -30,7 +30,10 @@ Step 3: Choose pivot = 3
 Partition: [1, 2, 3, 5, 4]
 Pivot index = 2
 Found! Return 3`,
-  implementation: `def quickselect(arr, k):
+  implementation: `import random
+
+
+def quickselect(arr, k):
     def partition(left, right, pivot_idx):
         pivot_val = arr[pivot_idx]
         # Move pivot to end

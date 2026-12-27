@@ -67,7 +67,11 @@ const goalPatternPatternPatternPattern = 5;   // F
 const pathPatternPatternPatternPattern = aStar(start, goal, graph, heuristic);
 console.log(path); // Output: [0, 1, 4, 5] or similar shortest path
   `,
-  implementation: `class PriorityQueue:
+  implementation: `import heapq
+import math
+
+
+class PriorityQueue:
     def __init__(self):
         self.elements = []
     
@@ -82,8 +86,8 @@ console.log(path); // Output: [0, 1, 4, 5] or similar shortest path
 
 def heuristic(a, b, graph):
     """Calculate Euclidean distance between two nodes"""
-    dx = graph.nodes[a].x - graph.nodes[b].x
-    dy = graph.nodes[a].y - graph.nodes[b].y
+    dx = graph.nodes[a]['x'] - graph.nodes[b]['x']
+    dy = graph.nodes[a]['y'] - graph.nodes[b]['y']
     return math.sqrt(dx * dx + dy * dy)
 
 def reconstruct_path(came_from, current):

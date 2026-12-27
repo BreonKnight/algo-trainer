@@ -32,7 +32,7 @@ class CircularLinkedList:
         
         current = self.head
         while current.next != self.head:
-        current = current.next
+            current = current.next
         current.next = new_node
         new_node.next = self.head
     

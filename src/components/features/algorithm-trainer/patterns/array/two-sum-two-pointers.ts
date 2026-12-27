@@ -21,16 +21,14 @@ right--
 Step 3: sum = 2 + 7 = 9 == target
 Found solution: [0, 1]`,
   implementation: `def two_sum_two_pointers(arr, target):
-    # Create sorted copy to preserve original indices
-    sorted_arr = sorted(arr)
-    left, right = 0, len(arr) - 1
-    
+    # Sort (value, index) pairs so the original indices survive the sort
+    pairs = sorted((value, i) for i, value in enumerate(arr))
+    left, right = 0, len(pairs) - 1
+
     while left < right:
-        curr_sum = sorted_arr[left] + sorted_arr[right]
+        curr_sum = pairs[left][0] + pairs[right][0]
         if curr_sum == target:
-            # Find original indices
-            i = arr.index(sorted_arr[left])
-            j = arr.index(sorted_arr[right])
+            i, j = pairs[left][1], pairs[right][1]
             return [min(i, j), max(i, j)]
         elif curr_sum < target:
             left += 1

@@ -93,7 +93,7 @@ Found at index 8`,
             return i
     
     # Compare the last element with target
-    if fibMMinus1 == 1 and arr[offset + 1] == target:
+    if fibMMinus1 == 1 and offset + 1 < n and arr[offset + 1] == target:
         return offset + 1
     
     # Element not found

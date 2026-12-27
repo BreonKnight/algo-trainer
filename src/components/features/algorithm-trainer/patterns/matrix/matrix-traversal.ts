@@ -45,11 +45,11 @@ Column-wise traversal: 1,4,7,2,5,8,3,6,9`,
 def matrix_traversal_columnwise(matrix):
     if not matrix or not matrix[0]:
         return []
-    
-        rows = len(matrix)
-        cols = len(matrix[0])
+
+    rows = len(matrix)
+    cols = len(matrix[0])
     result = []
-    
+
     # Column-wise traversal
     for j in range(cols):
         for i in range(rows):

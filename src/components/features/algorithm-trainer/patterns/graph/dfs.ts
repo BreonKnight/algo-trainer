@@ -30,13 +30,15 @@ Traversal order: 1 -> 2 -> 4 -> 3 -> 5 -> 6`,
   implementation: `def dfs(graph, start, visited=None):
     if visited is None:
         visited = set()
-    
+
     visited.add(start)
-    print(start)  # Process node
-    
+    order = [start]  # Process node
+
     for neighbor in graph[start]:
         if neighbor not in visited:
-            dfs(graph, neighbor, visited)
+            order.extend(dfs(graph, neighbor, visited))
+
+    return order
 
 # Example usage:
 graph = {
@@ -47,6 +49,6 @@ graph = {
     5: [2, 6],
     6: [5]
 }
-dfs(graph, 1)`,
+print(dfs(graph, 1))  # [1, 2, 4, 3, 5, 6]`,
   category: "Graph",
 };

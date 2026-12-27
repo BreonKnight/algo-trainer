@@ -30,18 +30,20 @@ Traversal order: 1 -> 2 -> 3 -> 4 -> 5 -> 6`,
   implementation: `from collections import deque
 
 def bfs(graph, start):
-    visited = set()
+    visited = {start}
     queue = deque([start])
-    visited.add(start)
-    
+    order = []
+
     while queue:
         vertex = queue.popleft()
-        print(vertex)  # Process node
-        
+        order.append(vertex)  # Process node
+
         for neighbor in graph[vertex]:
             if neighbor not in visited:
                 visited.add(neighbor)
                 queue.append(neighbor)
+
+    return order
 
 # Example usage:
 graph = {
@@ -52,6 +54,6 @@ graph = {
     5: [2, 6],
     6: [5]
 }
-bfs(graph, 1)`,
+print(bfs(graph, 1))  # [1, 2, 3, 4, 5, 6]`,
   category: "Graph",
 };

@@ -46,7 +46,7 @@ def previous_smaller_element(arr):
     stack = []
     
     for i in range(n):
-        while stack and arr[i] < arr[stack[-1]]:
+        while stack and arr[stack[-1]] >= arr[i]:
             stack.pop()
         if stack:
             result[i] = arr[stack[-1]]

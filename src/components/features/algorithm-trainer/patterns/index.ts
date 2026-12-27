@@ -7,7 +7,6 @@ import { graphPatterns } from "@/components/features/algorithm-trainer/patterns/
 import { greedyPatterns } from "@/components/features/algorithm-trainer/patterns/greedy";
 import { matrixPatterns } from "@/components/features/algorithm-trainer/patterns/matrix";
 import { numberTheoryPatterns } from "@/components/features/algorithm-trainer/patterns/number-theory";
-import { otherPatterns } from "@/components/features/algorithm-trainer/patterns/other";
 import { recursionPatterns } from "@/components/features/algorithm-trainer/patterns/recursion";
 import { searchingPatterns } from "@/components/features/algorithm-trainer/patterns/searching";
 import { sortingPatterns } from "@/components/features/algorithm-trainer/patterns/sorting";
@@ -106,9 +105,6 @@ export const patterns = createPatternRecord({
 
   // Recursion
   ...recursionPatterns,
-
-  // Other Patterns
-  ...otherPatterns,
 });
 
 // Alias for backward compatibility
