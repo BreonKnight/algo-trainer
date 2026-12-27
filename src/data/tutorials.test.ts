@@ -321,4 +321,87 @@ describe("tutorials", () => {
     const q = byId.get(id)!.quiz.find((question) => question.id === quizId)!;
     expect(q.options[q.correctAnswer]).toBe(answer);
   });
+
+  it("marks the answer its own code gives for questions the code can settle", () => {
+    const settle: Record<string, string> = {
+      "coin-change-problem/greedy": `
+left, used = 6, 0
+for coin in sorted([1, 3, 4], reverse=True):
+    used += left // coin
+    left %= coin
+assert coin_change([1, 3, 4], 6) == 2
+answer = str(used)`,
+      "edit-distance/example": `answer = str(edit_distance("horse", "ros"))`,
+      "kmp-algorithm/table": `
+p = "abab"
+table = [max(k for k in range(i + 1) if p[:k] == p[i + 1 - k : i + 1]) for i in range(len(p))]
+assert kmp_search("abababab", p) == [0, 2, 4]
+answer = str(table)`,
+      "longest-common-subsequence/subsequence": `
+hits = [o for o in options if lcs("abcde", o.strip('"')) == len(o.strip('"'))]
+answer = hits[0] if len(hits) == 1 else None`,
+      "union-find/return": `
+groups = UnionFind(3)
+groups.union(0, 1)
+answer = str(groups.union(1, 0))`,
+      "fenwick-tree/range": `
+values = [5, -2, 7, 0, 3, 9]
+tree = FenwickTree(len(values))
+for i, v in enumerate(values):
+    tree.update(i, v)
+ok = all(
+    tree.prefix_sum(r) - tree.prefix_sum(l - 1) == sum(values[l : r + 1])
+    for l in range(len(values))
+    for r in range(l, len(values))
+)
+answer = "prefix_sum(r) - prefix_sum(l - 1)" if ok else None`,
+      "fenwick-tree/lowbit": `
+ok = all((i & -i) == 1 << (len(bin(i)) - len(bin(i).rstrip("0"))) for i in range(1, 512))
+answer = "The lowest set bit of i" if ok else None`,
+    };
+    const jobs = Object.entries(settle).map(([key, snippet]) => {
+      const [id, questionId] = key.split("/");
+      const t = byId.get(id)!;
+      const q = t.quiz.find((question) => question.id === questionId)!;
+      return {
+        key,
+        code: t.implementations.python,
+        snippet,
+        options: q.options,
+        marked: q.options[q.correctAnswer],
+      };
+    });
+    const script = `
+import json, sys
+jobs = json.load(sys.stdin)
+out = {}
+for job in jobs:
+    scope = {"options": job["options"]}
+    try:
+        exec(job["code"], scope)
+        exec(job["snippet"], scope)
+        out[job["key"]] = scope.get("answer")
+    except Exception as error:
+        out[job["key"]] = f"error: {type(error).__name__}: {error}"
+print(json.dumps(out))
+`;
+    const answers = JSON.parse(
+      execFileSync("python3", ["-I", "-c", script], {
+        input: JSON.stringify(jobs),
+        encoding: "utf8",
+      })
+    ) as Record<string, string | null>;
+    for (const job of jobs) expect(answers[job.key], job.key).toBe(job.marked);
+  });
+
+  it("does not count a copy of the input as in place when asking about space", () => {
+    const misleading = tutorials.flatMap((t) =>
+      /^\s+\w+ = list\(nums\)/m.test(t.implementations.python)
+        ? t.quiz
+            .filter((q) => /space|memory/i.test(q.question) && !/copy/i.test(q.question))
+            .map((q) => `${t.id}: ${q.question}`)
+        : []
+    );
+    expect(misleading).toEqual([]);
+  });
 });

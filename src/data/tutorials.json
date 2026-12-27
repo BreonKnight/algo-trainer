@@ -28,7 +28,7 @@
         },
         {
           "id": "space-complexity",
-          "question": "How much extra space does Bubble Sort use?",
+          "question": "Not counting the copy of the input, how much extra space does Bubble Sort use?",
           "options": [
             "O(1)",
             "O(log n)",
@@ -38,7 +38,7 @@
             "O(2ⁿ)"
           ],
           "correctAnswer": 0,
-          "explanation": "It swaps values inside the list it is sorting and needs only a few variables."
+          "explanation": "It swaps values inside the list it is sorting and needs only a few variables. The code starts by copying the input so the caller's list is left alone; that copy is another O(n)."
         },
         {
           "id": "best-case",
@@ -86,7 +86,7 @@
         },
         {
           "id": "space-complexity",
-          "question": "How much extra space does Insertion Sort use?",
+          "question": "Not counting the copy of the input, how much extra space does Insertion Sort use?",
           "options": [
             "O(1)",
             "O(log n)",
@@ -96,7 +96,7 @@
             "O(2ⁿ)"
           ],
           "correctAnswer": 0,
-          "explanation": "Values are shifted inside the list; only the value being inserted is held aside."
+          "explanation": "Values are shifted inside the list; only the value being inserted is held aside. The code starts by copying the input so the caller's list is left alone; that copy is another O(n)."
         },
         {
           "id": "nearly-sorted",
@@ -141,7 +141,7 @@
         },
         {
           "id": "space-complexity",
-          "question": "How much extra space does Selection Sort use?",
+          "question": "Not counting the copy of the input, how much extra space does Selection Sort use?",
           "options": [
             "O(1)",
             "O(log n)",
@@ -151,7 +151,7 @@
             "O(2ⁿ)"
           ],
           "correctAnswer": 0,
-          "explanation": "It only swaps values inside the list."
+          "explanation": "It only swaps values inside the list. The code starts by copying the input so the caller's list is left alone; that copy is another O(n)."
         },
         {
           "id": "stable",
@@ -267,7 +267,7 @@
         },
         {
           "id": "space-complexity",
-          "question": "How much extra space does Quick Sort use?",
+          "question": "Not counting the copy of the input, how much stack space does Quick Sort use on average?",
           "options": [
             "O(1)",
             "O(log n)",
@@ -277,7 +277,7 @@
             "O(2ⁿ)"
           ],
           "correctAnswer": 1,
-          "explanation": "It sorts in place; the extra space is the recursion stack, O(log n) when the smaller side is handled first."
+          "explanation": "With balanced splits the recursion is O(log n) deep. This code recurses into both sides, so an already sorted input makes it O(n) deep; recursing into the smaller side and looping on the larger one keeps it O(log n). The copy of the input adds O(n)."
         }
       ],
       "videoUrl": "https://www.youtube.com/embed/Hoixgm4-P4M",
@@ -311,7 +311,7 @@
         },
         {
           "id": "space-complexity",
-          "question": "How much extra space does Heap Sort use?",
+          "question": "Not counting the copy of the input, how much extra space does Heap Sort use?",
           "options": [
             "O(1)",
             "O(log n)",
@@ -321,7 +321,7 @@
             "O(2ⁿ)"
           ],
           "correctAnswer": 0,
-          "explanation": "The heap lives inside the array being sorted."
+          "explanation": "The heap lives inside the array being sorted. The code starts by copying the input so the caller's list is left alone; that copy is another O(n)."
         },
         {
           "id": "build",
@@ -443,7 +443,7 @@
             "It contains the target"
           ],
           "correctAnswer": 1,
-          "explanation": "Discarding half the range relies on everything left of the middle being smaller and everything right being larger."
+          "explanation": "Discarding half the range relies on nothing left of the middle being larger and nothing right of it being smaller."
         }
       ],
       "videoUrl": "https://www.youtube.com/embed/MFhxShGxHWc"
@@ -588,7 +588,7 @@
         },
         {
           "id": "negative",
-          "question": "Why does Dijkstra's algorithm fail with negative edge weights?",
+          "question": "Why is Dijkstra's algorithm not safe with negative edge weights?",
           "options": [
             "The heap cannot store negative numbers",
             "A settled node's distance could later be improved through a negative edge",
@@ -596,7 +596,7 @@
             "It only works on trees"
           ],
           "correctAnswer": 1,
-          "explanation": "Its correctness depends on distances only growing as paths get longer."
+          "explanation": "Textbook Dijkstra treats a node's distance as final when it leaves the heap, which relies on distances only growing as paths get longer. This version pushes a node again whenever its distance improves, so without a negative cycle it still finishes with the right distances, but it can take exponential time, and a negative cycle makes it loop forever."
         },
         {
           "id": "stale",
@@ -804,7 +804,7 @@
             "O(V³)"
           ],
           "correctAnswer": 1,
-          "explanation": "Sorting the edges dominates; the union find checks are nearly constant each."
+          "explanation": "Sorting the edges dominates. This code's find uses path halving without union by rank, so each check costs O(log V) amortized at worst, which is still no more than the sort."
         },
         {
           "id": "skip",
@@ -1294,12 +1294,12 @@
           "question": "Why does the JavaScript version use BigInt?",
           "options": [
             "Strings are BigInts",
-            "window times 256 can exceed the range where JavaScript numbers are exact",
+            "It keeps the arithmetic exact without having to check how large each product can get",
             "BigInt is faster",
             "To support Unicode"
           ],
           "correctAnswer": 1,
-          "explanation": "Numbers lose precision above 2^53, which would corrupt the hash."
+          "explanation": "Numbers lose precision above 2^53. With this modulus every product stays below about 6.6e13, so plain numbers would also work here, but BigInt stays exact even if the base or modulus is made larger."
         }
       ],
       "videoUrl": "https://www.youtube.com/embed/qQ8vS2btsxI"

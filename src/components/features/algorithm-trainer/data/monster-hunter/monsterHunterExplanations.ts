@@ -413,7 +413,7 @@ export const monsterHunterExplanations: Partial<
     description:
       "The guild has n hunters and n quests, with a cost for each hunter on each quest, and must give each hunter a different quest for the lowest total cost. The Hungarian algorithm keeps a potential for every hunter and quest so that every reduced cost (cost minus both potentials) is never negative, then matches along zero reduced costs. It adds hunters one at a time and runs in O(n^3).",
     example:
-      "Costs are hunter 0: [4, 1, 3], hunter 1: [2, 0, 5], hunter 2: [3, 2, 2]. Hunters 0 and 1 both want quest 1 most, so when hunter 1 is added the search shifts potentials until hunter 0 can move without raising the total too much. The final assignment is [1, 0, 2]: hunter 0 takes quest 1, hunter 1 quest 0 and hunter 2 quest 2, for a total of 1 plus 2 plus 2 = 5.",
+      "Costs are hunter 0: [4, 1, 3], hunter 1: [2, 0, 5], hunter 2: [3, 2, 2]. Hunters 0 and 1 both want quest 1 most, so when hunter 1 is added the search shifts potentials by 2 until quest 0 opens up, so hunter 1 takes quest 0 and hunter 0 keeps quest 1. The final assignment is [1, 0, 2]: hunter 0 takes quest 1, hunter 1 quest 0 and hunter 2 quest 2, for a total of 1 plus 2 plus 2 = 5.",
     tips: [
       "The matrix must be square; pad with dummy rows or columns of cost 0 when hunters and quests differ in number",
       "Costs may be negative, because the potentials absorb any constant",
@@ -789,7 +789,7 @@ export const monsterHunterExplanations: Partial<
     description:
       "Three monsters patrol on cycles of 3, 5 and 7 days, and you know where each is in its cycle; find the day that fits all three. The Chinese Remainder Theorem solves these congruences when the cycle lengths are pairwise coprime, building the answer from modular inverses found with the extended Euclidean algorithm.",
     example:
-      "You need a day x with x mod 3 = 2, x mod 5 = 3 and x mod 7 = 2, so M = 105. For the 3 day cycle Mi = 35 and its inverse mod 3 is 2, adding 2 × 35 × 2 = 140. The 5 and 7 day cycles add 3 × 21 × 1 = 63 and 2 × 15 × 1 = 30. The sum 233 reduced mod 105 is day 23.",
+      "You need a day x with x mod 3 = 2, x mod 5 = 3 and x mod 7 = 2, so M = 105. For the 3 day cycle Mi = 35, and the extended Euclidean step returns its inverse as minus 1 (the same as 2 mod 3), adding 2 × 35 × (minus 1) = minus 70. The 5 and 7 day cycles add 3 × 21 × 1 = 63 and 2 × 15 × 1 = 30. The sum 23 reduced mod 105 is day 23.",
     tips: [
       "The code checks every pair of cycle lengths first and raises ValueError if any share a factor, such as 4 and 6",
       "The answer is unique only modulo M, the product of the cycle lengths; adding M gives the next matching day",
