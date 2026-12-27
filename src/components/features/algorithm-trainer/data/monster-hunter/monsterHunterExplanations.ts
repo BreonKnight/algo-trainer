@@ -30,7 +30,7 @@ export const monsterHunterExplanations: Partial<
     description:
       "A row of supply camps each holds some materials, but looting two neighboring camps alerts the guild. The planner picks camps for the largest haul, which is House Robber, solved with dynamic programming: each camp's answer is built from the answers just after it, and each answer is stored so it is computed once.",
     example:
-      "Camps hold [2, 7, 9, 3, 1]. The top down planner asks best(i) = max(best(i + 1), camp i plus best(i + 2)) and caches every answer. The bottom up planner walks the row keeping two totals: take (this camp looted) and skip (not looted). After all five camps take is 12 and skip is 10, so the best haul is 12: camps holding 2, 9 and 1.",
+      "Camps hold [2, 7, 9, 3, 1]. The top down planner asks best(i) = max(best(i + 1), camp i plus best(i + 2)) and caches every answer. The bottom up planner walks the row keeping two totals: take (this camp looted) and skip (not looted). After all five camps take is 12 and skip is 11, so the best haul is 12: camps holding 2, 9 and 1.",
     tips: [
       "State: best(i) is the most loot from camp i to the end; past the last camp it is 0",
       "The recurrence is a choice: skip this camp, or loot it and jump two camps ahead",
@@ -399,7 +399,7 @@ export const monsterHunterExplanations: Partial<
     description:
       "Starting from one camp, the guild grows a trail network by always building the cheapest trail from a connected camp to an unconnected one. A min heap holds candidate trails, and a popped trail is skipped if its far camp is already connected. The result is a minimum spanning tree.",
     example:
-      "Start at A, whose trails to B (4) and C (1) go on the heap. Pop A to C and connect C, pushing C to B (2) and C to D (8). Pop C to B and connect B, pushing B to D (5). Pop B to D and connect D. The heap still holds A to B and C to D, but every camp is connected, so the network is A to C, C to B, B to D, cost 8.",
+      "Start at A, whose trails to B (4) and C (1) go on the heap. Pop A to C and connect C, pushing C to B (2) and C to D (8). Pop C to B and connect B, pushing B to D (5). A to B (4) comes off next, but B is already connected, so it is skipped. Pop B to D and connect D. Only C to D is left on the heap, and every camp is connected, so the network is A to C, C to B, B to D, cost 8.",
     tips: [
       "The heap can hold stale trails to camps already connected; skip them when popped instead of trying to delete them",
       "Only push trails to camps not yet connected, which keeps the heap smaller",
@@ -1353,7 +1353,7 @@ export const monsterHunterExplanations: Partial<
     description:
       "A herd's population changes each season by the same transition matrix, and the guild wants the state after p seasons. Instead of p multiplications, repeated squaring halves the power at each level, so it needs only O(log p) matrix multiplications, each the plain O(k^3) triple loop for a k by k matrix.",
     example:
-      "Raise [[1, 1], [1, 0]] to the power 5. Since 5 is odd, compute the power 2 and square it to get the power 4, [[5, 3], [3, 2]], then multiply by the matrix once more for [[8, 5], [5, 3]]. The power 2 itself comes from squaring the power 1, so only four multiplications are needed in total.",
+      "Raise [[1, 1], [1, 0]] to the power 5. Since 5 is odd, compute the power 2 and square it to get the power 4, [[5, 3], [3, 2]], then multiply by the matrix once more for [[8, 5], [5, 3]]. The power 2 itself comes from squaring the power 1, so only three multiplications are needed in total, where multiplying one season at a time would take four.",
     tips: [
       "Power 0 returns the identity matrix, power 1 returns the matrix itself",
       "Compute the half power once and square it; calling the recursion twice would bring back p multiplications",

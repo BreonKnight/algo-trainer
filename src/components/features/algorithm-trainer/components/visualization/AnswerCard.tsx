@@ -1,7 +1,9 @@
 import Editor, { Monaco } from "@monaco-editor/react";
 import { Check, Copy } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
+import type { MonsterHunterAnswer } from "@/components/features/algorithm-trainer/data/monster-hunter/answers";
+import { useMonsterHunterMode } from "@/components/features/algorithm-trainer/hooks/useMonsterHunterMode";
 import { patterns as algorithmPatterns } from "@/components/features/algorithm-trainer/patterns/index";
 import { AlgorithmPattern, PatternKey } from "@/components/features/algorithm-trainer/types/types";
 import { useTheme } from "@/components/theme/use-theme";
@@ -34,9 +36,27 @@ export function AnswerCard({ currentPattern, showAnswer, setShowAnswer }: Answer
   const [view, setView] = useState<"code" | "example">("code");
   const [copied, setCopied] = useState(false);
 
+  const { enabled: monsterHunter } = useMonsterHunterMode();
+  const [themedAnswers, setThemedAnswers] = useState<Partial<
+    Record<PatternKey, MonsterHunterAnswer>
+  > | null>(null);
+
+  useEffect(() => {
+    if (!monsterHunter || themedAnswers) return;
+    let active = true;
+    import("@/components/features/algorithm-trainer/data/monster-hunter/answers").then((module) => {
+      if (active) setThemedAnswers(module.monsterHunterAnswers);
+    });
+    return () => {
+      active = false;
+    };
+  }, [monsterHunter, themedAnswers]);
+
   const source = useMemo(
-    () => (algorithmPatterns as Record<PatternKey, AlgorithmPattern | undefined>)[currentPattern],
-    [currentPattern]
+    () =>
+      (monsterHunter && themedAnswers?.[currentPattern]) ||
+      (algorithmPatterns as Record<PatternKey, AlgorithmPattern | undefined>)[currentPattern],
+    [currentPattern, monsterHunter, themedAnswers]
   );
   const code = field(source, "implementation") ?? `# No implementation for ${currentPattern} yet.`;
   const example = field(source, "example");

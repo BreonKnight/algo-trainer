@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 
+import { monsterHunterAnswers } from "@/components/features/algorithm-trainer/data/monster-hunter/answers";
 import { patterns } from "@/components/features/algorithm-trainer/patterns";
 
 const FILE = "src/components/features/algorithm-trainer/patterns/pattern-reviews.json";
@@ -19,7 +20,15 @@ if (names.length === 0 || unknown.length > 0) {
 }
 
 const reviews = JSON.parse(readFileSync(FILE, "utf8")) as Record<string, string>;
-for (const name of names) reviews[name] = stamp(all[name].implementation);
+const themed = monsterHunterAnswers as Record<string, { implementation: string } | undefined>;
+for (const name of names) {
+  reviews[name] = stamp(all[name].implementation);
+  const answer = themed[name];
+  if (answer)
+    reviews[`${name} (Monster Hunter)`] = stamp(
+      `${all[name].implementation}\n${answer.implementation}`
+    );
+}
 const sorted = Object.fromEntries(Object.entries(reviews).sort(([a], [b]) => a.localeCompare(b)));
 writeFileSync(FILE, `${JSON.stringify(sorted, null, 2)}\n`);
 console.log(`Approved ${names.length} pattern${names.length === 1 ? "" : "s"}.`);

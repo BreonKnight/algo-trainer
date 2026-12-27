@@ -1,10 +1,14 @@
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
 import { patterns } from "@/components/features/algorithm-trainer/patterns";
 import reviews from "@/components/features/algorithm-trainer/patterns/pattern-reviews.json";
+import {
+  EXAMPLE_RUNNER,
+  python,
+  runPython,
+} from "@/components/features/algorithm-trainer/patterns/runners";
 
 interface TeachingFields {
   implementation: string;
@@ -23,93 +27,6 @@ const procedureHeaders = (pseudocode: string) =>
 
 const defines = (code: string, name: string) =>
   new RegExp(`^\\s*(?:def|class) ${name}\\b`, "m").test(code);
-
-const RUNNER = String.raw`
-import ast, contextlib, io, json, re, signal, sys, warnings
-
-warnings.simplefilter("ignore")
-
-def on_alarm(*_):
-    raise TimeoutError()
-
-signal.signal(signal.SIGALRM, on_alarm)
-STARTS = re.compile(r"^(?:for |import |from |[A-Za-z_][\w.]*\s*(?:=(?!=)|\(|\.|\[))")
-RESULT = re.compile(r"^(?P<expr>\S.*?)\s+->\s+(?P<rest>.+)$")
-STOP = re.compile(r"\s{2,}|\s\(|,\s(?=[a-z])|;\s")
-
-def literal(rest):
-    ends = [len(rest)] + sorted({m.start() for m in STOP.finditer(rest)}, reverse=True)
-    for end in ends:
-        try:
-            return True, ast.literal_eval(rest[:end].strip())
-        except Exception:
-            continue
-    return False, None
-
-def same(a, b):
-    if isinstance(a, float) or isinstance(b, float):
-        try:
-            return abs(a - b) < 1e-6
-        except Exception:
-            return False
-    return a == b
-
-entries = json.load(sys.stdin)
-report = {"fails": [], "unchecked": []}
-for entry in entries:
-    key = entry["key"]
-    scope = {"__name__": "__main__"}
-    checked = 0
-    signal.alarm(10)
-    try:
-        with contextlib.redirect_stdout(io.StringIO()):
-            exec(compile(entry["implementation"], key, "exec"), scope)
-            lines = entry["example"].split("\n")
-            i = 0
-            while i < len(lines):
-                line = lines[i]
-                m = RESULT.match(line)
-                if m:
-                    ok, expected = literal(m.group("rest"))
-                    try:
-                        compile(m.group("expr"), key, "eval")
-                    except SyntaxError:
-                        ok = False
-                    if not ok:
-                        report["fails"].append(f"{key}: cannot check the line '{line.strip()}'; indent it if it is not a result")
-                    else:
-                        actual = eval(m.group("expr"), scope)
-                        if not same(actual, expected):
-                            report["fails"].append(f"{key}: example says {m.group('expr')} -> {expected!r}, the code gives {actual!r}")
-                        checked += 1
-                    i += 1
-                    continue
-                if STARTS.match(line) and "->" not in line:
-                    block, end = None, i
-                    for j in range(i + 1, min(i + 16, len(lines)) + 1):
-                        try:
-                            block, end = compile("\n".join(lines[i:j]), key, "exec"), j
-                        except SyntaxError:
-                            pass
-                    if block is not None:
-                        exec(block, scope)
-                        i = end
-                        continue
-                i += 1
-    except TimeoutError:
-        report["fails"].append(f"{key}: the example took longer than 10 seconds")
-    except BaseException as e:
-        report["fails"].append(f"{key}: running the example raised {type(e).__name__}: {e}")
-    finally:
-        signal.alarm(0)
-    if checked == 0:
-        report["unchecked"].append(key)
-print(json.dumps(report))
-`;
-
-const python = ["python3.13", "python3.12", "python3.11", "python3"].find(
-  (cmd) => spawnSync(cmd, ["--version"]).status === 0
-);
 
 describe("what each trainer page teaches", () => {
   it("has textbook pseudocode with named procedures", () => {
@@ -157,13 +74,9 @@ describe("what each trainer page teaches", () => {
         implementation: p.implementation,
         example: p.example,
       }));
-      const run = spawnSync(python as string, ["-I", "-c", RUNNER], {
-        input: JSON.stringify(entries),
-        encoding: "utf8",
-        timeout: 120_000,
-      });
-      expect(run.stderr).toBe("");
-      const report = JSON.parse(run.stdout) as { fails: string[]; unchecked: string[] };
+      const { stderr, report: raw } = runPython(EXAMPLE_RUNNER, entries);
+      expect(stderr).toBe("");
+      const report = raw as { fails: string[]; unchecked: string[] };
       expect(report.fails).toEqual([]);
       expect(report.unchecked).toEqual([]);
     },
