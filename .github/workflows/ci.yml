@@ -33,7 +33,7 @@ jobs:
       - run: npx tsc --noEmit -p tsconfig.app.json
       - run: npm test
       - name: Build for GitHub Pages
-        run: npx vite build && cp dist/index.html dist/404.html
+        run: npx vite build && npx tsx scripts/route-pages.ts dist
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
       - uses: actions/upload-pages-artifact@v3
