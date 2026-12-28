@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const countingSortPattern: AlgorithmPattern = {
   title: "Counting Sort Algorithm",
   description:
-    "A non-comparison-based sorting algorithm that works by counting the occurrences of each element in the input array and using that information to place elements in their correct positions. It is particularly efficient when the range of input data is not significantly greater than the number of elements to be sorted.",
+    "A sorting algorithm that does not compare elements. It works by counting the occurrences of each element in the input array and using that information to place elements in their correct positions. It is particularly efficient when the range of input data is not significantly greater than the number of elements to be sorted.",
   timeComplexity: "O(n + k) where k is the range of input",
   spaceComplexity: "O(n + k)",
   pseudocode: `// Values are shifted by min(A), so negative integers work too
@@ -77,7 +77,7 @@ counting_sort([]) -> []
     return output`,
   category: "Sorting",
   keyPoints: [
-    "Non-comparison-based sorting",
+    "Sorts without comparing elements",
     "Stable sorting algorithm",
     "Works best with small range of input values",
     "Linear time complexity when range is small",

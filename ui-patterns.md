@@ -11,7 +11,7 @@ A living style guide for consistent, beautiful UI across the project. Update thi
 | Primary  | Main actions             | `<Button />`                   |
 | Outline  | Secondary/less important | `<Button variant="outline" />` |
 | Standard | All major buttons        | `<Button size="standard" />`   |
-| Icon     | Icon-only                | `<Button size="icon" />`       |
+| Icon     | Only an icon                | `<Button size="icon" />`       |
 
 **Standard Button Example:**
 

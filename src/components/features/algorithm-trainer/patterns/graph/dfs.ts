@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const graphDfsPattern: AlgorithmPattern = {
   title: "Graph DFS",
   description:
-    "Depth-First Search (DFS) is an algorithm for traversing or searching tree or graph data structures. It starts at a selected node and explores as far as possible along each branch before backtracking.",
+    "Depth first search (DFS) is an algorithm for traversing or searching tree or graph data structures. It starts at a selected node and explores as far as possible along each branch before backtracking.",
   timeComplexity: "O(V + E)",
   spaceComplexity: "O(V)",
   pseudocode: `// Recursive DFS from one start vertex; returns vertices in visit order

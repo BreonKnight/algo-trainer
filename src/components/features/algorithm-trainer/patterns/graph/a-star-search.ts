@@ -3,7 +3,7 @@ import { BasePattern, PatternCategory } from "@/lib/patterns/types";
 export const aStarSearchPattern: BasePattern = {
   title: "A* Search",
   description:
-    "A graph algorithm that finds the shortest path between two nodes using a heuristic function to guide the search. It combines the advantages of Dijkstra's Algorithm (guaranteed shortest path) with the efficiency of greedy best-first search. Older, worse entries for a node stay in the heap; a closed set skips them, which is safe because the straight line heuristic used here never overestimates and obeys the triangle inequality (it is consistent).",
+    "A graph algorithm that finds the shortest path between two nodes using a heuristic function to guide the search. It combines the advantages of Dijkstra's Algorithm (guaranteed shortest path) with the efficiency of a greedy search that always expands the most promising node. Older, worse entries for a node stay in the heap; a closed set skips them, which is safe because the straight line heuristic used here never overestimates and obeys the triangle inequality (it is consistent).",
   timeComplexity:
     "O(E log E), where E is the number of edges: every node is expanded at most once, and each edge can push one heap entry",
   spaceComplexity:

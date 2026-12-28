@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const editDistancePattern: AlgorithmPattern = {
   title: "Edit Distance",
   description:
-    "Edit Distance (Levenshtein Distance) is a measure of similarity between two strings by calculating the minimum number of single-character edits (insertions, deletions, or substitutions) required to change one string into another. This is a classic dynamic programming problem.",
+    "Edit Distance (Levenshtein Distance) is a measure of similarity between two strings by calculating the minimum number of edits of one character (insertions, deletions, or substitutions) required to change one string into another. This is a classic dynamic programming problem.",
   timeComplexity: "O(m*n) where m and n are the lengths of the input strings",
   spaceComplexity: "O(m*n) for the DP table",
   category: "dynamic-programming",

@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const dijkstraPattern: AlgorithmPattern = {
   title: "Dijkstra's Algorithm",
   description:
-    "Find shortest paths from a source vertex to all other vertices in a weighted graph with non-negative edges",
+    "Find shortest paths from a source vertex to all other vertices in a weighted graph whose edge weights are never negative",
   timeComplexity: "O((V + E) * log V) with binary heap",
   spaceComplexity: "O(V + E)",
   pseudocode: `// G.Adj[u] maps each neighbor v to a nonnegative weight w(u, v).

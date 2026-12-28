@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const avlTreePattern: AlgorithmPattern = {
   title: "AVL Tree",
   description:
-    "A pattern for implementing and using an AVL tree, a self-balancing binary search tree that maintains O(log n) height.",
+    "A pattern for implementing and using an AVL tree, a binary search tree that balances itself that maintains O(log n) height.",
   timeComplexity: "O(log n)",
   spaceComplexity: "O(n)",
   pseudocode: `// Every node stores its height; a leaf has height 1 and NIL has height 0

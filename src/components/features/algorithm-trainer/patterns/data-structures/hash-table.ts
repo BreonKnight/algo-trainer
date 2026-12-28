@@ -3,11 +3,11 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const hashTablePattern: AlgorithmPattern = {
   title: "Hash Table Implementation",
   description:
-    "Implementation of a data structure that maps keys to values using a hash function, providing constant-time average case operations.",
+    "Implementation of a data structure that maps keys to values using a hash function, so operations take constant time on average.",
   timeComplexity:
     "Average: O(1 + n/size) for put, get, remove and contains, where n is the number of keys and size is the fixed bucket count (1024 by default, never resized). Worst: O(n)",
   category: "Data Structures",
-  spaceComplexity: "O(n) for n key-value pairs",
+  spaceComplexity: "O(n) for n pairs of keys and values",
   pseudocode: `// Separate chaining: each bucket is a list of [key, value] pairs
 HASH-TABLE(T, m)                            // m defaults to 1024
     if m ≤ 0

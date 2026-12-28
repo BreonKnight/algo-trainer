@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const greedyHuffmanCodingPattern: AlgorithmPattern = {
   title: "Greedy Huffman Coding Algorithm",
   description:
-    "A greedy algorithm used for data compression, which builds a Huffman tree to assign variable-length codes to characters based on their frequencies.",
+    "A greedy algorithm used for data compression, which builds a Huffman tree to assign codes of different lengths to characters based on their frequencies.",
   timeComplexity: "O(n log n)",
   spaceComplexity: "O(n)",
   category: "Greedy Algorithms",

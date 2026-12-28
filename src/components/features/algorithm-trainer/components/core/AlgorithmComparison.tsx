@@ -48,7 +48,7 @@ const sortingCategories = {
     "Merge Sort",
     "Heap Sort",
   ],
-  "Non-Comparison Sorts": ["Radix Sort", "Counting Sort", "Bucket Sort"],
+  "Sorts Without Comparisons": ["Radix Sort", "Counting Sort", "Bucket Sort"],
   "Other Sorts": ["Stack Sort"],
 };
 
@@ -423,7 +423,7 @@ export default function AlgorithmComparison({
                         </Select>
                       </div>
                       <Input
-                        placeholder="Custom input (comma-separated numbers)"
+                        placeholder="Custom input (numbers separated by commas)"
                         onChange={(e) => handleCustomInput(e.target.value)}
                         className={cn("h-10 flex-1", buttonClasses)}
                       />

@@ -2,7 +2,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 
 export const quickselectPattern: AlgorithmPattern = {
   title: "Quickselect",
-  description: "Efficient algorithm to find the k-th smallest element in an unsorted array",
+  description: "Efficient algorithm to find the kth smallest element in an unsorted array",
   timeComplexity: "O(n) average, O(n²) worst case",
   spaceComplexity: "O(log n) average, O(n) worst case for the recursion stack",
   pseudocode: `// The kth smallest element (k counts from 1); A is reordered in place
@@ -89,7 +89,7 @@ def quickselect(arr, k):
         # Partition and get pivot position
         pivot_idx = partition(left, right, pivot_idx)
         
-        # Found the k-th smallest
+        # Found the kth smallest
         if k_smallest == pivot_idx:
             return arr[k_smallest]
         # Search in left partition

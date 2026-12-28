@@ -4,7 +4,7 @@ export const heapImplementationPattern: AlgorithmPattern = {
   title: "Binary Heap Implementation",
   category: "Data Structures",
   description:
-    "Implementation of a complete binary tree that satisfies the heap property (min-heap or max-heap), commonly used for priority queues.",
+    "Implementation of a complete binary tree that satisfies the heap property (a min heap or a max heap), commonly used for priority queues.",
   timeComplexity: "Insert/Delete: O(log n), Get Min/Max: O(1)",
   spaceComplexity: "O(n) for n elements",
   pseudocode: `// Min heap stored in a 0 indexed array A: every parent is ≤ its children

@@ -92,7 +92,7 @@ def bucket_sort(arr: List[float]) -> List[float]:
     "Choose the number of buckets carefully - too few buckets may lead to poor performance",
     "Bucket sort works best when the input is uniformly distributed",
     "Consider using a different sorting algorithm for small buckets",
-    "Handle edge cases like empty arrays and single-element arrays",
+    "Handle edge cases like empty arrays and arrays with one element",
   ],
   relatedPatterns: ["Counting Sort", "Radix Sort", "Insertion Sort"],
 };

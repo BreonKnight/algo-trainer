@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const treeDPPattern: AlgorithmPattern = {
   title: "Tree (Dynamic Programming)",
   description:
-    "A dynamic programming technique for solving problems on trees by processing nodes in a post-order traversal and combining results from subtrees.",
+    "A dynamic programming technique for solving problems on trees by processing nodes in a postorder traversal and combining results from subtrees.",
   timeComplexity: "O(n) where n is number of nodes",
   spaceComplexity:
     "O(h) for the recursion stack, where h is the tree height; O(n) for a skewed tree",

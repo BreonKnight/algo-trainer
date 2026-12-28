@@ -105,7 +105,7 @@ sieve_of_atkin_optimized(50) -> [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41,
             if x > y and z <= n and z % 12 == 11:
                 sieve[z] = not sieve[z]
     
-    # Mark all multiples of squares as non-prime
+    # Mark all multiples of squares as not prime
     for x in range(5, sqrt_n + 1):
         if sieve[x]:
             for y in range(x * x, n + 1, x * x):
@@ -159,7 +159,7 @@ def sieve_of_atkin_optimized(n: int) -> list[int]:
             if x > y and z <= n and z % 60 in [11, 23, 47, 59]:
                 sieve[z] = not sieve[z]
     
-    # Mark all multiples of squares as non-prime
+    # Mark all multiples of squares as not prime
     for x in range(5, sqrt_n + 1):
         if sieve[x]:
             for y in range(x * x, n + 1, x * x):

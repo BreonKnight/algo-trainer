@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const twoSumPattern: AlgorithmPattern = {
   title: "Two Sum Algorithm (Brute Force)",
   description:
-    "A problem-solving pattern that finds two numbers in an array that sum to a target value using a brute force approach.",
+    "A pattern that finds two numbers in an array that sum to a target value using a brute force approach.",
   timeComplexity: "O(n²)",
   spaceComplexity: "O(1)",
   pseudocode: `// Brute force: try every pair i < j

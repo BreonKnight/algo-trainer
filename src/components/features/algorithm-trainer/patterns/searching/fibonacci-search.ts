@@ -146,7 +146,7 @@ print(f"Element found at index: {result}")  # Output: 8`,
         target: 1,
       },
       expected: 0,
-      description: "Element found in a single-element array",
+      description: "Element found in an array with one element",
     },
     {
       input: {
@@ -154,7 +154,7 @@ print(f"Element found at index: {result}")  # Output: 8`,
         target: 2,
       },
       expected: -1,
-      description: "Element not found in a single-element array",
+      description: "Element not found in an array with one element",
     },
     {
       input: {

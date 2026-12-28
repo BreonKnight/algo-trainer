@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const insertionSortPattern: AlgorithmPattern = {
   title: "Insertion Sort Algorithm",
   description:
-    "A simple sorting algorithm that builds the final sorted array one item at a time. It is much less efficient on large lists than more advanced algorithms such as quicksort, heapsort, or merge sort. However, insertion sort provides several advantages: it is simple to implement, efficient for small data sets, stable, in-place, and online.",
+    "A simple sorting algorithm that builds the final sorted array one item at a time. It is much less efficient on large lists than more advanced algorithms such as quicksort, heapsort, or merge sort. However, insertion sort provides several advantages: it is simple to implement, efficient for small data sets, stable, sorts in place, and works online.",
   timeComplexity: "O(n²) worst and average case, O(n) best case",
   spaceComplexity: "O(1)",
   pseudocode: `// A[0..i-1] is always sorted; insert A[i] into it
@@ -55,7 +55,7 @@ insertion_sort([1, 2, 3]) -> [1, 2, 3]
   keyPoints: [
     "Simple and intuitive algorithm",
     "Stable sorting algorithm",
-    "In-place sorting algorithm",
+    "Sorts in place",
     "Efficient for small data sets",
   ],
   commonUseCases: [

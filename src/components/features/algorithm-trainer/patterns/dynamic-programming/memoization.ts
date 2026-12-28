@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const memoizationPattern: AlgorithmPattern = {
   title: "Memoization",
   description:
-    "A top-down dynamic programming technique that stores the results of expensive function calls and returns the cached result when the same inputs occur again.",
+    "A dynamic programming technique that works from the top down. It stores the results of expensive function calls and returns the cached result when the same inputs occur again.",
   timeComplexity: "O(n)",
   spaceComplexity: "O(n)",
   pseudocode: `// memo starts empty on each top level call and is passed down the recursion

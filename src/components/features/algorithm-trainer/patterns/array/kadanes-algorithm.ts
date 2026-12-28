@@ -3,8 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const kadanesAlgorithmPattern: AlgorithmPattern = {
   title: "Kadane's Algorithm Pattern",
   category: "Array",
-  description:
-    "A dynamic programming algorithm for finding the maximum subarray sum in a one-dimensional array.",
+  description: "A dynamic programming algorithm for finding the maximum subarray sum in an array.",
   timeComplexity: "O(n)",
   spaceComplexity: "O(1)",
   pseudocode: `// Largest sum of a contiguous subarray, and the subarray itself

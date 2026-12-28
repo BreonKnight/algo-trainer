@@ -3,13 +3,13 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const fractionalKnapsackPattern: AlgorithmPattern = {
   title: "Fractional Knapsack",
   description:
-    "A greedy algorithm that solves the fractional knapsack problem by selecting items based on their value-to-weight ratio. It allows taking fractions of items to maximize the total value while staying within the weight capacity.",
+    "A greedy algorithm that solves the fractional knapsack problem by selecting items based on their value per unit of weight. It allows taking fractions of items to maximize the total value while staying within the weight capacity.",
   timeComplexity: "O(n log n)",
   spaceComplexity: "O(1)",
   category: "Greedy",
   pseudocode: `
-1. Calculate value-to-weight ratio for each item
-2. Sort items in decreasing order of value-to-weight ratio
+1. Calculate the value per unit of weight for each item
+2. Sort items from highest to lowest value per unit of weight
 3. Initialize total_value = 0 and remaining_capacity = capacity
 4. For each item in sorted order:
    a. If item weight <= remaining_capacity:
@@ -31,7 +31,7 @@ Items = [
 ]
 Capacity = 50
 
-Step 1: Calculate value-to-weight ratios
+Step 1: Calculate the value per unit of weight
 Item 1: 60/10 = 6.0
 Item 2: 100/20 = 5.0
 Item 3: 120/30 = 4.0
@@ -52,7 +52,7 @@ Total value = 60 + 100 + 80 = 240`,
         self.ratio = value / weight
 
 def fractional_knapsack(items, capacity):
-    # Sort items by value-to-weight ratio in descending order
+    # Sort items from highest to lowest value per unit of weight
     items.sort(key=lambda x: x.ratio, reverse=True)
     
     total_value = 0
@@ -81,8 +81,8 @@ capacity = 50
 max_value = fractional_knapsack(items, capacity)
 print(f"Maximum value in knapsack: {max_value}")  # Output: 240.0`,
   keySteps: [
-    "Calculate value-to-weight ratio for each item",
-    "Sort items in decreasing order of value-to-weight ratio",
+    "Calculate the value per unit of weight for each item",
+    "Sort items from highest to lowest value per unit of weight",
     "Take items in order of highest ratio first",
     "Take whole items if possible, otherwise take fractions",
     "Return the maximum total value achievable",

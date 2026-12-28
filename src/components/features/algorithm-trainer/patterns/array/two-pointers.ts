@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const twoPointersPattern: AlgorithmPattern = {
   title: "Two Pointers Pattern",
   description:
-    "A technique that uses two pointers to solve array-related problems efficiently, often moving them towards each other or in the same direction.",
+    "A technique that uses two pointers to solve array problems efficiently, often moving them towards each other or in the same direction.",
   timeComplexity: "Usually O(n)",
   spaceComplexity: "Usually O(1)",
   category: "Array",

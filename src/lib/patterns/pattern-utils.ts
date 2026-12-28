@@ -1,6 +1,6 @@
 import { PATTERN_KEYS, PatternKey } from "@/lib/patterns/types";
 
-// Type-safe pattern key validation
+// Pattern key validation that the type system checks
 export function createPatternRecord<T>(
   record: Partial<Record<PatternKey, T>>
 ): Partial<Record<PatternKey, T>> {

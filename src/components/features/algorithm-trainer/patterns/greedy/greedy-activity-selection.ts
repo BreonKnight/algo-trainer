@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const greedyActivitySelectionPattern: AlgorithmPattern = {
   title: "Greedy Activity Selection",
   description:
-    "A greedy algorithm that selects the maximum number of non-overlapping activities that can be performed by a single person.",
+    "A greedy algorithm that selects the maximum number of activities that do not overlap that can be performed by a single person.",
   timeComplexity: "O(n log n) for sorting, O(n) after sorting",
   spaceComplexity: "O(n) for storing result",
   category: "Greedy Algorithms",

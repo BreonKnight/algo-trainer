@@ -22,7 +22,7 @@ export function ReplCard({ userCode, runRequest = 0, onRunComplete }: ReplCardPr
   const [error, setError] = useState<string | null>(null);
   const { theme } = useTheme();
 
-  // Theme-specific terminal styles
+  // Terminal styles for each theme
   const terminalStyles = {
     dracula: {
       bg: "bg-[#282a36]",

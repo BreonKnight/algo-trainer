@@ -136,7 +136,7 @@ The implementation uses two optimizations:
 - Path Compression: Flattens the structure of the tree during find operations
 - Union by Rank: Always attaches the shorter tree to the root of the taller tree
 
-This results in near-constant-time operations, making it extremely efficient for problems involving connected components, such as:
+This makes each operation take nearly constant time, making it extremely efficient for problems involving connected components, such as:
 - Finding connected components in a graph
 - Detecting cycles in a graph
 - Kruskal's Algorithm's algorithm for minimum spanning trees

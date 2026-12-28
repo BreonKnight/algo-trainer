@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const bfsPattern: AlgorithmPattern = {
   title: "BFS",
   description:
-    "Breadth-First Search (BFS) is an algorithm for traversing or searching tree or graph data structures. It explores all vertices at the present depth before moving to vertices at the next depth level.",
+    "Breadth first search (BFS) is an algorithm for traversing or searching tree or graph data structures. It explores all vertices at the present depth before moving to vertices at the next depth level.",
   timeComplexity: "O(V + E)",
   spaceComplexity: "O(V)",
   pseudocode: `// Returns the vertices in the order BFS dequeues them

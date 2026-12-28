@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const graphRepresentationPattern: AlgorithmPattern = {
   title: "Graph Representation",
   description:
-    "A pattern for representing graphs in memory using different data structures. Common representations include adjacency matrix, adjacency list, and edge list, each with its own trade-offs in terms of space and time complexity.",
+    "A pattern for representing graphs in memory using different data structures. Common representations include adjacency matrix, adjacency list, and edge list, each with its own tradeoffs in terms of space and time complexity.",
   timeComplexity:
     "Varies by representation, where V is the number of vertices and E the number of edges:\n- Adjacency Matrix: O(V²) to create, O(1) add_edge, has_edge and get_weight\n- Adjacency List: O(1) add_edge and get_neighbors, O(degree(v)) has_edge\n- Edge List: O(1) add_edge, O(E log E) sort_by_weight, O(E) to find an edge by scanning",
   spaceComplexity:

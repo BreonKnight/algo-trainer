@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const heapSortPattern: AlgorithmPattern = {
   title: "Heap Sort Algorithm",
   description:
-    "A comparison-based sorting algorithm that uses a binary heap data structure. It divides the input into a sorted and an unsorted region, and iteratively shrinks the unsorted region by extracting the largest element and moving it to the sorted region.",
+    "A sorting algorithm that compares elements and uses a binary heap data structure. It divides the input into a sorted and an unsorted region, and iteratively shrinks the unsorted region by extracting the largest element and moving it to the sorted region.",
   timeComplexity: "O(n log n)",
   spaceComplexity: "O(log n) for the recursion in heapify",
   pseudocode: `HEAP-SORT(A)
@@ -89,7 +89,7 @@ def heap_sort(arr):
     return arr`,
   category: "Sorting",
   keyPoints: [
-    "In-place sorting algorithm",
+    "Sorts in place",
     "Not stable (may change relative order of equal elements)",
     "Guaranteed O(n log n) time complexity",
     "Uses binary heap data structure",
@@ -97,7 +97,7 @@ def heap_sort(arr):
   commonUseCases: [
     "Priority queue implementation",
     "External sorting",
-    "Real-time systems",
+    "Systems with hard time limits",
     "Embedded systems",
   ],
   relatedPatterns: ["Binary Heap", "Priority Queue", "Selection Sort"],

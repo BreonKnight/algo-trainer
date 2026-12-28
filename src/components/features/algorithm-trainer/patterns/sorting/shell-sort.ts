@@ -60,7 +60,7 @@ SHELL-SORT(A)
             # Save current element
             temp = arr[i]
             
-            # Shift earlier gap-sorted elements up until the correct
+            # Shift earlier elements in this gap run up until the correct
             # location for arr[i] is found
             j = i
             while j >= gap and arr[j - gap] > temp:
@@ -77,12 +77,12 @@ SHELL-SORT(A)
   category: "Sorting",
   keyPoints: [
     "Optimization of insertion sort",
-    "In-place sorting algorithm",
+    "Sorts in place",
     "Not stable (may change relative order of equal elements)",
     "Performance depends on gap sequence",
   ],
   commonUseCases: [
-    "Medium-sized arrays",
+    "Arrays of medium size",
     "When memory is limited",
     "When stability is not required",
     "Embedded systems",

@@ -62,7 +62,7 @@ class TreeDPPattern:
     # Territory Control Tips
     # --------------------
     # 1. Early Game:
-    #    - Focus on resource-rich territories
+    #    - Focus on territories rich in resources
     #    - Build basic supply lines
     #    - Establish control points
     # 
@@ -96,7 +96,7 @@ class TreeDPPattern:
     @staticmethod
     def tree_dp(root: Optional[TreeNode]) -> int:
         """
-        Calculate maximum sum of non-adjacent nodes in a tree.
+        Calculate maximum sum of nodes in a tree, with no two of them adjacent.
         
         Monster Hunter Context:
         - Like finding the most rewarding path through monster territories
@@ -108,7 +108,7 @@ class TreeDPPattern:
             root: The root node of the tree
             
         Returns:
-            Maximum sum achievable by selecting non-adjacent nodes
+            Maximum sum achievable by selecting nodes where no two are adjacent
         """
         def dfs(node: Optional[TreeNode]) -> Tuple[int, int]:
             if not node:

@@ -166,7 +166,7 @@ export function Navigation() {
       document.body.style.overflow = "unset";
     }
 
-    // Cleanup function to ensure scroll is re-enabled when component unmounts
+    // Cleanup function to ensure scrolling is turned back on when component unmounts
     return () => {
       document.body.style.overflow = "unset";
     };
@@ -259,7 +259,7 @@ export function Navigation() {
     closeMobileMenu();
   }, [scrollToTop, closeMobileMenu]);
 
-  // Add theme-specific text class mapping
+  // Map each theme to its text class
   const themeTextClass = (() => {
     switch (theme) {
       case "dracula":

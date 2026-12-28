@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const twoSumDictPattern: AlgorithmPattern = {
   title: "Two Sum Dictionary",
   description:
-    "A problem-solving pattern that finds two numbers in an array that sum to a target value using a dictionary/hash map for optimal time complexity.",
+    "A pattern that finds two numbers in an array that sum to a target value using a dictionary/hash map for optimal time complexity.",
   timeComplexity: "O(n)",
   spaceComplexity: "O(n)",
   category: "Array",

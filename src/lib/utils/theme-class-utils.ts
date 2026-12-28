@@ -1,4 +1,4 @@
-// Theme-aware class utility functions for global use
+// Class helpers that follow the current theme, for use anywhere
 
 export function getCardClass(theme: string) {
   return [

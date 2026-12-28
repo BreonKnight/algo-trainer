@@ -5,7 +5,7 @@ export const kahnsTopologicalSortPattern: AlgorithmPattern = {
   description:
     "An algorithm for finding a topological ordering of vertices in a directed acyclic graph (DAG). It works by repeatedly removing vertices with no incoming edges and adding them to the topological order.",
   timeComplexity: "O(V + E) where V is the number of vertices and E is the number of edges",
-  spaceComplexity: "O(V) for storing the in-degree array and queue",
+  spaceComplexity: "O(V) for the array of incoming edge counts and the queue",
   tips: [
     "Kahn's algorithm detects a cycle by counting: if fewer than V vertices come out of the queue, the graph has a cycle, and this code returns None.",
     "add_edge(u, v) means u must come before v; vertices are numbered 0 to V - 1.",
@@ -72,13 +72,13 @@ class Graph:
         self.adj_list[from_vertex].append(to_vertex)
     
     def topological_sort(self) -> Optional[List[int]]:
-        # Calculate in-degree for each vertex
+        # Count incoming edges for each vertex
         in_degree = [0] * self.vertices
         for i in range(self.vertices):
             for neighbor in self.adj_list[i]:
                 in_degree[neighbor] += 1
         
-        # Add vertices with in-degree 0 to queue
+        # Queue the vertices with no incoming edges
         queue = deque()
         for i in range(self.vertices):
             if in_degree[i] == 0:
@@ -93,7 +93,7 @@ class Graph:
             order.append(vertex)
             count += 1
             
-            # Decrease in-degree for all neighbors
+            # Each neighbor now has one fewer incoming edge
             for neighbor in self.adj_list[vertex]:
                 in_degree[neighbor] -= 1
                 if in_degree[neighbor] == 0:

@@ -59,7 +59,7 @@ print_optimal_parenthesization(s, 0, 2) -> "((A1 x A2) x A3)"
     Find the optimal way to multiply a chain of matrices to minimize the number of scalar multiplications.
     
     Args:
-        p: List of matrix dimensions where p[i-1] x p[i] represents the dimensions of the i-th matrix
+        p: List of matrix dimensions where p[i-1] x p[i] represents the dimensions of the ith matrix
     
     Returns:
         Tuple containing:

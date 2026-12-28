@@ -69,7 +69,7 @@ BUBBLE-SORT(A)
   keyPoints: [
     "Simple and intuitive algorithm",
     "Stable sorting algorithm",
-    "In-place sorting algorithm",
+    "Sorts in place",
     "Can be optimized to detect if array is already sorted",
   ],
   commonUseCases: [

@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const zigzagTraversalPattern: AlgorithmPattern = {
   title: "Zigzag Traversal",
   description:
-    "A level-order traversal of a binary tree where nodes are visited in alternating directions (left-to-right, then right-to-left).",
+    "A level by level traversal of a binary tree where the direction alternates (left to right, then right to left).",
   timeComplexity: "O(n)",
   spaceComplexity: "O(n)",
   pseudocode: `// Level order with a queue; every other level is built right to left

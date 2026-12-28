@@ -305,7 +305,7 @@ const DesignSystemPage = () => {
     },
     {
       name: "ThemedButton",
-      description: "Theme-aware button with hover effects",
+      description: "Button that follows the theme, with hover effects",
       example: (
         <div className="flex gap-4">
           <ThemedButton>Default</ThemedButton>
@@ -319,7 +319,7 @@ const DesignSystemPage = () => {
     },
     {
       name: "ThemedCard",
-      description: "Theme-aware card component",
+      description: "Card that follows the theme",
       example: (
         <ThemedCard className="p-4">
           <h3 className="font-bold mb-2">Card Title</h3>
@@ -333,7 +333,7 @@ const DesignSystemPage = () => {
     },
     {
       name: "ThemedDialog",
-      description: "Theme-aware dialog component",
+      description: "Dialog that follows the theme",
       example: (
         <>
           <ThemedButton onClick={() => setShowDialog(true)}>Open Dialog</ThemedButton>

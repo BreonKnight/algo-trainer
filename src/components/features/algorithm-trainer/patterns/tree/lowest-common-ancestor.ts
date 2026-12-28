@@ -68,11 +68,11 @@ def lowest_common_ancestor(root, p, q):
     left = lowest_common_ancestor(root.left, p, q)
     right = lowest_common_ancestor(root.right, p, q)
     
-    # If both left and right return non-null, current root is LCA
+    # If both sides found a node, the current root is the LCA
     if left and right:
         return root
     
-    # Return the non-null value (if any)
+    # Return whichever side found a node (if any)
     return left if left else right
 
 # Example usage

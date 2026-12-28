@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const matrixTraversalPattern: AlgorithmPattern = {
   title: "Matrix Traversal",
   description:
-    "A pattern for traversing a 2D matrix iteratively, typically using nested loops to visit each element in a specific order (row-wise or column-wise).",
+    "A pattern for traversing a 2D matrix iteratively, typically using nested loops to visit each element in a specific order (row by row or column by column).",
   timeComplexity: "O(m*n) where m is rows and n is columns",
   spaceComplexity: "O(1) for traversal, O(m*n) if storing results",
   category: "Array",
@@ -55,7 +55,7 @@ matrix_traversal([]) -> []
     cols = len(matrix[0])
     result = []
     
-    # Row-wise traversal
+    # Row by row
     for i in range(rows):
         for j in range(cols):
             result.append(matrix[i][j])
@@ -70,7 +70,7 @@ def matrix_traversal_columnwise(matrix):
     cols = len(matrix[0])
     result = []
 
-    # Column-wise traversal
+    # Column by column
     for j in range(cols):
         for i in range(rows):
             result.append(matrix[i][j])

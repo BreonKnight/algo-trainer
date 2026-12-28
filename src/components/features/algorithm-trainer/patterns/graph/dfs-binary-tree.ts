@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const dfsBinaryTreePattern: AlgorithmPattern = {
   title: "DFS on Binary Tree",
   description:
-    "Apply Depth-First Search on a binary tree structure to traverse or search through nodes in pre-order, in-order, or post-order.",
+    "Apply depth first search on a binary tree structure to traverse or search through nodes in preorder, inorder, or postorder.",
   timeComplexity: "O(N)",
   spaceComplexity:
     "O(N) for the visited set and the three output lists, plus O(H) for the recursion stack, where N is the number of nodes and H is the height of the tree",
@@ -68,20 +68,20 @@ def dfs_binary_tree(root):
         if not node or node in visited:
             return
         
-        # Pre-order: Process before children
+        # Preorder: Process before children
         visited.add(node)
         preorder.append(node.val)
         
         # Process left subtree
         dfs(node.left)
         
-        # In-order: Process between children
+        # Inorder: Process between children
         inorder.append(node.val)
         
         # Process right subtree
         dfs(node.right)
         
-        # Post-order: Process after children
+        # Postorder: Process after children
         postorder.append(node.val)
     
     dfs(root)

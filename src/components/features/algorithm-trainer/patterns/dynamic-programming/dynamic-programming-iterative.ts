@@ -46,7 +46,7 @@ climb_stairs(1) -> 1
         dp[i] = dp[i-1] + dp[i-2]
     return dp[n]
 
-# Space-optimized version
+# Version that uses less space
 def climb_stairs_optimized(n):
     if n <= 1:
         return 1

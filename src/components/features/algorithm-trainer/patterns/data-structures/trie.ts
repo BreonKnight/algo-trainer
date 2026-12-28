@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const triePattern: AlgorithmPattern = {
   title: "Trie Data Structure",
   description:
-    "A tree-like data structure used to store a dynamic set of strings, commonly used for efficient prefix-based operations.",
+    "A tree data structure used to store a dynamic set of strings, commonly used for fast operations on prefixes.",
   timeComplexity: "O(m) for insertion and search, where m is the length of the string",
   spaceComplexity: "O(L), where L is the total number of characters in all inserted words",
   pseudocode: `// Each node has a map children (character → node) and a flag end that marks a complete word

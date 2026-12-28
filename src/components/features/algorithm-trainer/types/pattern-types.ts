@@ -1,9 +1,9 @@
 import { PatternKey as BasePatternKey } from "@/lib/patterns/types";
 
-// Re-export the base PatternKey type
+// Export the base PatternKey type from here too
 export type PatternKey = BasePatternKey;
 
-// Re-export the PATTERN_KEYS array
+// Export the PATTERN_KEYS array from here too
 export { PATTERN_KEYS } from "@/lib/patterns/types";
 
 export interface AlgorithmPattern {

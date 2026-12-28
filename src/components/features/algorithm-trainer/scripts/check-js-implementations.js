@@ -6,7 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 function hasTypeScriptCode(code) {
-  // Check for TypeScript-specific syntax
+  // Check for syntax only TypeScript allows
   const tsPatterns = [
     /:\s*number\s*[;=]/,
     /:\s*string\s*[;=]/,

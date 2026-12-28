@@ -109,7 +109,7 @@ def kruskal(graph):
     # Sort edges by weight
     edges.sort()
     
-    # Initialize Union-Find
+    # Set up union find
     uf = UnionFind(vertices)
     
     # Build MST

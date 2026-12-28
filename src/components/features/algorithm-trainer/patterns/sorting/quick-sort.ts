@@ -3,7 +3,7 @@ import { AlgorithmPattern } from "@/components/features/algorithm-trainer/types/
 export const quickSortPattern: AlgorithmPattern = {
   title: "Quick Sort Algorithm",
   description:
-    "A highly efficient, comparison-based, divide and conquer sorting algorithm. It works by selecting a 'pivot' element from the array and partitioning the other elements into two sub-arrays according to whether they are less than or greater than the pivot.",
+    "A highly efficient divide and conquer sorting algorithm that compares elements. It works by selecting a 'pivot' element from the array and partitioning the other elements into two subarrays according to whether they are less than or greater than the pivot.",
   timeComplexity: "O(n log n) average case, O(n²) worst case",
   spaceComplexity:
     "O(log n) average, O(n) worst case for the recursion stack (for example on sorted input or many equal values)",
@@ -92,22 +92,22 @@ def quick_sort_wrapper(arr):
   category: "Sorting",
   difficulty: "Medium",
   keyPoints: [
-    "In-place sorting algorithm",
+    "Sorts in place",
     "Not stable (may change relative order of equal elements)",
     "Efficient for large datasets",
     "Performance depends on pivot selection",
   ],
   commonUseCases: [
-    "General-purpose sorting",
+    "Everyday sorting",
     "Large datasets",
-    "In-memory sorting",
-    "Real-time applications",
+    "Sorting data held in memory",
+    "Applications with tight time limits",
   ],
   relatedPatterns: ["Merge Sort", "Heap Sort", "Insertion Sort"],
   tips: [
-    "Choose a good pivot strategy (e.g., median-of-three)",
-    "Use insertion sort for small sub-arrays",
-    "Consider using a random pivot to avoid worst-case scenarios",
+    "Choose a good pivot strategy (e.g., the median of three)",
+    "Use insertion sort for small subarrays",
+    "Consider using a random pivot to avoid the worst case",
     "Be careful with duplicate elements",
   ],
 };

@@ -202,11 +202,11 @@ Space Complexity: O(n²)
 Advantages:
 - Guaranteed to find optimal solution
 - Polynomial time complexity
-- Works for any cost matrix with non-negative entries
+- Works for any cost matrix whose entries are never negative
 
 Limitations:
 - Requires square matrix
-- All costs must be non-negative
+- No cost may be negative
 - Not suitable for very large matrices due to cubic time complexity
 
 Use Cases:

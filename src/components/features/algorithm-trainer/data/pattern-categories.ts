@@ -36,7 +36,7 @@ function findSimilarPatterns(patterns: PatternKey[]): Record<string, string[]> {
   const normalizeName = (name: string): string => {
     return name
       .toLowerCase()
-      .replace(/[^a-z0-9]/g, "") // Remove non-alphanumeric characters
+      .replace(/[^a-z0-9]/g, "") // Keep only letters and digits
       .replace(/\s+/g, ""); // Remove spaces
   };
 
@@ -149,7 +149,7 @@ export const patternsByCategory = {
     "Sparse Table",
     "Zigzag Traversal",
     "Heavy Light Decomposition",
-    // "Tree Implementation", // Commented out because it is not yet implemented or used in the current system. Ensure to update related mappings and documentation if re-enabled.
+    // "Tree Implementation", // Commented out because it is not yet implemented or used in the current system. Ensure to update related mappings and documentation if it is turned back on.
   ],
 
   Algorithms: [
@@ -264,7 +264,7 @@ export function verifyPatternConsistency() {
   const missingInMonsterHunter = typePatterns.filter((p) => !monsterHunterSet.has(p));
   const missingInCategories = typePatterns.filter((p) => !categorySet.has(p));
 
-  // Find patterns with different names (case-insensitive comparison)
+  // Find patterns with different names (comparing without regard to case)
   const normalizeName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
   const normalizedType = new Map(typePatterns.map((p) => [normalizeName(p), p]));
   const normalizedMonsterHunter = new Map(monsterHunterPatterns.map((p) => [normalizeName(p), p]));

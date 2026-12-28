@@ -278,7 +278,7 @@ function getDuration(difficulty: string): number {
 function getPrerequisites(algorithm: string, category: AlgorithmCategory): string[] {
   const prereqs: string[] = [];
 
-  // Add category-specific prerequisites
+  // Add prerequisites for the category
   if (category === "graph") {
     prereqs.push("breadth-first-search", "depth-first-search");
   }
@@ -287,7 +287,7 @@ function getPrerequisites(algorithm: string, category: AlgorithmCategory): strin
     prereqs.push("knapsack-problem");
   }
 
-  // Add algorithm-specific prerequisites
+  // Add prerequisites for the algorithm
   if (algorithm === "Quick Sort") {
     prereqs.push("bubble-sort");
   }

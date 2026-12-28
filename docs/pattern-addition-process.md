@@ -1,6 +1,6 @@
 # Pattern Addition Process
 
-This document outlines the step-by-step process for adding a new algorithm pattern to the Monster Hunter-themed algorithm trainer.
+This document walks through each step of adding a new algorithm pattern to the algorithm trainer and its Monster Hunter theme.
 
 ## Overview
 
@@ -83,7 +83,7 @@ export const monsterHunterPatternsExtendedX = new Map<PatternKey, string>([
 
 ## 5. Monster Hunter Implementation
 
-Create a Monster Hunter-themed implementation that:
+Create a Monster Hunter version of the implementation that:
 
 - Uses Monster Hunter terminology
 - Provides clear time and space complexity
@@ -177,7 +177,7 @@ export const monsterHunterPatternsByCategory = {
 
    - Include multiple test cases
    - Cover edge cases
-   - Provide Monster Hunter-themed tips
+   - Provide tips in the Monster Hunter theme
 
 4. **Organization**
    - Place patterns in appropriate categories

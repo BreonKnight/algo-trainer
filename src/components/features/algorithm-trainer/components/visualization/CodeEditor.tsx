@@ -57,7 +57,7 @@ export function CodeEditor({
   // Decorations for error highlighting
   const [decorations, setDecorations] = useState<string[]>([]);
 
-  // Auto-focus editor
+  // Focus the editor automatically
   useEffect(() => {
     if (editorRef.current) {
       requestAnimationFrame(() => {

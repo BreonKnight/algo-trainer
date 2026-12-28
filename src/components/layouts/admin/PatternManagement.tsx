@@ -1424,7 +1424,7 @@ const PatternManagement: React.FC = () => {
                   clipRule="evenodd"
                 />
               </svg>
-              <span>Debug information is updated in real-time as patterns change</span>
+              <span>Debug information updates live as patterns change</span>
             </div>
           </div>
         </div>

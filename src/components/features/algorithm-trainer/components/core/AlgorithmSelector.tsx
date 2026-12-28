@@ -154,12 +154,12 @@ export function AlgorithmSelector({ currentPattern, onPatternChange }: Algorithm
       return;
     }
 
-    // Try case-insensitive match
+    // Try a match that ignores case
     const normalizedAlgorithm = algorithm.toLowerCase();
     const matchingPattern = allPatterns.find((p) => p.toLowerCase() === normalizedAlgorithm);
 
     if (matchingPattern) {
-      console.log("Found case-insensitive match:", matchingPattern);
+      console.log("Found a match that ignores case:", matchingPattern);
       onPatternChange(matchingPattern as PatternKey);
       setIsDropdownOpen(false);
       setActiveIndex(-1);

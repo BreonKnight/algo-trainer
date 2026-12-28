@@ -11,7 +11,7 @@ export const slidingWindowPattern: AlgorithmPattern = {
   keyPoints: [
     "Maintains a window of elements that slides through the array",
     "Efficient for problems involving contiguous sequences",
-    "Can be fixed-size or variable-size window",
+    "The window can have a fixed size or a size that changes",
     "Often used for finding subarrays or substrings",
   ],
   commonUseCases: [
@@ -69,7 +69,7 @@ sliding_window([-2, 0], 1) -> 0
     return max_sum`,
   relatedPatterns: ["Two Pointers", "Prefix Sums", "Dynamic Programming"],
   tips: [
-    "Consider both fixed-size and variable-size window approaches",
+    "Consider both a window of fixed size and one whose size changes",
     "Be careful with window boundary conditions",
     "Use a hash map for tracking window elements when needed",
     "Consider using a deque for efficient min/max operations in window",

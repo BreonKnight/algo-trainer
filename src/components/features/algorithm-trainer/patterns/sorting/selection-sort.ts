@@ -52,7 +52,7 @@ SELECTION-SORT(A)
   category: "Sorting",
   keyPoints: [
     "Simple and intuitive algorithm",
-    "In-place sorting algorithm",
+    "Sorts in place",
     "Not stable (may change relative order of equal elements)",
     "Makes minimum number of swaps",
   ],
